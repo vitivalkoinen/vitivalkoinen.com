@@ -1,6 +1,7 @@
 // ストラテジーボードのオブジェクト種別 ID → 英語名の対応表（デバッグ表示用）。
 // 事実情報の出典: wtw0212/ff14-strategyboard-decode の docs/OBJECT_TYPES.md（MIT ライセンス）。
 // 名前は参照用で、デコード処理そのものはこの表に依存しない。
+// 後半の JOB_ICON_NAMES は描画（render.ts）が使うジョブアイコンの対応表。
 
 export const OBJECT_TYPE_NAMES: Readonly<Record<number, string>> = {
 	// 攻撃範囲・ギミック
@@ -144,6 +145,72 @@ export const BACKGROUND_NAMES: Readonly<Record<number, string>> = {
 	6: 'Grey Circle',
 	7: 'Grey Square',
 };
+
+/**
+ * ジョブ・クラス・ロール系の種別 ID → アイコンのファイル名（拡張子なし）。
+ * 画像は公式ファンキット「FFXIVIcons JobIcons」を無改変で public/icons/jobs/<名前>.png に置いたもの（© SQUARE ENIX）。
+ * 種別 ID は上の OBJECT_TYPE_NAMES（出典: OBJECT_TYPES.md）に基づく。
+ * ロールの番号付き・細分類（Tank 1、Melee DPS など）はファンキットに専用画像がないため、汎用のロールアイコンを使う。
+ */
+export const JOB_ICON_NAMES: Readonly<Record<number, string>> = {
+	// クラス
+	18: 'gla',
+	19: 'pgl',
+	20: 'mrd',
+	21: 'lnc',
+	22: 'arc',
+	23: 'cnj',
+	24: 'thm',
+	25: 'acn',
+	26: 'rog',
+	// ジョブ
+	27: 'pld',
+	28: 'mnk',
+	29: 'war',
+	30: 'drg',
+	31: 'brd',
+	32: 'whm',
+	33: 'blm',
+	34: 'smn',
+	35: 'sch',
+	36: 'nin',
+	37: 'mch',
+	38: 'drk',
+	39: 'ast',
+	40: 'sam',
+	41: 'rdm',
+	42: 'blu',
+	43: 'gnb',
+	44: 'dnc',
+	45: 'rpr',
+	46: 'sge',
+	101: 'vpr',
+	102: 'pct',
+	// ロール
+	47: 'tank',
+	48: 'tank',
+	49: 'tank',
+	50: 'healer',
+	51: 'healer',
+	52: 'healer',
+	122: 'healer',
+	123: 'healer',
+	53: 'dps',
+	54: 'dps',
+	55: 'dps',
+	56: 'dps',
+	57: 'dps',
+	118: 'dps',
+	119: 'dps',
+	120: 'dps',
+	121: 'dps',
+};
+
+/** ジョブアイコンの配信パス（/icons/jobs/<名前>.png）。対応がない種別は undefined */
+export function jobIconHref(typeId: number): string | undefined {
+	const name = JOB_ICON_NAMES[typeId];
+	return name === undefined ? undefined : `/icons/jobs/${name}.png`;
+}
 
 export function objectTypeName(typeId: number): string {
 	return OBJECT_TYPE_NAMES[typeId] ?? `unknown(${typeId})`;

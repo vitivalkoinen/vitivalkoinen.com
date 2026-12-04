@@ -1,6 +1,8 @@
 // デコード済みストラテジーボード（StratBoard）を SVG 文字列に描画する。Phase 2-b。
 //
-// ゲームのアセット画像（ジョブアイコン等）は使わず、SVG の図形とテキストラベルだけで描く。
+// 基本は SVG の図形とテキストラベルで描く。ジョブ・クラス・ロール系だけは、公式ファンキット
+// 「FFXIVIcons JobIcons」の画像（public/icons/jobs/、© SQUARE ENIX、無改変）を <image> で参照する。
+// 画像の表示サイズは <image> の width/height 属性で指定し、画像ファイル自体は加工しない。
 // 座標系はゲームと同じ 512×384・左上原点で、viewBox="0 0 512 384" をそのまま使う。
 //
 // 実例で確認済みの事実:
@@ -11,7 +13,7 @@
 //   値の定義はこのファイル冒頭の定数と各 draw 関数のコメントにまとめている。
 
 import type { StratBoard, StratBoardColor, StratBoardObject } from './decode.ts';
-import { backgroundName, objectTypeName } from './object-types.ts';
+import { backgroundName, jobIconHref, objectTypeName } from './object-types.ts';
 
 export const BOARD_WIDTH = 512;
 export const BOARD_HEIGHT = 384;
@@ -25,6 +27,8 @@ const ARENA_RADIUS = 176;
 const AOE_RADIUS_PER_100 = 50;
 /** トークン（ロール・ジョブ・マーカー）の半径: サイズ 100% あたりの px */
 const TOKEN_RADIUS_PER_100 = 11;
+/** ジョブアイコンの一辺 = トークンの直径 × この倍率（見やすさのため少し大きくする） */
+const JOB_ICON_SCALE = 1.2;
 /** 範囲系アイコン（頭割り・1 人用範囲など）の半径: サイズ 100% あたりの px */
 const MARKER_RADIUS_PER_100 = 20;
 /** 記号（○×△□・回転・矢印）の半径: サイズ 100% あたりの px */
@@ -101,6 +105,15 @@ const TOKENS: ReadonlyMap<number, TokenStyle> = (() => {
 	m.set(114, { label: '弱', fill: '#b0503a', shape: 'circle' });
 	return m;
 })();
+
+/**
+ * 汎用ロールアイコンで描く種別のうち、区別のための小さなバッジを付けるもの（番号・細分類）。
+ * ファンキットには Tank 1 や Melee DPS などの専用画像がないため、画像の外側寄り（右下）に文字を重ねて区別する。
+ */
+const ROLE_ICON_BADGES: Readonly<Record<number, string>> = {
+	48: '1', 49: '2', 51: '1', 52: '2', 54: '1', 55: '2', 56: '3', 57: '4',
+	118: 'M', 119: 'R', 120: 'PR', 121: 'MR', 122: 'PH', 123: 'BH',
+};
 
 /** 範囲系アイコン（位置と大きさのみ意味を持つもの）の短いラベル */
 const RANGE_MARKER_LABELS: Readonly<Record<number, string>> = {
@@ -355,7 +368,10 @@ function drawEnemy(o: StratBoardObject): string {
 	);
 }
 
-/** ロール・ジョブ・フィールドマーカー・ターゲットマーカー: 種別固有の色の円/角丸四角 + 略称ラベル */
+/**
+ * フィールドマーカー・ターゲットマーカー等（およびアイコンの対応がないロール・ジョブ）:
+ * 種別固有の色の円/角丸四角 + 略称ラベル
+ */
 function drawToken(o: StratBoardObject, style: TokenStyle): string {
 	const r = TOKEN_RADIUS_PER_100 * scale(o);
 	const shape =
@@ -364,6 +380,19 @@ function drawToken(o: StratBoardObject, style: TokenStyle): string {
 			: `<rect x="${n(o.x - r)}" y="${n(o.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}" rx="${n(r * 0.3)}" fill="${style.fill}" stroke="#fff" stroke-width="1.5"/>`;
 	const fs = style.label.length >= 3 ? r * 0.8 : style.label.length === 2 ? r * 0.95 : r * 1.2;
 	return shape + label(o.x, o.y, style.label, fs);
+}
+
+/**
+ * ジョブ・クラス・ロール（アイコンの対応があるもの）: (x, y) を中心に一辺 = トークン直径 × 1.2 の画像を置く。
+ * 番号付き・細分類のロールは右下に小さなバッジを重ねる。
+ */
+function drawJobIcon(o: StratBoardObject, href: string): string {
+	const side = 2 * TOKEN_RADIUS_PER_100 * scale(o) * JOB_ICON_SCALE;
+	const img = `<image href="${esc(href)}" x="${n(o.x - side / 2)}" y="${n(o.y - side / 2)}" width="${n(side)}" height="${n(side)}" preserveAspectRatio="xMidYMid meet"/>`;
+	const badge = ROLE_ICON_BADGES[o.typeId];
+	if (badge === undefined) return img;
+	const fs = Math.max(6, side * (badge.length >= 2 ? 0.3 : 0.38));
+	return img + label(o.x + side * 0.42, o.y + side * 0.42, badge, fs);
 }
 
 /** テキスト（種別 100）: (x, y) を中心に文字列を描く。文字サイズ = サイズ% × 0.14 px。色はオブジェクトの色 */
@@ -402,8 +431,11 @@ function drawObject(o: StratBoardObject, category: Category): string {
 			return drawSymbol(o);
 		case 'enemy':
 			return drawEnemy(o);
-		case 'token':
-			return drawToken(o, TOKENS.get(o.typeId)!);
+		case 'token': {
+			// ジョブ・クラス・ロール系でアイコンの対応があれば画像、なければ従来のトークン
+			const href = jobIconHref(o.typeId);
+			return href !== undefined ? drawJobIcon(o, href) : drawToken(o, TOKENS.get(o.typeId)!);
+		}
 		case 'text':
 			return drawText(o);
 		case 'fallback':
