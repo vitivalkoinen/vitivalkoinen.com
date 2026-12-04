@@ -36,6 +36,11 @@ const SYMBOL_RADIUS_PER_100 = 16;
 /** テキストの文字サイズ: サイズ 100% あたりの px */
 const TEXT_SIZE_PER_100 = 14;
 const ENEMY_RADIUS_PER_100: Readonly<Record<number, number>> = { 60: 14, 62: 22, 64: 32 };
+/**
+ * 敵の色はサイズ区分で固定する（オーナー指定: 大 = 紫、中 = 青、小 = 赤）。
+ * デコードされたオブジェクトの色フィールドは使わない（透明度だけは従来どおり適用する）。
+ */
+const ENEMY_COLORS: Readonly<Record<number, string>> = { 60: '#e0474c', 62: '#3f8fe0', 64: '#9b59d0' };
 
 // ---------------------------------------------------------------------------
 // 種別 → 描画カテゴリ
@@ -356,14 +361,19 @@ function drawSymbol(o: StratBoardObject): string {
 	}
 }
 
-/** 敵（種別 60 / 62 / 64）: 半径 = 区分ごとの基準（小 14 / 中 22 / 大 32 px）× サイズ%。円 + 区分ラベル */
+/**
+ * 敵（種別 60 / 62 / 64）: 半径 = 区分ごとの基準（小 14 / 中 22 / 大 32 px）× サイズ%。円 + 区分ラベル + 向きの三角。
+ * 色は区分ごとの固定色（ENEMY_COLORS。小 = 赤、中 = 青、大 = 紫）で、塗り・枠・三角を同色にする。
+ */
 function drawEnemy(o: StratBoardObject): string {
 	const r = (ENEMY_RADIUS_PER_100[o.typeId] ?? 20) * scale(o);
 	const text = o.typeId === 60 ? '敵小' : o.typeId === 62 ? '敵中' : '敵大';
+	// categoryOf が 60 / 62 / 64 だけを敵に振り分けるので、区分は必ず決まる（?? は型のための保険）
+	const c = ENEMY_COLORS[o.typeId] ?? ENEMY_COLORS[64];
 	// 向きを示す小さな三角（0° = 上、時計回り。仮置き）
-	const tip = `<polygon points="${n(o.x)},${n(o.y - r - 6)} ${n(o.x - 5)},${n(o.y - r + 1)} ${n(o.x + 5)},${n(o.y - r + 1)}" fill="#e05252" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})"/>`;
+	const tip = `<polygon points="${n(o.x)},${n(o.y - r - 6)} ${n(o.x - 5)},${n(o.y - r + 1)} ${n(o.x + 5)},${n(o.y - r + 1)}" fill="${c}" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})"/>`;
 	return (
-		`<circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="#7a1f24" fill-opacity="0.75" stroke="#e05252" stroke-width="2"/>` +
+		`<circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="${c}" fill-opacity="0.75" stroke="${c}" stroke-width="2"/>` +
 		tip +
 		label(o.x, o.y, text, Math.max(8, Math.min(14, r * 0.5)))
 	);
