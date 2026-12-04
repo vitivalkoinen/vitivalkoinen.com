@@ -14,8 +14,9 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 
 ## 技術スタック
 
-- Astro + TypeScript
-- 公開先: Cloudflare Workers（Static Assets）
+- Astro 7 + TypeScript（`astro/tsconfigs/strict`）、静的出力（`output: 'static'`）
+- 公開先: Cloudflare Workers（Static Assets。`wrangler.jsonc` で `dist/` を配信、Worker スクリプトなし）
+- Node.js: fnm で導入した LTS。PATH が通っていない環境では `~/.local/bin/fnm exec --using lts-latest -- npm ...` で実行する
 
 採用理由は [ADR-001](docs/adr/001-astro-typescript-cloudflare-workers.md) を参照してください。
 
@@ -35,7 +36,16 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 │   └── specs/         # 機能ごとの仕様書
 │       ├── template.md        # 仕様書テンプレート
 │       └── NN-*.md            # 各仕様書
-└── src/               # （将来）Astro のソースコード。スキャフォールドは次フェーズ
+├── astro.config.mjs   # Astro の設定（site, 静的出力）
+├── wrangler.jsonc     # Cloudflare Workers（Static Assets）の設定
+├── package.json       # 依存関係と npm scripts（dev / build / preview）
+├── tsconfig.json      # TypeScript 設定（strict）
+├── public/            # そのまま配信する静的ファイル（favicon など）
+└── src/
+    └── pages/
+        ├── index.astro        # トップページ
+        ├── blog/index.astro   # /blog（プレースホルダ）
+        └── games/index.astro  # /games（プレースホルダ）
 ```
 
 ## 運用ルール

@@ -25,7 +25,29 @@ vitivalkoinen の個人サイトのリポジトリです。
 - [x] リポジトリ作成と初期ドキュメントの整備
 - [ ] ドメイン（vitivalkoinen.com）の取得 — オーナーが Cloudflare Registrar で取得予定（未取得）
 - [ ] Cloudflare 連携・デプロイ設定 — ドメイン取得後に実施
-- [ ] Astro のスキャフォールド — 次フェーズ
+- [x] Astro のスキャフォールド（トップページと `/blog`・`/games` のプレースホルダ）
+
+## 開発手順
+
+### 前提
+
+- Node.js LTS を [fnm](https://github.com/Schniz/fnm) で導入済みであること（この環境では `~/.local/bin/fnm`）
+
+```sh
+fnm install --lts
+fnm default lts-latest
+```
+
+fnm のシェル連携（`eval "$(fnm env)"`）を設定していない場合は、各コマンドを `fnm exec --using lts-latest -- <コマンド>` の形で実行してください。
+
+### コマンド
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm install` | 依存関係のインストール |
+| `npm run dev` | 開発サーバーの起動（`http://localhost:4321`） |
+| `npm run build` | 静的サイトを `dist/` へビルド |
+| `npm run preview` | ビルド結果のローカル確認 |
 
 ## ディレクトリ構成
 
@@ -37,7 +59,11 @@ vitivalkoinen の個人サイトのリポジトリです。
 ├── docs/
 │   ├── adr/           # Architecture Decision Records
 │   └── specs/         # 機能ごとの仕様書
-└── src/               # （将来）Astro のソースコード
+├── astro.config.mjs   # Astro の設定（静的出力）
+├── wrangler.jsonc     # Cloudflare Workers（Static Assets）の設定
+├── public/            # そのまま配信する静的ファイル
+└── src/
+    └── pages/         # ページ（/, /blog, /games）
 ```
 
 ## ドキュメント

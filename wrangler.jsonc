@@ -1,0 +1,8 @@
+{
+  // Cloudflare Workers Static Assets: dist/ をそのまま配信する（Worker スクリプトは置かない）
+  "name": "vitivalkoinen-com",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": "./dist"
+  }
+}
