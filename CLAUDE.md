@@ -43,7 +43,7 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 ├── public/            # そのまま配信する静的ファイル（favicon など）
 └── src/
     ├── lib/
-    │   └── strat-board/       # ストラテジーボード共有コードのデコーダ（ADR-003）
+    │   └── strat-board/       # ストラテジーボード共有コードのデコーダ（ADR-003）と SVG 描画
     └── pages/
         ├── index.astro        # トップページ
         ├── blog/index.astro   # /blog（プレースホルダ）

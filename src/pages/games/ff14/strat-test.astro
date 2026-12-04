@@ -1,6 +1,7 @@
 ---
 // Phase 1 検証用: ストラテジーボード共有コードの「クリックでコピー」テストページ。
-// Phase 2-a: 閲覧モードにデコーダ（src/lib/strat-board）の結果をデバッグ表示する。図の描画は未実装。
+// Phase 2-a: 閲覧モードにデコーダ（src/lib/strat-board）の結果をデバッグ表示する。
+// Phase 2-b: デコード結果を SVG の図として描画する（src/lib/strat-board/render.ts）。デコード失敗時は従来どおりコード文字列を表示する。
 // サイト内のどこからもリンクしない（URL を知っている人だけが開く前提）。
 ---
 
@@ -50,10 +51,28 @@
 				outline: none;
 			}
 			.board-title {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: baseline;
+				gap: 0.25rem 0.75rem;
 				padding: 0.6rem 1rem;
 				font-weight: bold;
 				background: #263345;
 				border-bottom: 1px solid #3a4a5c;
+			}
+			.board-bg {
+				font-size: 0.85rem;
+				font-weight: normal;
+				color: #a9b8c9;
+			}
+			.board-figure {
+				line-height: 0;
+				background: #1b2430;
+			}
+			.board-figure svg {
+				display: block;
+				width: 100%;
+				height: auto;
 			}
 			.arena {
 				position: relative;
@@ -207,8 +226,12 @@
 			</p>
 
 			<div id="board" class="board" role="button" tabindex="0" aria-describedby="copy-hint">
-				<div class="board-title">ストラテジーボード</div>
-				<div class="arena">
+				<div class="board-title">
+					<span id="board-title">ストラテジーボード</span>
+					<span id="board-bg" class="board-bg" hidden></span>
+				</div>
+				<div id="board-figure" class="board-figure" hidden></div>
+				<div id="board-placeholder" class="arena">
 					<pre class="code" id="board-code"></pre>
 				</div>
 			</div>
@@ -285,7 +308,9 @@
 			import {
 				backgroundName,
 				decodeShareCode,
+				boardCaption,
 				objectTypeName,
+				renderBoardSvg,
 				StratBoardDecodeError,
 				type StratBoard,
 			} from '../../../lib/strat-board/index.ts';
@@ -360,8 +385,22 @@
 				fallbackText.addEventListener('focus', () => fallbackText.select());
 			}
 
-			// デコード結果のデバッグ表示。失敗してもクリックコピーには影響しない
-			async function showDecodeDebug(code: string): Promise<void> {
+			// デコード結果を図に置き換える（失敗時はプレースホルダのコード文字列表示のまま）
+			function showBoardFigure(board: StratBoard): void {
+				const caption = boardCaption(board);
+				$('board-title').textContent = caption.title === '' ? 'ストラテジーボード' : caption.title;
+				const bg = $('board-bg');
+				bg.textContent = `背景: ${caption.backgroundName}`;
+				bg.hidden = false;
+				// renderBoardSvg はテキスト・属性値をすべてエスケープした SVG を返す
+				const figure = $('board-figure');
+				figure.innerHTML = renderBoardSvg(board);
+				figure.hidden = false;
+				$('board-placeholder').hidden = true;
+			}
+
+			// デコード結果の図とデバッグ表示。失敗してもクリックコピーには影響しない
+			async function showDecodeResult(code: string): Promise<void> {
 				const status = $('decode-status');
 				const errorEl = $('decode-error');
 				let board: StratBoard;
@@ -377,6 +416,12 @@
 					return;
 				}
 				status.hidden = true;
+				try {
+					showBoardFigure(board);
+				} catch (e) {
+					// 描画は全種別をフォールバック付きで描く設計だが、想定外の失敗でもデバッグ表示は続ける
+					console.error('strat-board render failed', e);
+				}
 				$('decode-result').hidden = false;
 				$('decode-title').textContent = board.title === '' ? '（なし）' : board.title;
 				$('decode-background').textContent = `${board.backgroundId}（${backgroundName(board.backgroundId)}）`;
@@ -458,7 +503,7 @@
 			const code = new URLSearchParams(location.search).get('code');
 			if (code !== null && code.trim() !== '') {
 				initViewMode(code.trim());
-				void showDecodeDebug(code.trim());
+				void showDecodeResult(code.trim());
 			} else {
 				initCreateMode();
 			}
