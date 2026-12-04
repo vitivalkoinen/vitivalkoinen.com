@@ -1,0 +1,322 @@
+---
+// Phase 1 検証用: ストラテジーボード共有コードの「クリックでコピー」テストページ。
+// 共有コードのデコード・図の描画は Phase 2 の範囲のため実装しない。
+// サイト内のどこからもリンクしない（URL を知っている人だけが開く前提）。
+---
+
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>ストラテジーボード（テスト） | vitivalkoinen.com</title>
+		<style>
+			:root {
+				color-scheme: light dark;
+				font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+			}
+			body {
+				max-width: 720px;
+				margin: 0 auto;
+				padding: 1.5rem 1rem 3rem;
+				line-height: 1.6;
+			}
+			h1 {
+				font-size: 1.4rem;
+			}
+			[hidden] {
+				display: none !important;
+			}
+			.board {
+				display: block;
+				width: 100%;
+				padding: 0;
+				border: 2px solid #3a4a5c;
+				border-radius: 12px;
+				overflow: hidden;
+				cursor: pointer;
+				text-align: left;
+				font: inherit;
+				color: #e8eef5;
+				background: #1b2430;
+				transition: border-color 0.15s, box-shadow 0.15s;
+			}
+			.board:hover,
+			.board:focus-visible {
+				border-color: #7fb3ff;
+				box-shadow: 0 0 0 3px rgba(127, 179, 255, 0.35);
+				outline: none;
+			}
+			.board-title {
+				padding: 0.6rem 1rem;
+				font-weight: bold;
+				background: #263345;
+				border-bottom: 1px solid #3a4a5c;
+			}
+			.arena {
+				position: relative;
+				aspect-ratio: 4 / 3;
+				background-color: #2a3442;
+				background-image:
+					linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+					linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+					linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+					linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+				background-size:
+					20px 20px,
+					20px 20px,
+					100px 100px,
+					100px 100px;
+				background-position: center;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 1rem;
+				box-sizing: border-box;
+			}
+			.arena::before {
+				content: '';
+				position: absolute;
+				inset: 8%;
+				border: 2px dashed rgba(255, 255, 255, 0.25);
+				border-radius: 50%;
+				pointer-events: none;
+			}
+			.code {
+				position: relative;
+				max-width: 100%;
+				max-height: 100%;
+				overflow: auto;
+				margin: 0;
+				padding: 0.6rem 0.8rem;
+				border-radius: 6px;
+				background: rgba(0, 0, 0, 0.55);
+				font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans Mono', monospace;
+				font-size: 0.85rem;
+				white-space: pre-wrap;
+				word-break: break-all;
+				overflow-wrap: anywhere;
+			}
+			.hint {
+				margin: 0.75rem 0 0.25rem;
+			}
+			.status {
+				min-height: 1.6em;
+				margin: 0.25rem 0;
+				font-weight: bold;
+			}
+			.status.ok {
+				color: #2e9d4f;
+			}
+			.status.error {
+				color: #d0453b;
+			}
+			.warning {
+				padding: 0.6rem 0.8rem;
+				border-left: 4px solid #e0a030;
+				background: rgba(224, 160, 48, 0.12);
+			}
+			textarea {
+				width: 100%;
+				box-sizing: border-box;
+				font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans Mono', monospace;
+				font-size: 0.85rem;
+			}
+			button.action {
+				margin-top: 0.5rem;
+				padding: 0.4rem 1rem;
+				font: inherit;
+				cursor: pointer;
+			}
+			.share-url {
+				display: flex;
+				gap: 0.5rem;
+				align-items: center;
+				margin-top: 0.5rem;
+			}
+			.share-url input {
+				flex: 1;
+				min-width: 0;
+				font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans Mono', monospace;
+				font-size: 0.85rem;
+				padding: 0.3rem;
+			}
+			.share-url button.action {
+				margin-top: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>ストラテジーボード共有コード（テスト）</h1>
+
+		<noscript><p>このページは JavaScript を有効にしてご利用ください。</p></noscript>
+
+		<!-- 閲覧モード: ?code= がある場合 -->
+		<section id="view-mode" hidden>
+			<p id="format-warning" class="warning" hidden>
+				このコードは <code>[stgy:</code> で始まり <code>]</code>
+				で終わる形式ではありません。ストラテジーボードの共有コードではない可能性があります（コピーは可能です）。
+			</p>
+
+			<div id="board" class="board" role="button" tabindex="0" aria-describedby="copy-hint">
+				<div class="board-title">ストラテジーボード</div>
+				<div class="arena">
+					<pre class="code" id="board-code"></pre>
+				</div>
+			</div>
+
+			<p class="hint" id="copy-hint">図をクリックすると共有コードをコピーできます</p>
+			<p class="status" id="copy-status" role="status" aria-live="polite"></p>
+
+			<div id="fallback" hidden>
+				<p>
+					自動コピーができませんでした。下の欄のコードをすべて選択して手動でコピーしてください（Ctrl+C / ⌘+C、またはスマートフォンでは長押し）。
+				</p>
+				<textarea id="fallback-text" rows="5" readonly></textarea>
+			</div>
+		</section>
+
+		<!-- 作成モード: ?code= がない場合 -->
+		<section id="create-mode" hidden>
+			<p>ゲーム内のストラテジーボード共有コードを貼り付けて、共有 URL を作成します。</p>
+			<label for="input-code">共有コード</label>
+			<textarea id="input-code" rows="6" placeholder="[stgy:...]"></textarea>
+			<div>
+				<button type="button" id="make-url" class="action">共有 URL を作成</button>
+			</div>
+			<p class="status" id="create-status" role="status" aria-live="polite"></p>
+
+			<div id="share-result" hidden>
+				<p>共有 URL:</p>
+				<div class="share-url">
+					<input type="text" id="share-url" readonly />
+					<button type="button" id="copy-url" class="action">URL をコピー</button>
+				</div>
+				<p><a id="share-link" href="#">この URL を開いて確認する</a></p>
+			</div>
+		</section>
+
+		<script>
+			const STATUS_MS = 3000;
+			const timers = new WeakMap<HTMLElement, number>();
+
+			function $<T extends HTMLElement>(id: string): T {
+				const el = document.getElementById(id);
+				if (!el) throw new Error(`#${id} not found`);
+				return el as T;
+			}
+
+			function showStatus(el: HTMLElement, message: string, kind: 'ok' | 'error'): void {
+				el.textContent = message;
+				el.className = `status ${kind}`;
+				const prev = timers.get(el);
+				if (prev !== undefined) window.clearTimeout(prev);
+				timers.set(
+					el,
+					window.setTimeout(() => {
+						el.textContent = '';
+						el.className = 'status';
+					}, STATUS_MS),
+				);
+			}
+
+			async function copyText(text: string): Promise<boolean> {
+				if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+					return false;
+				}
+				try {
+					await navigator.clipboard.writeText(text);
+					return true;
+				} catch {
+					return false;
+				}
+			}
+
+			function isStgyFormat(code: string): boolean {
+				return code.startsWith('[stgy:') && code.endsWith(']');
+			}
+
+			function initViewMode(code: string): void {
+				$('view-mode').hidden = false;
+				$('board-code').textContent = code;
+				$('format-warning').hidden = isStgyFormat(code);
+
+				const status = $('copy-status');
+				const fallback = $('fallback');
+				const fallbackText = $<HTMLTextAreaElement>('fallback-text');
+				fallbackText.value = code;
+
+				const board = $('board');
+				const onActivate = async () => {
+					if (await copyText(code)) {
+						showStatus(status, 'コピーしました', 'ok');
+						return;
+					}
+					showStatus(status, 'コピーに失敗しました', 'error');
+					fallback.hidden = false;
+					fallbackText.focus();
+					fallbackText.select();
+				};
+				board.addEventListener('click', onActivate);
+				board.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						void onActivate();
+					}
+				});
+				fallbackText.addEventListener('focus', () => fallbackText.select());
+			}
+
+			function initCreateMode(): void {
+				$('create-mode').hidden = false;
+
+				const input = $<HTMLTextAreaElement>('input-code');
+				const status = $('create-status');
+				const result = $('share-result');
+				const urlInput = $<HTMLInputElement>('share-url');
+				const link = $<HTMLAnchorElement>('share-link');
+
+				$('make-url').addEventListener('click', () => {
+					const code = input.value.trim();
+					if (code === '') {
+						result.hidden = true;
+						showStatus(status, '共有コードを入力してください', 'error');
+						return;
+					}
+					const base = `${location.origin}${location.pathname}`;
+					const url = `${base}?code=${encodeURIComponent(code)}`;
+					urlInput.value = url;
+					link.href = url;
+					result.hidden = false;
+					if (!isStgyFormat(code)) {
+						showStatus(status, '注意: [stgy: ... ] 形式ではないコードです（URL は作成しました）', 'error');
+					} else {
+						status.textContent = '';
+						status.className = 'status';
+					}
+				});
+
+				$('copy-url').addEventListener('click', async () => {
+					if (await copyText(urlInput.value)) {
+						showStatus(status, 'URL をコピーしました', 'ok');
+					} else {
+						showStatus(status, 'コピーできませんでした。URL 欄を選択して手動でコピーしてください', 'error');
+						urlInput.focus();
+						urlInput.select();
+					}
+				});
+				urlInput.addEventListener('focus', () => urlInput.select());
+			}
+
+			// URLSearchParams.get() はパーセントエンコードをデコード済みの値を返す
+			const code = new URLSearchParams(location.search).get('code');
+			if (code !== null && code.trim() !== '') {
+				initViewMode(code.trim());
+			} else {
+				initCreateMode();
+			}
+		</script>
+	</body>
+</html>
