@@ -8,9 +8,10 @@
 // 実例で確認済みの事実:
 //   - 線（種別 12）: パラメータ A/B は終点座標の ×10 値（デコーダは生値のまま返すので、ここで 10 で割る）。
 //     パラメータ C は太さ（実例は 6）。角度は始点→終点の向きと一致し、0° = 右、時計回りが正（SVG の rotate と同じ）。
-// 仮置き（実例で未確認）: 背景アリーナの大きさ、範囲の半径換算、扇形・直線範囲・ドーナツのパラメータの意味、
-//   アイコン類の「角度 0° = 上向き」、回転記号の flags による左右反転、テキストの中央揃え。
-//   値の定義はこのファイル冒頭の定数と各 draw 関数のコメントにまとめている。
+//   - 扇形（種別 10）・円形アリーナ・背景色・頭割り・ターゲットマーカー等のグリフ: 2026-12-05 にゲーム内スクショ
+//     （テストベクタ 3・4）で実測して合わせた。根拠は docs/specs/01-strategy-board.md と各定数・draw 関数のコメント。
+// 未校正（実例がない）: 円形・直線・ドーナツ範囲の大きさとパラメータの意味、扇形の 30° 以外の弧と片方だけの反転、
+//   四角形・灰色の背景、アイコン類の「角度 0° = 上向き」、回転記号の flags による左右反転、テキストの中央揃え。
 
 import type { StratBoard, StratBoardColor, StratBoardObject } from './decode.ts';
 import { backgroundName, JOB_ICON_IMAGE_PX, jobIconContentBox, jobIconHref, objectTypeName } from './object-types.ts';
@@ -21,10 +22,28 @@ export const BOARD_HEIGHT = 384;
 const CX = BOARD_WIDTH / 2;
 const CY = BOARD_HEIGHT / 2;
 
-/** 円形アリーナの半径（仮置き。ボード高さの約 92%） */
-const ARENA_RADIUS = 176;
-/** 範囲（円・扇形・ドーナツ）の半径: サイズ 100% あたりの px（仮置き） */
+/**
+ * 円形アリーナの半径（縁のリングの中心線）。2026-12-05 にゲーム内スクショ（テストベクタ 3）で実測:
+ * リングの明るい帯の中心が上下で半径 173.9、左右で 172.8（ボード px）。
+ */
+const ARENA_RADIUS = 173;
+/** 範囲（円・ドーナツ）の半径: サイズ 100% あたりの px（未校正。実例がない） */
 const AOE_RADIUS_PER_100 = 50;
+/**
+ * 扇形範囲の半径: サイズ 100% あたりの px。テストベクタ 3 のスクショで実測（2026-12-05）:
+ * 弧への円フィットで 241（サイズ 135）・263（サイズ 84）、全体の重なり具合の当てはめで 245〜260。
+ */
+const FAN_RADIUS_PER_100 = 250;
+/**
+ * 扇形範囲の格納座標（ピボット）の位置。未回転の扇（要 = 原点、0° = 上から時計回りに弧の角度ぶん）で、
+ * 要から見たピボットの位置を半径 R 単位で表す。y は外接矩形の中心（-R/2）と一致、x は外接矩形の中心
+ * （弧 30° で 0.25R）より実測が 0.06R 大きかったので、その差を補正として足す（30° 以外の角度は未校正）。
+ */
+const FAN_PIVOT_X_CORRECTION = 0.06;
+/** 範囲系の基本色（ゲーム内の橙）。オブジェクトの色（既定は白）を乗算した色で描く */
+const AOE_BASE_COLOR = { r: 247, g: 147, b: 30 } as const;
+/** 頭割り（種別 14）の描画範囲の半幅: サイズ 100% あたりの px（スクショで実測: サイズ 50 で幅 53 px） */
+const STACK_HALF_PER_100 = 53;
 /** トークン（ロール・ジョブ・マーカー）の半径: サイズ 100% あたりの px */
 const TOKEN_RADIUS_PER_100 = 11;
 /** ジョブアイコンの一辺 = トークンの直径 × この倍率（見やすさのため少し大きくする） */
@@ -55,6 +74,8 @@ type Category =
 	| 'line-aoe'
 	| 'donut-aoe'
 	| 'range-marker'
+	| 'stack'
+	| 'glyph'
 	| 'field'
 	| 'line'
 	| 'symbol'
@@ -94,22 +115,17 @@ const TOKENS: ReadonlyMap<number, TokenStyle> = (() => {
 	// フィールドマーカー: A〜D は円、1〜4 は四角（色は A/1 赤、B/2 黄、C/3 青、D/4 紫）
 	['A', 'B', 'C', 'D'].forEach((l, i) => m.set(79 + i, { label: l, fill: WAYMARK_COLORS[i], shape: 'circle' }));
 	['1', '2', '3', '4'].forEach((l, i) => m.set(83 + i, { label: l, fill: WAYMARK_COLORS[i], shape: 'square' }));
-	// ターゲットマーカー
-	[65, 66, 67, 68, 69, 115, 116, 117].forEach((id, i) => m.set(id, { label: `攻${i + 1}`, fill: '#c0503a', shape: 'square' }));
-	[70, 71, 72].forEach((id, i) => m.set(id, { label: `足${i + 1}`, fill: '#b08a2e', shape: 'square' }));
-	[73, 74].forEach((id, i) => m.set(id, { label: `禁${i + 1}`, fill: '#3a78b0', shape: 'square' }));
-	m.set(75, { label: '□', fill: '#8a5cc0', shape: 'square' });
-	m.set(76, { label: '○', fill: '#8a5cc0', shape: 'square' });
-	m.set(77, { label: '＋', fill: '#8a5cc0', shape: 'square' });
-	m.set(78, { label: '△', fill: '#8a5cc0', shape: 'square' });
-	m.set(131, { label: 'LO', fill: '#d0453b', shape: 'circle' });
-	m.set(132, { label: 'LO', fill: '#3f7fe0', shape: 'circle' });
-	m.set(133, { label: 'LO', fill: '#9b59d0', shape: 'circle' });
-	m.set(134, { label: 'LO', fill: '#3aa35a', shape: 'circle' });
-	m.set(113, { label: '強', fill: '#3a8fc0', shape: 'circle' });
-	m.set(114, { label: '弱', fill: '#b0503a', shape: 'circle' });
+	// ターゲットマーカー（65〜78）・強化/弱体（113/114）・ロックオン（131〜134）はグリフで描く（GLYPH_TYPES）
 	return m;
 })();
+
+/** 攻撃 1〜8（金の六角形 + 番号） */
+const ATTACK_NUMBERS: Readonly<Record<number, number>> = { 65: 1, 66: 2, 67: 3, 68: 4, 69: 5, 115: 6, 116: 7, 117: 8 };
+/** グリフで描く種別（legend.jpg = テストベクタ 4 の公式アイコン見本に合わせた簡易 SVG） */
+const GLYPH_TYPES: ReadonlySet<number> = new Set([
+	...Object.keys(ATTACK_NUMBERS).map(Number),
+	70, 71, 72, 73, 74, 75, 76, 77, 78, 113, 114, 131, 132, 133, 134,
+]);
 
 /**
  * 汎用ロールアイコンで描く種別のうち、区別のための小さなバッジを付けるもの（番号・細分類）。
@@ -153,7 +169,10 @@ function categoryOf(typeId: number): Category {
 		case 87: case 88: case 89: case 90: case 94: case 103: case 139: case 140:
 		case 135: case 136: case 137: case 138:
 			return 'symbol';
+		case 14:
+			return 'stack';
 	}
+	if (GLYPH_TYPES.has(typeId)) return 'glyph';
 	if (typeId in RANGE_MARKER_LABELS) return 'range-marker';
 	if (TOKENS.has(typeId)) return 'token';
 	return 'fallback';
@@ -166,6 +185,8 @@ const CATEGORY_LAYER: Readonly<Record<Category, Layer>> = {
 	'line-aoe': Layer.Area,
 	'donut-aoe': Layer.Area,
 	'range-marker': Layer.Area,
+	'stack': Layer.Area,
+	'glyph': Layer.Token,
 	'line': Layer.Area,
 	'symbol': Layer.Area,
 	'enemy': Layer.Enemy,
@@ -211,59 +232,295 @@ function label(x: number, y: number, text: string, size: number, fill = '#fff', 
 // ---------------------------------------------------------------------------
 // 種別カテゴリごとの描画（戻り値は <g> の中身）
 
+/** 描画関数に渡す文脈: このオブジェクト専用の id 接頭辞（グラデーションなどの定義に使う） */
+interface DrawContext {
+	uid: string;
+}
+
+const deg2rad = (d: number) => (d * Math.PI) / 180;
+
 /**
- * 円形範囲（種別 9）: 中心 (x, y)、半径 = サイズ% × 0.5 px（サイズ 100% で半径 50px）。仮置き。
- * 参考資料（XIVPlan）の換算 size × 2.47 はサイズ 100% で半径 247px とボード高さ 384 を超えるため採用していない。
+ * 範囲系の色: ゲーム内の橙（AOE_BASE_COLOR）にオブジェクトの色を乗算する。
+ * 実例（テストベクタ 3）の扇は色フィールドが白 (255, 255, 255) で、ゲーム内では橙に見えるため、
+ * 色フィールドは「基本色に掛ける色味」と解釈した（白以外の実例はなく、乗算かどうかは未校正）。
  */
-function drawCircleAoe(o: StratBoardObject): string {
-	const r = AOE_RADIUS_PER_100 * scale(o);
-	const c = rgb(o.color);
-	return `<circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.5"/>`;
+function aoeColor(c: StratBoardColor): { r: number; g: number; b: number } {
+	return {
+		r: Math.round((AOE_BASE_COLOR.r * c.r) / 255),
+		g: Math.round((AOE_BASE_COLOR.g * c.g) / 255),
+		b: Math.round((AOE_BASE_COLOR.b * c.b) / 255),
+	};
 }
 
 /**
- * 扇形範囲（種別 10）: 中心 (x, y)、半径は円形範囲と同じ換算。
- * 方向 = 角度（0° = 上、時計回り。仮置き）、弧の角度 = パラメータ A（度。0 以下なら 90° とみなす）。
+ * 範囲系の塗り（放射グラデーション）の定義。中心（扇なら要）で薄く、外縁に向かって濃くなり、外縁は明るい縁取りになる
+ * （ゲーム内スクショの見た目: 外縁付近は不透明度 0.9 前後、内側は 0.3〜0.5 程度で背景が透ける）。
+ * r0 はドーナツの内円の半径（外円に対する比）。座標は参照する要素のユーザー座標系。
  */
-function drawFanAoe(o: StratBoardObject): string {
+function aoeGradient(id: string, color: StratBoardColor, cx: number, cy: number, r: number, r0 = 0): string {
+	const c = aoeColor(color);
+	const base = `rgb(${c.r},${c.g},${c.b})`;
+	const light = (v: number) => Math.round(v + (255 - v) * 0.45);
+	const rim = `rgb(${light(c.r)},${light(c.g)},${light(c.b)})`;
+	const at = (f: number) => n(r0 + (1 - r0) * f);
+	return (
+		`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}">` +
+		`<stop offset="${at(0)}" stop-color="${base}" stop-opacity="0.3"/>` +
+		`<stop offset="${at(0.6)}" stop-color="${base}" stop-opacity="0.5"/>` +
+		`<stop offset="${at(0.9)}" stop-color="${base}" stop-opacity="0.75"/>` +
+		`<stop offset="${at(0.975)}" stop-color="${base}" stop-opacity="0.9"/>` +
+		`<stop offset="1" stop-color="${rim}" stop-opacity="0.95"/>` +
+		`</radialGradient>`
+	);
+}
+
+/**
+ * 円形範囲（種別 9）: 中心 (x, y)、半径 = サイズ% × 0.5 px（サイズ 100% で半径 50px）。未校正（実例がない）。
+ * 見た目（橙の放射グラデーション）は実測した扇に揃えた。
+ */
+function drawCircleAoe(o: StratBoardObject, ctx: DrawContext): string {
 	const r = AOE_RADIUS_PER_100 * scale(o);
+	const g = `${ctx.uid}-fill`;
+	return `<defs>${aoeGradient(g, o.color, o.x, o.y, r)}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="url(#${g})"/>`;
+}
+
+/**
+ * 扇形の格納座標（ピボット）の、要から見た位置（未回転・R = 1 の単位）。
+ * 未回転の扇（0° = 上から時計回りに span 度）の外接矩形の中心に、実測の補正（x + 0.06）を加える。
+ */
+function fanPivot(span: number): [number, number] {
+	const xs = [0];
+	const ys = [0];
+	const add = (deg: number) => {
+		xs.push(Math.sin(deg2rad(deg)));
+		ys.push(-Math.cos(deg2rad(deg)));
+	};
+	add(0);
+	add(span);
+	for (const q of [90, 180, 270]) if (q < span) add(q);
+	return [(Math.min(...xs) + Math.max(...xs)) / 2 + FAN_PIVOT_X_CORRECTION, (Math.min(...ys) + Math.max(...ys)) / 2];
+}
+
+/**
+ * 扇形範囲（種別 10）。テストベクタ 3 のゲーム内スクショで実測した解釈（docs/specs/01-strategy-board.md）:
+ *   - 半径 R = サイズ% × 2.5 px。弧の角度 = パラメータ A（度。0 以下なら 90° とみなす。90° は未確認）。
+ *   - 扇は角度 θ の方向（0° = 上、時計回り）から時計回りに弧の角度ぶん開く（θ は扇の中心線ではなく片側の辺）。
+ *   - 格納座標 (x, y) は要（広がり始める点）ではなく、未回転の扇の外接矩形の中心付近（fanPivot）。
+ *     回転・反転はこの点を軸にかかる。
+ *   - flags の 2 / 4 のビットを左右 / 上下の反転とみなす（実例は 7 = 両方 = 180° 回転のみで、片方だけの場合は未校正）。
+ */
+function drawFanAoe(o: StratBoardObject, ctx: DrawContext): string {
+	const R = FAN_RADIUS_PER_100 * scale(o);
 	const span = o.paramA > 0 ? Math.min(o.paramA, 360) : 90;
-	const c = rgb(o.color);
-	const style = `fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.5"`;
-	if (span >= 360) return `<circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" ${style}/>`;
-	// 回転前は上向き（-90°）を中心に ±span/2 の扇形を描き、rotate(angle) で向きを付ける
-	const a0 = ((-90 - span / 2) * Math.PI) / 180;
-	const a1 = ((-90 + span / 2) * Math.PI) / 180;
-	const p0 = [o.x + r * Math.cos(a0), o.y + r * Math.sin(a0)];
-	const p1 = [o.x + r * Math.cos(a1), o.y + r * Math.sin(a1)];
+	const g = `${ctx.uid}-fill`;
+	if (span >= 360) {
+		return `<defs>${aoeGradient(g, o.color, o.x, o.y, R)}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(R)}" fill="url(#${g})"/>`;
+	}
+	// 未回転の扇: 要 = 原点、0° = 上 (0, -R) から時計回りに span 度
+	const p1 = [R * Math.sin(deg2rad(span)), -R * Math.cos(deg2rad(span))];
 	const large = span > 180 ? 1 : 0;
-	const d = `M${n(o.x)} ${n(o.y)} L${n(p0[0])} ${n(p0[1])} A${n(r)} ${n(r)} 0 ${large} 1 ${n(p1[0])} ${n(p1[1])} Z`;
-	return `<path d="${d}" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})" ${style}/>`;
+	const d = `M0 0 L0 ${n(-R)} A${n(R)} ${n(R)} 0 ${large} 1 ${n(p1[0])} ${n(p1[1])} Z`;
+	const [px, py] = fanPivot(span);
+	const fx = (o.flags & 2) !== 0 ? -1 : 1;
+	const fy = (o.flags & 4) !== 0 ? -1 : 1;
+	const transform = `translate(${n(o.x)} ${n(o.y)}) rotate(${n(o.angle)}) scale(${fx} ${fy}) translate(${n(-px * R)} ${n(-py * R)})`;
+	return `<defs>${aoeGradient(g, o.color, 0, 0, R)}</defs><path d="${d}" transform="${transform}" fill="url(#${g})"/>`;
 }
 
 /**
- * 直線範囲（種別 1）: (x, y) を中心とした矩形を角度方向（0° = 上、時計回り。仮置き）に向ける。
- * 長さ = パラメータ A（px、0 以下なら 200）、幅 = パラメータ B（px、0 以下なら 40）、どちらもサイズ% を掛ける。仮置き。
+ * 直線範囲（種別 1）: (x, y) を中心とした矩形を角度方向（0° = 上、時計回り。未校正）に向ける。
+ * 長さ = パラメータ A（px、0 以下なら 200）、幅 = パラメータ B（px、0 以下なら 40）、どちらもサイズ% を掛ける。未校正（実例がない）。
  */
 function drawLineAoe(o: StratBoardObject): string {
 	const s = scale(o);
 	const len = (o.paramA > 0 ? o.paramA : 200) * s;
 	const w = (o.paramB > 0 ? o.paramB : 40) * s;
-	const c = rgb(o.color);
-	return `<rect x="${n(o.x - w / 2)}" y="${n(o.y - len / 2)}" width="${n(w)}" height="${n(len)}" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.5"/>`;
+	const c = aoeColor(o.color);
+	const fill = `rgb(${c.r},${c.g},${c.b})`;
+	return `<rect x="${n(o.x - w / 2)}" y="${n(o.y - len / 2)}" width="${n(w)}" height="${n(len)}" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})" fill="${fill}" fill-opacity="0.5" stroke="${fill}" stroke-opacity="0.9" stroke-width="1.5"/>`;
 }
 
 /**
  * ドーナツ範囲（種別 17）: 外円の半径は円形範囲と同じ換算。
- * 内円の半径 = 外円 × パラメータ A%（1〜99 のとき。それ以外は 50%）。仮置き。
+ * 内円の半径 = 外円 × パラメータ A%（1〜99 のとき。それ以外は 50%）。未校正（実例がない）。
  */
-function drawDonutAoe(o: StratBoardObject): string {
+function drawDonutAoe(o: StratBoardObject, ctx: DrawContext): string {
 	const R = AOE_RADIUS_PER_100 * scale(o);
 	const ratio = o.paramA > 0 && o.paramA < 100 ? o.paramA / 100 : 0.5;
 	const r = R * ratio;
-	const c = rgb(o.color);
+	const g = `${ctx.uid}-fill`;
 	const ring = (rad: number) => `M${n(o.x + rad)} ${n(o.y)} A${n(rad)} ${n(rad)} 0 1 0 ${n(o.x - rad)} ${n(o.y)} A${n(rad)} ${n(rad)} 0 1 0 ${n(o.x + rad)} ${n(o.y)} Z`;
-	return `<path d="${ring(R)} ${ring(r)}" fill-rule="evenodd" fill="${c}" fill-opacity="0.35" stroke="${c}" stroke-width="1.5"/>`;
+	return `<defs>${aoeGradient(g, o.color, o.x, o.y, R, ratio)}</defs><path d="${ring(R)} ${ring(r)}" fill-rule="evenodd" fill="url(#${g})"/>`;
+}
+
+// ---------------------------------------------------------------------------
+// グリフ（legend.jpg = テストベクタ 4 の公式アイコン見本を簡略化した SVG）
+//
+// 各グリフはサイズ 100%・(0, 0) 中心のローカル座標（単位 = ボード px）で組み、
+// translate(x y) rotate(角度) scale(サイズ%) で配置する。寸法は見本のスクショ（ボード 1 px = 画面 1.798 px）から測った。
+// 色はゲーム内の固定色。オブジェクトの色フィールド（実例はすべて白）は使わない。
+
+function place(o: StratBoardObject, body: string): string {
+	const rot = o.angle === 0 ? '' : ` rotate(${n(o.angle)})`;
+	return `<g transform="translate(${n(o.x)} ${n(o.y)})${rot} scale(${n(scale(o))})">${body}</g>`;
+}
+
+/** 発光風の線: 太く薄い下地（glow）の上に本体の線を重ねる */
+function neon(shape: string, color: string, glow: string, width: number, glowWidth = width * 3): string {
+	return (
+		`<g fill="none" stroke-linecap="round" stroke-linejoin="round">` +
+		`<g stroke="${glow}" stroke-opacity="0.45" stroke-width="${n(glowWidth)}">${shape}</g>` +
+		`<g stroke="${color}" stroke-width="${n(width)}">${shape}</g>` +
+		`</g>`
+	);
+}
+
+/** グリフ用の小さな番号 */
+function glyphNumber(x: number, y: number, text: string, size: number, fill: string, edge: string): string {
+	return `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}" font-family="Arial, Helvetica, sans-serif" font-weight="bold" fill="${fill}" text-anchor="middle" dominant-baseline="central" stroke="${edge}" stroke-width="${n(size * 0.16)}" paint-order="stroke">${esc(text)}</text>`;
+}
+
+/** 攻撃 1〜8: 金の六角形（左右が頂点）+ 番号 + 左下の小さな札。見本で幅 24・高さ 25 px（サイズ 100%） */
+function glyphAttack(num: number): string {
+	const cx = 1;
+	const cy = -2;
+	const r = 10.5;
+	const hex = [0, 60, 120, 180, 240, 300].map((a) => `${n(cx + r * Math.cos(deg2rad(a)))},${n(cy + r * Math.sin(deg2rad(a)))}`).join(' ');
+	return (
+		`<polygon points="${hex}" fill="#000" fill-opacity="0.25"/>` +
+		`<path d="M-4.2 7.1 L-6.6 9.4" stroke="#ffe2a0" stroke-width="2.5"/>` +
+		`<rect x="-9.6" y="6.4" width="6" height="6" rx="1.6" fill="#fdebc0" stroke="#ff9a1a" stroke-opacity="0.6" stroke-width="1"/>` +
+		neon(`<polygon points="${hex}"/>`, '#ffe2a0', '#ff8c1a', 1.6) +
+		glyphNumber(cx, cy, String(num), 10, '#fff6e0', '#b0700f')
+	);
+}
+
+/** 足止め 1〜3: 紫の鎖（細長い輪 2 つ + つなぎ）+ 右上の番号。見本で幅 21・高さ 29 px */
+function glyphBind(num: number): string {
+	const link = (cx: number, cy: number, len: number, w: number, angle: number) =>
+		`<rect x="${n(cx - len / 2)}" y="${n(cy - w / 2)}" width="${n(len)}" height="${n(w)}" rx="${n(w / 2)}" transform="rotate(${angle} ${n(cx)} ${n(cy)})"/>`;
+	const shape = link(-3.5, -7.5, 14, 6.5, 55) + link(1, 8.5, 16, 6.5, 25) + link(0, 0.5, 9, 4, -35);
+	return neon(shape, '#f0d4ff', '#a44fe0', 1.4) + glyphNumber(8, -9, String(num), 9, '#f8ecff', '#6a2a9a');
+}
+
+/** 禁止 1〜2: 桃色の禁止マーク（円 + 斜線）+ 左上の番号。見本で円の半径 8.5 px */
+function glyphIgnore(num: number): string {
+	const shape = `<circle cx="0.7" cy="3.2" r="8.5"/><path d="M-5.3 9.2 L6.7 -2.8"/>`;
+	return neon(shape, '#ff9aac', '#ff2a50', 1.9) + glyphNumber(-7.5, -7, String(num), 9, '#ffe0e5', '#9a1a30');
+}
+
+/** 図形記号 □ ○ ＋ △（種別 75〜78）: 水色の二重線（ネオン管風）。見本で一辺約 20 px */
+function glyphShape(typeId: number): string {
+	let shape: string;
+	switch (typeId) {
+		case 75:
+			shape = `<rect x="-9.5" y="-9.5" width="19" height="19" rx="2.5"/><rect x="-7" y="-7" width="14" height="14" rx="1.5"/><rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="0.8"/>`;
+			break;
+		case 76:
+			shape = `<circle r="9.5" stroke-dasharray="12.9 2" stroke-dashoffset="7.5"/><circle r="7"/><circle r="3.8"/>`;
+			break;
+		case 77: {
+			const a = 3.6;
+			const e = 10;
+			shape = `<polygon points="${[[-a, -e], [a, -e], [a, -a], [e, -a], [e, a], [a, a], [a, e], [-a, e], [-a, a], [-e, a], [-e, -a], [-a, -a]].map((p) => p.join(',')).join(' ')}"/><path d="M0 -7 L0 7 M-7 0 L7 0"/>`;
+			break;
+		}
+		default: {
+			const tri = (r: number) => [-90, 30, 150].map((a) => `${n(r * Math.cos(deg2rad(a)))},${n(1.5 + r * Math.sin(deg2rad(a)))}`).join(' ');
+			shape = `<polygon points="${tri(11.5)}"/><polygon points="${tri(8.3)}"/><polygon points="${tri(4.2)}"/>`;
+		}
+	}
+	return neon(shape, '#d4f7ff', '#2aa8ff', 1.1, 3.8);
+}
+
+/** 強化（113）/ 弱体（114）: 青 / 赤の角を落とした四角 + 白い人型。見本で約 21 px 四方 */
+function glyphEffect(typeId: number, gradId: string): string {
+	const buff = typeId === 113;
+	const pts = buff ? '-10,-6 -6,-10 6,-10 10,-6 10,10 -10,10' : '-10,-10 10,-10 10,6 6,10 -6,10 -10,6';
+	const [c0, c1] = buff ? ['#5ab8ec', '#1d5f94'] : ['#e8503c', '#8a1a14'];
+	const figure = buff
+		? `<circle cx="0" cy="-3.5" r="2.2" fill="#fff"/><path d="M-6.5 -7 Q-7 -0.5 -2.5 -0.5 L2.5 -0.5 Q7 -0.5 6.5 -7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="-2.3" y="-0.5" width="4.6" height="8" rx="1" fill="#fff"/>`
+		: `<circle cx="2.5" cy="-4" r="2.2" fill="#fff"/><path d="M1 -1 Q-5 0 -4 5 L-6 8 M-1 2 L4 4 L3 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+	return (
+		`<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>` +
+		`<polygon points="${pts}" fill="url(#${gradId})" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/>` +
+		figure
+	);
+}
+
+/** 台座（色付きの楕円）。見本で中心は格納座標の 16 px 下、横半径 17.5・縦半径 6 px */
+function pedestal(color: string): string {
+	return `<ellipse cx="0" cy="16" rx="17.5" ry="6" fill="${color}" fill-opacity="0.75"/><ellipse cx="0" cy="16" rx="11" ry="3.6" fill="#fff" fill-opacity="0.18"/>`;
+}
+
+/** ロックオン系の機構アイコン（種別 131〜134）。見本: 赤 = 炎状、青 = 棘玉、紫 = 短剣、緑 = 結晶 */
+function glyphMechanic(typeId: number): string {
+	switch (typeId) {
+		case 131: {
+			const pts = '0,-21 4,-12 2.5,-9 9,-11.5 8,-3 3,-1 1.5,6 0,15 -1.5,6 -3,-1 -8,-3 -9,-11.5 -2.5,-9 -4,-12';
+			return pedestal('#e8607e') + `<polygon points="${pts}" fill="#8a1e10" stroke="#ff8a3a" stroke-width="1.3" stroke-linejoin="round"/><path d="M0 -15 L0 9" stroke="#ffb070" stroke-width="1" stroke-opacity="0.8"/>`;
+		}
+		case 132: {
+			const spikes = [0, 1, 2, 3, 4, 5, 6, 7]
+				.map((i) => {
+					const a = deg2rad(i * 45 + 22.5);
+					const p = (r: number, da: number) => `${n(r * Math.cos(a + da))},${n(r * Math.sin(a + da))}`;
+					return `<polyline points="${p(12.5, 0)} ${p(17, 0.12)} ${p(17.5, -0.1)} ${p(22, 0.05)}"/>`;
+				})
+				.join('');
+			return (
+				neon(spikes, '#5fd0ff', '#1a8cff', 1.6, 3.5) +
+				`<circle r="9" fill="#0d3f52" stroke="#45dcff" stroke-width="1.6"/>` +
+				`<circle r="4.2" fill="#e8fbff" fill-opacity="0.95"/><circle r="6.5" fill="#bff3ff" fill-opacity="0.25"/>`
+			);
+		}
+		case 133:
+			return (
+				pedestal('#7b35c8') +
+				`<path d="M-10 -8.5 Q-11 -20 0 -20 Q11 -20 10 -8.5 Q5.5 -7.5 2.2 -6 L0 15 L-2.2 -6 Q-5.5 -7.5 -10 -8.5 Z" fill="#3a1470" stroke="#c08af5" stroke-width="1.2" stroke-linejoin="round"/>` +
+				`<ellipse cx="-4.3" cy="-13" rx="2.3" ry="3.2" fill="#c08af5"/><ellipse cx="4.3" cy="-13" rx="2.3" ry="3.2" fill="#c08af5"/>`
+			);
+		default:
+			return (
+				pedestal('#33b85a') +
+				`<polygon points="-2,-16 6,-13 10.5,-1 7,10 -3,11.5 -9,0 -8,-10" fill="#1c7a34" stroke="#c4ffbc" stroke-width="1.1" stroke-linejoin="round"/>` +
+				`<polygon points="-2,-16 6,-13 2,-2 -8,-10" fill="#5ee07a" fill-opacity="0.45"/>`
+			);
+	}
+}
+
+function drawGlyph(o: StratBoardObject, ctx: DrawContext): string {
+	const t = o.typeId;
+	const num = ATTACK_NUMBERS[t];
+	if (num !== undefined) return place(o, glyphAttack(num));
+	if (t >= 70 && t <= 72) return place(o, glyphBind(t - 69));
+	if (t === 73 || t === 74) return place(o, glyphIgnore(t - 72));
+	if (t >= 75 && t <= 78) return place(o, glyphShape(t));
+	if (t === 113 || t === 114) return place(o, glyphEffect(t, `${ctx.uid}-fx`));
+	return place(o, glyphMechanic(t));
+}
+
+/**
+ * 頭割り（種別 14）: 中心へ向かう 4 方向の二重シェブロン（外側が黄、内側が白、橙の縁取り）+ 中央の小さな下向きシェブロン。
+ * テストベクタ 3 のスクショで実測（サイズ 50 で全体の幅 53 px → サイズ 100% で半幅 53 px）。色は固定。
+ */
+function drawStack(o: StratBoardObject): string {
+	// 上側（下向き）の二重シェブロンを基準に作り、90° ずつ回して 4 方向に置く（座標は半幅 53 の単位系）
+	const v = (y: number, hw: number, depth: number) => `M${n(-hw)} ${n(y)} L0 ${n(y + depth)} L${n(hw)} ${n(y)}`;
+	const outer = v(-50, 17, 11);
+	const inner = v(-41, 17, 11);
+	const unit =
+		`<path d="${outer} ${inner}" stroke="#d8461a" stroke-opacity="0.35" stroke-width="13"/>` +
+		`<path d="${outer} ${inner}" stroke="#e2531c" stroke-width="8.5"/>` +
+		`<path d="${outer}" stroke="#f6c844" stroke-width="4.5"/>` +
+		`<path d="${inner}" stroke="#f4efe6" stroke-width="4.5"/>`;
+	const arms = [0, 90, 180, 270].map((a) => `<g transform="rotate(${a})">${unit}</g>`).join('');
+	const center =
+		`<path d="${v(-6, 8, 6)} ${v(1, 8, 6)}" stroke="#e2531c" stroke-width="6"/>` +
+		`<path d="${v(-6, 8, 6)} ${v(1, 8, 6)}" stroke="#f6c844" stroke-width="3"/>`;
+	const s = scale(o) * (STACK_HALF_PER_100 / 53);
+	const rot = o.angle === 0 ? '' : ` rotate(${n(o.angle)})`;
+	return `<g transform="translate(${n(o.x)} ${n(o.y)})${rot} scale(${n(s)})" fill="none" stroke-linecap="butt" stroke-linejoin="miter">${arms}${center}</g>`;
 }
 
 /**
@@ -467,18 +724,22 @@ function drawFallback(o: StratBoardObject): string {
 	);
 }
 
-function drawObject(o: StratBoardObject, category: Category): string {
+function drawObject(o: StratBoardObject, category: Category, ctx: DrawContext): string {
 	switch (category) {
 		case 'circle-aoe':
-			return drawCircleAoe(o);
+			return drawCircleAoe(o, ctx);
 		case 'fan-aoe':
-			return drawFanAoe(o);
+			return drawFanAoe(o, ctx);
 		case 'line-aoe':
 			return drawLineAoe(o);
 		case 'donut-aoe':
-			return drawDonutAoe(o);
+			return drawDonutAoe(o, ctx);
 		case 'range-marker':
 			return drawRangeMarker(o);
+		case 'stack':
+			return drawStack(o);
+		case 'glyph':
+			return drawGlyph(o, ctx);
 		case 'field':
 			return drawField(o);
 		case 'line':
@@ -522,17 +783,39 @@ const ARENA_STYLES: Readonly<Record<number, ArenaStyle | null>> = {
 	7: { shape: 'square', checkered: false },
 };
 
+/**
+ * 背景の配色。2026-12-05 にゲーム内スクショ（テストベクタ 3 = Checkered Circle、テストベクタ 4 = None）で実測した値を基にする。
+ *   - アリーナ外（および背景 None の全面）: 実測 RGB 72〜80 の暗いグレー（細かいノイズ入り）→ #4b4b4b。
+ *   - 市松: 範囲の重なりがない升目で暗い升 60〜75・明るい升 80〜120。中心ほど明るく縁ほど暗い照明がかかっている。
+ *     実測はほぼ無彩色だが、オーナーの指定に合わせてわずかに暖色へ寄せた。
+ *   - 円形アリーナの縁: 明るい帯（実測 204〜229 の銀色、幅 ≈ 3.3 px）の外側下寄りに暗い影（20 前後、幅 ≈ 2.8 px）。
+ *     縁には 45° ごとに小さな突起がある。
+ * 市松でない「灰色」の背景（5〜7）と四角形・全面の形は実例がなく、配色は市松から類推した（未校正）。
+ */
+const BG_OUTSIDE = '#4b4b4b';
+const CHECKER_DARK = '#6e6b67';
+const CHECKER_LIGHT = '#817d78';
+const GREY_ARENA = '#7a7774';
+
 function drawBackground(backgroundId: number, id: (s: string) => string): string {
 	const defs =
 		`<defs>` +
 		`<pattern id="${id('checker')}" width="64" height="64" patternUnits="userSpaceOnUse" x="${CX}" y="${CY}">` +
-		`<rect width="64" height="64" fill="#3b4656"/><rect width="32" height="32" fill="#4a5668"/><rect x="32" y="32" width="32" height="32" fill="#4a5668"/>` +
+		`<rect width="64" height="64" fill="${CHECKER_DARK}"/><rect width="32" height="32" fill="${CHECKER_LIGHT}"/><rect x="32" y="32" width="32" height="32" fill="${CHECKER_LIGHT}"/>` +
 		`</pattern>` +
 		`<pattern id="${id('grid')}" width="32" height="32" patternUnits="userSpaceOnUse" x="${CX}" y="${CY}">` +
 		`<path d="M32 0 L0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>` +
 		`</pattern>` +
+		// アリーナの照明: 中心を明るく、縁を暗く
+		`<radialGradient id="${id('light')}" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="${ARENA_RADIUS * 1.05}">` +
+		`<stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0.28"/>` +
+		`</radialGradient>` +
+		// 金属質のリング: 上下で明暗が変わる銀色
+		`<linearGradient id="${id('ring')}" gradientUnits="userSpaceOnUse" x1="0" y1="${CY - ARENA_RADIUS}" x2="0" y2="${CY + ARENA_RADIUS}">` +
+		`<stop offset="0" stop-color="#e6e6e6"/><stop offset="0.5" stop-color="#b9b4ae"/><stop offset="1" stop-color="#d0d0d2"/>` +
+		`</linearGradient>` +
 		`</defs>`;
-	const base = `<rect width="${BOARD_WIDTH}" height="${BOARD_HEIGHT}" fill="#1b2430"/>`;
+	const base = `<rect width="${BOARD_WIDTH}" height="${BOARD_HEIGHT}" fill="${BG_OUTSIDE}"/>`;
 	const known = backgroundId in ARENA_STYLES;
 	const style = ARENA_STYLES[backgroundId];
 	if (!known) {
@@ -540,26 +823,45 @@ function drawBackground(backgroundId: number, id: (s: string) => string): string
 		return (
 			defs +
 			base +
-			`<rect x="8" y="8" width="${BOARD_WIDTH - 16}" height="${BOARD_HEIGHT - 16}" fill="#2a3442" stroke="#5a6a7c" stroke-width="2"/>` +
+			`<rect x="8" y="8" width="${BOARD_WIDTH - 16}" height="${BOARD_HEIGHT - 16}" fill="#5a5a5a" stroke="#8a8a8a" stroke-width="2"/>` +
 			`<rect x="8" y="8" width="${BOARD_WIDTH - 16}" height="${BOARD_HEIGHT - 16}" fill="url(#${id('grid')})"/>`
 		);
 	}
 	if (style === null) return defs + base;
-	const fill = style.checkered ? `url(#${id('checker')})` : '#4b4f57';
-	const stroke = `stroke="#c9d3df" stroke-opacity="0.7" stroke-width="2"`;
-	let arena: string;
+	const fill = style.checkered ? `url(#${id('checker')})` : GREY_ARENA;
+	const light = `url(#${id('light')})`;
+	const R = ARENA_RADIUS;
 	switch (style.shape) {
-		case 'circle':
-			arena = `<circle cx="${CX}" cy="${CY}" r="${ARENA_RADIUS}" fill="${fill}" ${stroke}/>`;
-			break;
-		case 'square':
-			arena = `<rect x="${CX - ARENA_RADIUS}" y="${CY - ARENA_RADIUS}" width="${2 * ARENA_RADIUS}" height="${2 * ARENA_RADIUS}" fill="${fill}" ${stroke}/>`;
-			break;
+		case 'circle': {
+			// 縁の突起（45° ごと、内向きの小さな三角）
+			const ticks = [0, 45, 90, 135, 180, 225, 270, 315]
+				.map((a) => `<polygon points="-1.6,${-R - 1} 1.6,${-R - 1} 0,${-R + 5}" transform="translate(${CX} ${CY}) rotate(${a})"/>`)
+				.join('');
+			return (
+				defs +
+				base +
+				`<circle cx="${CX}" cy="${CY}" r="${R}" fill="${fill}"/>` +
+				`<circle cx="${CX}" cy="${CY}" r="${R}" fill="${light}"/>` +
+				`<circle cx="${CX}" cy="${CY + 1.2}" r="${R + 2.4}" fill="none" stroke="#151515" stroke-opacity="0.85" stroke-width="2.8"/>` +
+				`<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="url(#${id('ring')})" stroke-width="3.3"/>` +
+				`<g fill="#2a2a2a" stroke="#9a9a9a" stroke-width="0.4">${ticks}</g>`
+			);
+		}
+		case 'square': {
+			const sq = (d: number, attrs: string) =>
+				`<rect x="${CX - R - d}" y="${CY - R - d}" width="${2 * (R + d)}" height="${2 * (R + d)}" ${attrs}/>`;
+			return (
+				defs +
+				base +
+				sq(0, `fill="${fill}"`) +
+				sq(0, `fill="${light}"`) +
+				sq(2.4, `fill="none" stroke="#151515" stroke-opacity="0.85" stroke-width="2.8"`) +
+				sq(0, `fill="none" stroke="url(#${id('ring')})" stroke-width="3.3"`)
+			);
+		}
 		case 'full':
-			arena = `<rect width="${BOARD_WIDTH}" height="${BOARD_HEIGHT}" fill="${fill}"/>`;
-			break;
+			return defs + base + `<rect width="${BOARD_WIDTH}" height="${BOARD_HEIGHT}" fill="${fill}"/>`;
 	}
-	return defs + base + arena;
 }
 
 // ---------------------------------------------------------------------------
@@ -601,7 +903,7 @@ export function renderBoardSvg(board: StratBoard, options: RenderOptions = {}): 
 		.map(({ o, index, category }) => {
 			const opacity = transparencyToOpacity(o.color.transparency);
 			const op = opacity < 1 ? ` opacity="${n(opacity)}"` : '';
-			return `<g data-index="${index}" data-type="${o.typeId}" data-category="${category}"${op}>${drawObject(o, category)}</g>`;
+			return `<g data-index="${index}" data-type="${o.typeId}" data-category="${category}"${op}>${drawObject(o, category, { uid: id(`o${index}`) })}</g>`;
 		})
 		.join('');
 
