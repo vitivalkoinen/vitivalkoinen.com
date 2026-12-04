@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+このファイルは、このリポジトリで作業する Claude Code 向けのガイドです。
+
+## プロジェクト概要
+
+vitivalkoinen.com は個人サイトです。次の内容を公開します。
+
+- 技術ブログ
+- ゲームの記録
+- FF14 ブラインド攻略固定向けのストラテジーボード対話ページ
+
+サイト全体像は [SPEC.md](SPEC.md) を参照してください。
+
+## 技術スタック
+
+- Astro + TypeScript
+- 公開先: Cloudflare Workers（Static Assets）
+
+採用理由は [ADR-001](docs/adr/001-astro-typescript-cloudflare-workers.md) を参照してください。
+
+## ディレクトリ構成
+
+```
+.
+├── README.md          # プロジェクト概要・現状・ドキュメントへのリンク
+├── SPEC.md            # サイト全体の仕様
+├── CLAUDE.md          # このファイル
+├── docs/
+│   ├── adr/           # Architecture Decision Records
+│   │   ├── README.md          # ADR 一覧
+│   │   ├── adr-authoring.md   # ADR 執筆ガイドライン
+│   │   ├── 000-format.md      # ADR 雛形
+│   │   └── NNN-*.md           # 各 ADR
+│   └── specs/         # 機能ごとの仕様書
+│       ├── template.md        # 仕様書テンプレート
+│       └── NN-*.md            # 各仕様書
+└── src/               # （将来）Astro のソースコード。スキャフォールドは次フェーズ
+```
+
+## 運用ルール
+
+1. **ADR 運用**: ADR の作成・更新は [docs/adr/adr-authoring.md](docs/adr/adr-authoring.md) に従う。
+2. **AGPL コードを複写しない**: コミュニティ製ストラテジーボードビューア（AGPL-3.0）のコードをこのリポジトリへ複写しない。共有コードのデコーダを自前実装にするか、既存ビューアの埋め込みにするかは未決定（[docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md) の未決定事項）。
+3. **攻略中ページの非公開扱い**: 攻略中のストラテジーページはサイト内の一覧に載せず、`noindex` とする（ブラインド攻略のため）。踏破後に記録として公開へ回す。
+4. **ドメインと Cloudflare 連携は未実施**: ドメイン（vitivalkoinen.com）の取得と Cloudflare 連携はオーナー作業であり、まだ行われていない。デプロイ設定（wrangler の設定やカスタムドメインの割り当てなど）はその後に行う。
+5. **コンテンツは日本語**: ブログ記事などのコンテンツ本文は日本語で書く。
