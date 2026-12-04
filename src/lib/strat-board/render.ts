@@ -11,10 +11,12 @@
 //   - 扇形（種別 10）・円形アリーナ・背景色・頭割り・ターゲットマーカー等のグリフ: 2026-12-05 にゲーム内スクショ
 //     （テストベクタ 3・4）で実測して合わせた。根拠は docs/specs/01-strategy-board.md と各定数・draw 関数のコメント。
 //   - 範囲系の大きさ（円形・ドーナツ・扇形の半径、General Marker の幅・高さ、範囲系アイコンの大きさ）: 2026-12-05 に
-//     範囲系をサイズ 50 で並べた見本（テストベクタ 5）のスクショで実測して合わせた。
+//     範囲系をサイズ 50 で並べた見本（テストベクタ 5）のスクショで実測して合わせ、半径は第 2 弾の見本（テストベクタ 6）で
+//     クロスチェックして外縁基準に改めた。
+//   - 記号（○×△□・上矢印・回転・強調記号・回転方向）: 2026-12-05 にテストベクタ 6 のスクショで実測して合わせた。
 // 未校正（実例がない）: 直線範囲（種別 1）の大きさとパラメータの意味、ドーナツの 360° 未満の弧、扇形の 30°・90° 以外の弧と
 //   片方だけの反転、General Marker の A/B と幅・高さの対応・サイズ%・角度、四角形・灰色の背景、アイコン類の
-//   「角度 0° = 上向き」、回転記号の flags による左右反転、テキストの中央揃え。
+//   「角度 0° = 上向き」、回転記号（103）の flags による左右反転（反転した実物）、記号の色フィールドの効き方、テキストの中央揃え。
 
 import type { StratBoard, StratBoardColor, StratBoardObject } from './decode.ts';
 import { backgroundName, JOB_ICON_IMAGE_PX, jobIconContentBox, jobIconHref, objectTypeName } from './object-types.ts';
@@ -32,23 +34,25 @@ const CY = BOARD_HEIGHT / 2;
 const ARENA_RADIUS = 173;
 /**
  * 範囲（円形範囲 9・ドーナツ 17 の外円・扇形 10）の半径: サイズ 100% あたりの px。
- * テストベクタ 5（範囲系をサイズ 50 で並べた見本）のスクショで実測（2026-12-05）: サイズ 50 で
- * 円形範囲 123.2、ドーナツの外円 123.6〜123.9、扇形 122.6〜123.3（ボード px）→ サイズ 100% で 246。
- * 扇形はテストベクタ 3 の実測（245〜260 が最良）とも矛盾しない。
+ * テストベクタ 5・6（どちらもサイズ 50 の見本）のスクショで、外縁（明るい縁の外側）の半値の位置を実測（2026-12-05）:
+ * 円形範囲 123.84（ベクタ 5）/ 123.85（ベクタ 6）、ドーナツの外円 123.58、扇形 123.8〜124.0、距離減衰 61.94 × 2、
+ * 移動円 30.98 × 4（ボード px）→ サイズ 100% で 247.5。
+ * 当初（テストベクタ 5 のみ）の 246 は「橙の最後の画素」までの距離（明るい縁の内側、≈ 123.2〜123.4）で、外縁より約 0.6 小さかった。
  */
-const AOE_RADIUS_PER_100 = 246;
+const AOE_RADIUS_PER_100 = 247.5;
 /** 扇形範囲の半径: 円形範囲と同じ（テストベクタ 5 で同じ大きさを確認） */
 const FAN_RADIUS_PER_100 = AOE_RADIUS_PER_100;
 /**
  * 扇形範囲の格納座標（ピボット）の位置の補正。未回転の扇（要 = 原点、0° = 上から時計回りに弧の角度ぶん）で、
  * 要から見たピボットの位置は外接矩形の中心付近で、そこからのずれ（半径 R 単位）を弧の角度ごとに実測した:
  *   - 弧 30°（テストベクタ 3）: x +0.06、y 0
- *   - 弧 90°（テストベクタ 5）: x +0.013、y −0.017（要 (384.9, 127.4) と格納座標 (448, 64)、R ≈ 123）
+ *   - 弧 90°（テストベクタ 5）: x +0.017、y −0.018（要 (384.03, 128.09) と格納座標 (448, 64)、R = 123.75）。
+ *     要は 2 本の直線の縁の半値の位置から求めた（当初は縁の内側を測っており要 (384.9, 127.5)・補正 (+0.013, −0.017) だった）。
  * 間の角度は線形補間、範囲外は端の値を使う（30°・90° 以外は未校正）。
  */
 const FAN_PIVOT_CORRECTIONS: ReadonlyArray<readonly [span: number, dx: number, dy: number]> = [
 	[30, 0.06, 0],
-	[90, 0.013, -0.017],
+	[90, 0.017, -0.018],
 ];
 /** 範囲系の基本色（ゲーム内の橙）。オブジェクトの色（既定は白）を乗算した色で描く */
 const AOE_BASE_COLOR = { r: 247, g: 147, b: 30 } as const;
@@ -63,8 +67,8 @@ const MARKER_RADIUS_PER_100 = 20;
 /**
  * 範囲系アイコンの描画範囲の半径（半幅）: サイズ 100% あたりの px。テストベクタ 5 のスクショで、サイズ 50 の各アイコンが
  * 背景と区別できる範囲（発光を含む外接矩形）の幅を測った値（サイズ 50 の幅 = サイズ 100% の半径）。
- * 範囲を塗りで示す 2 種別は半径を範囲の基準（AOE_RADIUS_PER_100 = 246）の比で表す:
- *   距離減衰 16 = 1/2（実測 61.7 @ サイズ 50）、移動円 126 = 1/4（実測 30.6 @ サイズ 50）。
+ * 範囲を塗りで示す 2 種別は半径を範囲の基準（AOE_RADIUS_PER_100 = 247.5）の比で表す:
+ *   距離減衰 16 = 1/2（外縁の半値で実測 61.94 @ サイズ 50）、移動円 126 = 1/4（同 30.98 @ サイズ 50）。
  * 108 / 112 / 127〜130 は範囲の塗りに重なっていたため、アイコン固有の色（赤・桃色）の範囲で測った。
  */
 const RANGE_MARKER_RADIUS_PER_100: Readonly<Record<number, number>> = {
@@ -85,8 +89,6 @@ const RANGE_MARKER_RADIUS_PER_100: Readonly<Record<number, number>> = {
 };
 /** 直線ノックバック（110）の矩形の半分の高さ: サイズ 100% あたりの px（幅は RANGE_MARKER_RADIUS_PER_100[110]） */
 const LINEAR_KNOCKBACK_HALF_HEIGHT_PER_100 = 106;
-/** 記号（○×△□・回転・矢印）の半径: サイズ 100% あたりの px */
-const SYMBOL_RADIUS_PER_100 = 16;
 /** テキストの文字サイズ: サイズ 100% あたりの px */
 const TEXT_SIZE_PER_100 = 14;
 const ENEMY_RADIUS_PER_100: Readonly<Record<number, number>> = { 60: 14, 62: 22, 64: 32 };
@@ -313,8 +315,8 @@ function aoeGradient(id: string, color: StratBoardColor, cx: number, cy: number,
 }
 
 /**
- * 円形範囲（種別 9）: 中心 (x, y)、半径 = サイズ% × 2.46 px（サイズ 100% で半径 246 px）。
- * テストベクタ 5 で実測（サイズ 50 で半径 123.2、中心 = 格納座標）。パラメータ A/B/C は実例ですべて 0。
+ * 円形範囲（種別 9）: 中心 (x, y)、半径 = サイズ% × 2.475 px（サイズ 100% で半径 247.5 px）。
+ * テストベクタ 5・6 で実測（サイズ 50 で外縁の半径 123.84 / 123.85、中心 = 格納座標）。パラメータ A/B/C は実例ですべて 0。
  * 見た目（中心が薄く外縁が濃い橙の放射グラデーション + 明るい縁）はスクショと同じ傾向。
  */
 function drawCircleAoe(o: StratBoardObject, ctx: DrawContext): string {
@@ -361,7 +363,7 @@ function fanPivot(span: number): [number, number] {
 
 /**
  * 扇形範囲（種別 10）。テストベクタ 3・5 のゲーム内スクショで実測した解釈（docs/specs/01-strategy-board.md）:
- *   - 半径 R = サイズ% × 2.46 px。弧の角度 = パラメータ A（度。0 以下なら 90° とみなす）。テストベクタ 5 で A = 90 の扇が
+ *   - 半径 R = サイズ% × 2.475 px。弧の角度 = パラメータ A（度。0 以下なら 90° とみなす）。テストベクタ 5 で A = 90 の扇が
  *     角度 0 で上から右へ 90° 開くことを確認した。
  *   - 扇は角度 θ の方向（0° = 上、時計回り）から時計回りに弧の角度ぶん開く（θ は扇の中心線ではなく片側の辺）。
  *   - 格納座標 (x, y) は要（広がり始める点）ではなく、未回転の扇の外接矩形の中心付近（fanPivot）。
@@ -408,8 +410,8 @@ function drawLineAoe(o: StratBoardObject): string {
 
 /**
  * ドーナツ範囲（種別 17）。テストベクタ 5（サイズ 50、A = 360、B = 50、透明度 30）のスクショで実測:
- *   - 外円の半径 = 円形範囲と同じ（サイズ% × 2.46 px。実測 123.6〜123.9 @ サイズ 50）。中心 = 格納座標。
- *   - 内円の半径 = パラメータ B × サイズ%（実測 24.5〜24.8 @ B = 50・サイズ 50）。サイズ 50 の例しかないため、
+ *   - 外円の半径 = 円形範囲と同じ（サイズ% × 2.475 px。外縁の半値で実測 123.58 @ サイズ 50）。中心 = 格納座標。
+ *   - 内円の半径 = パラメータ B × サイズ%（実測 24.5〜24.8、内縁の半値で 24.75 @ B = 50・サイズ 50）。サイズ 50 の例しかないため、
  *     「B × サイズ%」と「B ÷ 2（サイズに依らない）」の区別は未確定。B が 0 以下なら外円の 50%（仮置き）。
  *   - パラメータ A = 弧の角度（度）とみなす（実例は 360 = 全周のみ）。360 未満は扇形と同じ配置（片側の辺 = 角度、
  *     格納座標 = 外接矩形の中心付近）の欠けた輪で描くが、未校正。
@@ -665,62 +667,136 @@ function drawLine(o: StratBoardObject): string {
 }
 
 /**
- * 記号（○ × △ □、強調記号、矢印、回転）: 中心 (x, y)、半径 = サイズ% × 0.16 px。色はオブジェクトの色。
- * 回転（種別 103）は flags の 2 ビット目が立っていれば左右反転（反時計回り）とみなす（仮置き）。
+ * 記号の部品: [path の d, 線の太さ（0 = 塗りつぶしの図形）, 本体の色（省略時は記号の本体色）]。
+ * 座標はサイズ 100%・(0, 0) 中心のローカル座標（place() で配置する）。
+ */
+type SymbolPart = readonly [d: string, width: number, color?: string];
+/** 本体の下に敷く層: [色, 線の太さに足す幅（両側の合計）, 不透明度] */
+type SymbolUnderlay = readonly [paint: string, extra: number, opacity: number];
+
+/**
+ * 部品を「下地の層（縁取り・発光）→ 本体」の順に重ねて描く。下地の層は各部品を太さ + extra で描き
+ * （塗りの部品は extra の線で縁取る）、部品どうしの境目に縁が出ないよう、全部品の下地を先に描く。
+ */
+function layeredSymbol(parts: readonly SymbolPart[], body: string, underlays: readonly SymbolUnderlay[]): string {
+	const layer = (paint: string | undefined, extra: number) =>
+		parts
+			.map(([d, w, own]) => {
+				const p = paint ?? own ?? body;
+				if (w > 0) return `<path d="${d}" fill="none" stroke="${p}" stroke-width="${n(w + extra)}"/>`;
+				return extra > 0 ? `<path d="${d}" fill="${p}" stroke="${p}" stroke-width="${n(extra)}"/>` : `<path d="${d}" fill="${p}"/>`;
+			})
+			.join('');
+	const under = underlays
+		.map(([paint, extra, opacity]) => `<g${opacity < 1 ? ` opacity="${n(opacity)}"` : ''}>${layer(paint, extra)}</g>`)
+		.join('');
+	return `<g stroke-linecap="butt" stroke-linejoin="miter">${under}${layer(undefined, 0)}</g>`;
+}
+
+/** 円（中心 (0, 0)・半径 r）の path */
+function ringPath(r: number): string {
+	return `M${n(r)} 0 A${n(r)} ${n(r)} 0 1 1 ${n(-r)} 0 A${n(r)} ${n(r)} 0 1 1 ${n(r)} 0 Z`;
+}
+
+/** 画面の角度（0° = 右、時計回りが正）で半径 r の点 */
+function polar(r: number, deg: number): [number, number] {
+	return [r * Math.cos(deg2rad(deg)), r * Math.sin(deg2rad(deg))];
+}
+
+/** 白い記号（87〜90・94・103）の縁取り: 実測 ≈ (101, 89, 49) の細い金茶色の線（片側 ≈ 0.4 px @ サイズ 50） */
+const SYMBOL_EDGE: SymbolUnderlay = ['#6e5a2a', 1.6, 0.9];
+
+/** 強調記号（135〜138）: 本体色・明るい縁・発光（テストベクタ 6 のスクショから採色） */
+const HIGHLIGHT_SYMBOL_COLORS: Readonly<Record<number, readonly [core: string, edge: string, glow: string]>> = {
+	135: ['#9c2622', '#f5bed2', '#ff9ac0'], // 赤
+	136: ['#164e8c', '#b9f4ff', '#4fd8ff'], // 青
+	137: ['#7a1a92', '#f6b6ff', '#e070ff'], // 紫
+	138: ['#0b6e62', '#ccfff2', '#5fe0b0'], // 緑
+};
+
+/**
+ * 記号（○ × △ □・上矢印・回転、強調記号、回転方向）。テストベクタ 6（すべてサイズ 50・角度 0）のスクショで実測して、
+ * サイズ 100% のローカル座標（実測値の 2 倍）で組み、place() で格納座標を中心に角度・サイズ% をかける。
+ *   - ○ × △ □・上矢印・回転（87〜90 / 94 / 103）: 白い太線 + 細い金茶色の縁。本体はオブジェクトの色（実例は白）。
+ *     外形（縁込み、サイズ 50）: ○ 直径 22.5、× 19.7、△ 幅 22.8 × 高さ 20（頂点が上、外接矩形の中心 = 格納座標）、
+ *     □ 20.3、上矢印 16.9 × 20.9（矢じり + 軸 + 軸の下の短い棒）、回転 21.6 × 20.9。
+ *   - 回転（103）: 円弧の切れ目が左（8〜9 時）にあり、10 時の位置の矢じりが下を向く**反時計回り（↺）**。flags の 2 ビット目が
+ *     立っていれば左右反転（時計回り）とみなす（テストベクタ 2 に flags 1 と 3 が 2 件ずつ。反転した実物は未確認）。
+ *   - 強調記号（135〜138）: 固定色のネオン調の小さなアイコン（外形 16〜17.5 @ サイズ 50、発光込み）。
+ *     135 = 赤の 2 つの弧（S 字に組んだ輪）、136 = 青の太い ×、137 = 紫の四角（段差のある仕切り）、138 = 緑の**下向き**の三角。
+ *     見た目は簡略化している（細かな模様は省略）。オブジェクトの色は使わない。
+ *   - 回転方向（139 / 140）: 横長の楕円（回転の軌道）の手前に 3 連シェブロン。139 = 橙で左向き（<<<）、140 = 青で右向き（>>>）。
+ *     外形 21.2 × 12.5 / 19.4 × 11.9 @ サイズ 50。オブジェクトの色は使わない。
  */
 function drawSymbol(o: StratBoardObject): string {
-	const r = SYMBOL_RADIUS_PER_100 * scale(o);
 	const c = rgb(o.color);
-	const sw = n(Math.max(1.5, r / 6));
-	const { x, y } = o;
-	const highlight = o.typeId >= 135 && o.typeId <= 138;
-	const base = highlight ? `fill="${c}" fill-opacity="0.25" stroke="${c}" stroke-width="${sw}"` : `fill="none" stroke="${c}" stroke-width="${sw}"`;
-	const rot = `transform="rotate(${n(o.angle)} ${n(x)} ${n(y)})"`;
-	switch (o.typeId) {
+	const t = o.typeId;
+	const hl = HIGHLIGHT_SYMBOL_COLORS[t];
+	if (hl !== undefined) {
+		const [core, edge, glow] = hl;
+		const under: SymbolUnderlay[] = [[glow, 6, 0.35], [edge, 2.4, 1]];
+		switch (t) {
+			case 135:
+				return place(o, layeredSymbol([
+					[`M-3.5 -1.91 L-10.83 -1.91 A11 11 0 0 1 10.34 -3.76`, 5],
+					[`M3.5 1.91 L10.83 1.91 A11 11 0 0 1 -10.34 3.76`, 5],
+				], core, under));
+			case 136:
+				return place(o, layeredSymbol([[`M-11 -11 L11 11 M11 -11 L-11 11`, 7.5]], core, under));
+			case 137:
+				return place(o, layeredSymbol([
+					[`M-11 -11 H11 V11 H-11 Z`, 4.4],
+					[`M-11 2.5 H-2.5 V-2.5 H11`, 3.4],
+				], core, under));
+			default:
+				return place(o,
+					layeredSymbol([[`M-14.5 -11.5 H14.5 L0 13 Z`, 0]], core, under) +
+					`<path d="M-7 -6 L-1 -1 L2 -7 L4 4" fill="none" stroke="${edge}" stroke-width="1.6" stroke-linejoin="miter"/>`);
+		}
+	}
+	switch (t) {
 		case 87:
-		case 135:
-			return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" ${base}/>`;
+			return place(o, layeredSymbol([[ringPath(19.2), 4.4]], c, [SYMBOL_EDGE]));
 		case 88:
-		case 136: {
-			const k = r * 0.75;
-			return `<path d="M${n(x - k)} ${n(y - k)} L${n(x + k)} ${n(y + k)} M${n(x + k)} ${n(y - k)} L${n(x - k)} ${n(y + k)}" ${rot} ${base} stroke-linecap="round"/>`;
-		}
+			return place(o, layeredSymbol([[`M-18 -18 L18 18 M18 -18 L-18 18`, 4]], c, [SYMBOL_EDGE]));
 		case 89:
-		case 138: {
-			const pts = [-90, 30, 150].map((a) => `${n(x + r * Math.cos((a * Math.PI) / 180))},${n(y + r * Math.sin((a * Math.PI) / 180))}`);
-			return `<polygon points="${pts.join(' ')}" ${rot} ${base} stroke-linejoin="round"/>`;
-		}
+			return place(o, layeredSymbol([[`M0 -15.8 L19.4 17.6 L-19.4 17.6 Z`, 3.6]], c, [SYMBOL_EDGE]));
 		case 90:
-		case 137: {
-			const k = r * 0.8;
-			return `<rect x="${n(x - k)}" y="${n(y - k)}" width="${n(2 * k)}" height="${n(2 * k)}" ${rot} ${base}/>`;
-		}
-		case 94: {
-			// 上向き矢印（0° = 上、時計回り）
-			const d = `M${n(x)} ${n(y + r)} L${n(x)} ${n(y - r)} M${n(x - r * 0.5)} ${n(y - r * 0.5)} L${n(x)} ${n(y - r)} L${n(x + r * 0.5)} ${n(y - r * 0.5)}`;
-			return `<path d="${d}" ${rot} fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+			return place(o, layeredSymbol([[`M-18.2 -18.2 H18.2 V18.2 H-18.2 Z`, 3.6]], c, [SYMBOL_EDGE]));
+		case 94:
+			// 上向き矢印（0° = 上）: 太い矢じり + 軸 + 軸の下に離れた短い棒
+			return place(o, layeredSymbol([
+				[`M-13.2 -2.2 L0 -15.5 L13.2 -2.2`, 6.4],
+				[`M0 -11 V15.6`, 7.6],
+				[`M0 18.2 V20.6`, 7.6],
+			], c, [SYMBOL_EDGE]));
+		case 103: {
+			// 反時計回り: 155°（左下）から上を回って 210°（左上）まで反時計回りの弧（305°）、終点に進行方向の矢じり
+			const r = 17.8;
+			const [sx, sy] = polar(r, 155);
+			const [ex, ey] = polar(r, 210);
+			const a = deg2rad(210);
+			const tan = [Math.sin(a), -Math.cos(a)]; // 反時計回りの接線
+			const nrm = [Math.cos(a), Math.sin(a)];
+			const head = `M${n(ex + tan[0] * 8)} ${n(ey + tan[1] * 8)} L${n(ex + nrm[0] * 7.5)} ${n(ey + nrm[1] * 7.5)} L${n(ex - nrm[0] * 7.5)} ${n(ey - nrm[1] * 7.5)} Z`;
+			const body = layeredSymbol([
+				[`M${n(sx)} ${n(sy)} A${n(r)} ${n(r)} 0 1 0 ${n(ex)} ${n(ey)}`, 5.8],
+				[head, 0],
+			], c, [SYMBOL_EDGE]);
+			return place(o, (o.flags & 2) !== 0 ? `<g transform="scale(-1 1)">${body}</g>` : body);
 		}
 		default: {
-			// 回転（103 / 139 = 時計回り、140 = 反時計回り）: 約 300° の円弧 + 矢じり
-			const ccw = o.typeId === 140 || (o.typeId === 103 && (o.flags & 2) !== 0);
-			const a0 = (-60 * Math.PI) / 180;
-			const a1 = (240 * Math.PI) / 180;
-			const p0 = [x + r * Math.cos(a0), y + r * Math.sin(a0)];
-			const p1 = [x + r * Math.cos(a1), y + r * Math.sin(a1)];
-			// 終点 p1 での進行方向（時計回りの接線）に矢じりを付ける
-			const t = [-Math.sin(a1), Math.cos(a1)];
-			const nrm = [Math.cos(a1), Math.sin(a1)];
-			const h = r * 0.45;
-			const tip = [p1[0] + t[0] * h * 0.6, p1[1] + t[1] * h * 0.6];
-			const b1 = [p1[0] + nrm[0] * h * 0.6, p1[1] + nrm[1] * h * 0.6];
-			const b2 = [p1[0] - nrm[0] * h * 0.6, p1[1] - nrm[1] * h * 0.6];
-			const mirror = ccw ? ` translate(${n(2 * x)} 0) scale(-1 1)` : '';
-			return (
-				`<g transform="rotate(${n(o.angle)} ${n(x)} ${n(y)})${mirror}">` +
-				`<path d="M${n(p0[0])} ${n(p0[1])} A${n(r)} ${n(r)} 0 1 1 ${n(p1[0])} ${n(p1[1])}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/>` +
-				`<polygon points="${n(tip[0])},${n(tip[1])} ${n(b1[0])},${n(b1[1])} ${n(b2[0])},${n(b2[1])}" fill="${c}"/>` +
-				`</g>`
-			);
+			// 回転方向（139 = 橙・左向き、140 = 青・右向き）: 楕円の軌道 + 手前の 3 連シェブロン
+			const left = t === 139;
+			const [ring, chev, edge] = left ? ['#ff8a1e', '#ff9a2e', '#8a3a10'] : ['#4f9ae8', '#8fd0ff', '#1d3f7a'];
+			const k = left ? -1 : 1;
+			const chevrons = [-8, 0, 8]
+				.map((cx) => `M${n(cx - 2.5 * k)} 0 L${n(cx + 2.5 * k)} 5 L${n(cx - 2.5 * k)} 10`)
+				.join(' ');
+			return place(o, layeredSymbol([
+				[`M-19 0 A19 9 0 1 1 19 0 A19 9 0 1 1 -19 0 Z`, 1.6, ring],
+				[chevrons, 3.2, chev],
+			], ring, [[edge, 2.4, 0.8]]));
 		}
 	}
 }
