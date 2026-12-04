@@ -2,7 +2,7 @@
 
 - ステータス: Draft
 - 最終更新: 2026-12-04
-- 関連 ADR: [ADR-001](../adr/001-astro-typescript-cloudflare-workers.md)
+- 関連 ADR: [ADR-001](../adr/001-astro-typescript-cloudflare-workers.md), [ADR-003](../adr/003-strategy-board-decoder-in-house.md)
 
 ## 目的
 
@@ -38,14 +38,40 @@ FF14 のブラインド攻略固定で、ゲーム内ストラテジーボード
 
 ## 設計
 
-未着手。デコーダ方式（下記「未決定事項」）の決定後に記載する。
+### デコーダ方式（決定済み）
+
+共有コードのデコーダは TypeScript で自前実装し、クライアントサイドで動かす（[ADR-003](../adr/003-strategy-board-decoder-in-house.md)）。コミュニティ実装のコードは転用・翻訳せず、公開された形式仕様・データ配置・種別 ID 対応表などの事実情報だけを参考にする。新しい依存パッケージは追加せず、zlib 展開は実行環境の標準機能（ブラウザでは `DecompressionStream`、Node では標準 `zlib`）で行う。
+
+### 共有コードの形式（未検証の前提）
+
+公開された逆解析情報に基づく前提。**2026-12-04 時点でこのリポジトリ内では裏取り・検証できていない**（下記「デコーダ実装の状況」）。
+
+- 符号化パイプライン（デコードはこの逆順）: `[stgy:...]` ラッパー（先頭 1 文字はバージョン / シード側の情報）→ 固定の単一換字（置換暗号）の解除 → シードに基づくインデックス単位の文字シフトの解除 → Base64 の URL-safe variant（`+` → `-`、`/` → `_`）→ 先頭に CRC32 と展開後長が付いたデータ → zlib（DEFLATE）展開
+- バイナリ構造: ヘッダ 28 バイト（バージョン、長さ、オブジェクト数、タイトル長など）、タイトル（UTF-8、4 バイト境界にパディング）、オブジェクトごとのブロック群（種別 ID、座標 ※int16 で実値の 10 倍、角度、サイズ、透過色 RGBA、種別固有パラメータ A/B/C、テキストオブジェクトは文字列を内包）、フッタ 8 バイト
+- デコーダの出力: ボードのタイトル、背景 ID、オブジェクトの配列（種別 ID、x、y、角度、サイズ、色、パラメータ、テキスト ※あるもののみ）
+
+### デコーダ実装の状況
+
+2026-12-04 の Phase 2 前半の作業では、デコーダは**未完成**。次の理由で形式の裏取りとテストベクタでの検証ができなかったため、デコーダのコードはコミットしていない。
+
+- 作業環境から参考資料（公開リポジトリ Ennea/ffxiv-strategy-board-viewer、chompy/ffxiv_strat_board_viewer、wtw0212/ff14-strategyboard-decode）へのアクセス手段（Web 取得、Web 検索、`gh`、`curl`）がすべて許可されておらず、置換表・シフト規則・ヘッダのオフセットなどの具体値を確認できなかった。
+- 同じ環境ではスクリプトの実行（Python、Node）とビルドも許可されておらず、テストベクタからの形式の逆算や検証スクリプトの実行もできなかった。
+- 置換表（暗号文字 64 文字 → Base64 文字の対応）は推測で埋められる値ではなく、誤った表ではどの段階も通らないため、推測による実装は行っていない。
+
+検証に使うテストベクタ（公開ガイド Icy Veins 掲載の実在コード）:
+
+- Gaze of the Void: `[stgy:a8MRAOfalq5bip8oqMf0eDRfFEzfwe7cdRaPKzkVSNwyQU59QNqrxyksyCw7HENKyoauzpwEzQPW4QjvIKAokMFOnQKJxHdJ9k+F9fF7NaO2XXXiVaj1zLgQiufq3ZzcJOSV1uP8RWcwNqNuKIo6Tr59Yd6nSF1UiUm3L4wNdL0Kpu8AUI4p2wtjr4FVIQVkFCdkswMaCFEbjsTamkAmZsoOSw5Umh-23WbkzhpC-kMq9SjWKHH2EnC1p+s1re5EFYOwk0BxCpuy0J2IHqcaQ4KfFxriFT2JGd6jjx6d2Ja5LIQEszz8BDl4OB2pnxfk8MfGvarj1Ri0kHjY3niwDFYqbQrrdFT-wCZXj4qjSRv3wLAjSj1YLB7kFLAm7IpjZTr4Z9FhJju-rlH0Vp5J3FU0PF5TO35VRbt-NYNOvX0SrR3nFPiWw2V2KXQWd3KhnOF9MQQuChdcpFAUbf4pFOD9pJbTiwH6JsVi2+0PDsNlzuhZ51yox7Uf-D3XgsSVzH9iDwVGmb+9oYC9Ll-meQmvbFwD1aMJ-9ZBgYsv0pEI2l1mIJ1TGnuK4ES96u-c6TSsV5g1Dq2eXk2U+VKJhCrCAhe95HnftQDJAQr1uuwqlNqDzryZqKDR7]`
+- Adds: `[stgy:abNBREDtLdpzt8a0+CzH9yaDjAxUz4EKP1so6aw6PQbK+-6nMchAtme3CbedFLEgS+LcesKnB1u5L3YLS-EanmSAhuIiG2G51QpWUMGFpBOddKsC8VcjSmEy8wxZSWWob3hOe+6hLkY9pOOKaQvanRxlKtYwOOsvVf2VsjFSGvFScvxjF36T7-Pa+1CbgH62NgGWOsHT6NqSWz6OVUx+I92ASIUY2lQLayluS-+B2AXTmUTE3BmL5QNwDMqetcMTlC6CKxGsAKzO-hKsXIEbLjUmQ2wdtjrTSp7eMXXo7wJCBGlE1HrNyv0ls-YtsJzvtxhlihdRFKfB6v5w4r-7yT1f7jKdGomcWJNcmtulLf]`
+
+目視で確認できた事実（実行による検証ではない）:
+
+- 2 件とも `[stgy:` で始まり `]` で終わり、ラッパー直後の先頭文字はどちらも `a`。
+- 暗号文側の文字には `+` と `-` の両方が現れる。暗号文は URL-safe Base64 そのものではなく、置換後の独自の 64 文字集合で書かれている、という前提と矛盾しない。
+
+検証の合格条件（次回の作業で満たすべきもの）: 両ベクタとも、難読化解除後の Base64 が正しく復号できること、CRC32 と展開後長が一致すること、zlib 展開が成功すること、ヘッダとオブジェクトが妥当な値（座標がボード範囲内のオーダー、オブジェクト数がヘッダと整合）で読み取れること。
 
 ## 未決定事項
 
-- **デコーダ方式**: 共有コードの解釈をどう実現するかが未決定。次のいずれかから選ぶ。
-  - **自前実装**: 共有コードの形式を独自に調べてデコーダを実装する。AGPL-3.0 のコードを複写しないことが前提。
-  - **既存 AGPL 実装の埋め込み**: コミュニティ製ビューア（AGPL-3.0）をコードを複写せずに埋め込んで利用する。埋め込み方とライセンス上の扱いの確認が必要。
-  - 選んだ方式によって、機能要件 2（図クリックでのコピー）と 3（アニメーション再生）の実現可能性・実現方法が変わるため、方式決定時にあわせて確認する。
 - **ページのパス**: ストラテジーボードページを置くパスは未定（[SPEC.md](../../SPEC.md) の未決定事項と共通）。
 - **ステップの定義方法**: 複数ステップをどの形式で記述・管理するか（記事内に共有コードを列挙するか、別データとして持つかなど）。
 - **攻略中 → 公開の切り替え方法**: 非掲載 + `noindex` の状態から公開へ回す具体的な手順。
@@ -65,4 +91,4 @@ FF14 のブラインド攻略固定で、ゲーム内ストラテジーボード
 - **パス**: `/games/ff14/strat-test`（`src/pages/games/ff14/strat-test.astro`）。`noindex, nofollow` を指定し、サイト内からはリンクしない。正式なページのパス（未決定事項）とは別扱い。
 - **`?code=` の仕様**: クエリパラメータ `code` に共有コードを URL エンコードして渡す（例: `?code=%5Bstgy%3A...%5D`）。ページ側で URL デコードして取得する。`code` がない（または空の）場合は作成モードになり、貼り付けたコードから `?code=` 付きの共有 URL を生成し、その URL をコピーできる。
 - **クリックコピーの挙動**: 閲覧モードではアリーナ風グリッド背景のカードに共有コードを文字列のまま表示する。カードのクリック（キーボードでは Enter / Space）で `navigator.clipboard.writeText` によりコード全体をコピーし、「コピーしました」を数秒表示する。Clipboard API が使えない・失敗した場合は、コード全体を readonly の textarea に表示して手動コピーを案内する。`[stgy:` で始まり `]` で終わらないコードには警告を出すが、コピーは可能。
-- **デコーダは未実装**: 共有コードの解釈と図の描画は行っていない（Phase 2 の範囲。デコーダ方式は未決定事項のまま）。
+- **デコーダは未実装**: 共有コードの解釈と図の描画は行っていない（Phase 2 の範囲。デコーダ方式は [ADR-003](../adr/003-strategy-board-decoder-in-house.md) で自前実装に決定済みだが、実装は上記「デコーダ実装の状況」のとおり未完成）。

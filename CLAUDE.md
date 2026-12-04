@@ -51,7 +51,7 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 ## 運用ルール
 
 1. **ADR 運用**: ADR の作成・更新は [docs/adr/adr-authoring.md](docs/adr/adr-authoring.md) に従う。
-2. **AGPL コードを複写しない**: コミュニティ製ストラテジーボードビューア（AGPL-3.0）のコードをこのリポジトリへ複写しない。共有コードのデコーダを自前実装にするか、既存ビューアの埋め込みにするかは未決定（[docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md) の未決定事項）。
+2. **AGPL コードを複写しない**: コミュニティ製ストラテジーボードビューア（AGPL-3.0）のコードをこのリポジトリへ複写しない。共有コードのデコーダは自前実装する（[ADR-003](docs/adr/003-strategy-board-decoder-in-house.md)）。参考にしてよいのは形式仕様・データ配置・種別 ID 対応表などの事実情報だけで、コミュニティ実装のコードは転用・翻訳しない。
 3. **攻略中ページの非公開扱い**: 攻略中のストラテジーページはサイト内の一覧に載せず、`noindex` とする（ブラインド攻略のため）。踏破後に記録として公開へ回す。
 4. **デプロイは push で自動実行**: ドメイン（vitivalkoinen.com）は取得済みで、`wrangler.jsonc` を作成し、Cloudflare Workers Builds で GitHub リポジトリを接続済み（2026-12-04）。`main` への push で自動デプロイされ、カスタムドメイン vitivalkoinen.com が割り当て済み。
 5. **コンテンツは日本語**: ブログ記事などのコンテンツ本文は日本語で書く。
