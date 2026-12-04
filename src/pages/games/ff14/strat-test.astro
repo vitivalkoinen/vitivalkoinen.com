@@ -30,8 +30,22 @@
 			[hidden] {
 				display: none !important;
 			}
+			/*
+			 * 図だけ本文幅（720px）からはみ出させて広く表示する。
+			 * 幅 = min(ビューポート幅 − 2rem, max(720px, min(1200px, 縦に収まる幅)))
+			 * - 上限 1200px、かつ縦方向に図全体が収まる幅（4:3、タイトル帯等で約 5rem を差し引く）
+			 * - ただし従来の幅（約 720px）より狭くはしない
+			 * - モバイルではビューポート幅 − 2rem（従来の本文幅と同じ）に収まり、横スクロールを起こさない
+			 * 本文の中央に対して左右均等に広げる（負のマージン）。
+			 */
+			.board-wrap {
+				--board-w: min(100vw - 2rem, max(720px, min(1200px, (100vh - 5rem) * 4 / 3)));
+				width: var(--board-w);
+				margin-left: calc((100% - var(--board-w)) / 2);
+			}
 			.board {
 				display: block;
+				box-sizing: border-box;
 				width: 100%;
 				padding: 0;
 				border: 2px solid #3a4a5c;
@@ -231,17 +245,19 @@
 				で終わる形式ではありません。ストラテジーボードの共有コードではない可能性があります（コピーは可能です）。
 			</p>
 
-			<div id="board" class="board" role="button" tabindex="0" aria-describedby="copy-hint">
-				<div class="board-title">
-					<span id="board-title">ストラテジーボード</span>
-					<span id="board-bg" class="board-bg" hidden></span>
+			<div class="board-wrap">
+				<div id="board" class="board" role="button" tabindex="0" aria-describedby="copy-hint">
+					<div class="board-title">
+						<span id="board-title">ストラテジーボード</span>
+						<span id="board-bg" class="board-bg" hidden></span>
+					</div>
+					<div id="board-figure" class="board-figure" hidden></div>
+					<div id="board-placeholder" class="arena">
+						<pre class="code" id="board-code"></pre>
+					</div>
 				</div>
-				<div id="board-figure" class="board-figure" hidden></div>
-				<div id="board-placeholder" class="arena">
-					<pre class="code" id="board-code"></pre>
-				</div>
+				<p class="credit">© SQUARE ENIX</p>
 			</div>
-			<p class="credit">© SQUARE ENIX</p>
 
 			<p class="hint" id="copy-hint">図をクリックすると共有コードをコピーできます</p>
 			<p class="status" id="copy-status" role="status" aria-live="polite"></p>
