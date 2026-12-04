@@ -10,8 +10,11 @@
 //     パラメータ C は太さ（実例は 6）。角度は始点→終点の向きと一致し、0° = 右、時計回りが正（SVG の rotate と同じ）。
 //   - 扇形（種別 10）・円形アリーナ・背景色・頭割り・ターゲットマーカー等のグリフ: 2026-12-05 にゲーム内スクショ
 //     （テストベクタ 3・4）で実測して合わせた。根拠は docs/specs/01-strategy-board.md と各定数・draw 関数のコメント。
-// 未校正（実例がない）: 円形・直線・ドーナツ範囲の大きさとパラメータの意味、扇形の 30° 以外の弧と片方だけの反転、
-//   四角形・灰色の背景、アイコン類の「角度 0° = 上向き」、回転記号の flags による左右反転、テキストの中央揃え。
+//   - 範囲系の大きさ（円形・ドーナツ・扇形の半径、General Marker の幅・高さ、範囲系アイコンの大きさ）: 2026-12-05 に
+//     範囲系をサイズ 50 で並べた見本（テストベクタ 5）のスクショで実測して合わせた。
+// 未校正（実例がない）: 直線範囲（種別 1）の大きさとパラメータの意味、ドーナツの 360° 未満の弧、扇形の 30°・90° 以外の弧と
+//   片方だけの反転、General Marker の A/B と幅・高さの対応・サイズ%・角度、四角形・灰色の背景、アイコン類の
+//   「角度 0° = 上向き」、回転記号の flags による左右反転、テキストの中央揃え。
 
 import type { StratBoard, StratBoardColor, StratBoardObject } from './decode.ts';
 import { backgroundName, JOB_ICON_IMAGE_PX, jobIconContentBox, jobIconHref, objectTypeName } from './object-types.ts';
@@ -27,19 +30,26 @@ const CY = BOARD_HEIGHT / 2;
  * リングの明るい帯の中心が上下で半径 173.9、左右で 172.8（ボード px）。
  */
 const ARENA_RADIUS = 173;
-/** 範囲（円・ドーナツ）の半径: サイズ 100% あたりの px（未校正。実例がない） */
-const AOE_RADIUS_PER_100 = 50;
 /**
- * 扇形範囲の半径: サイズ 100% あたりの px。テストベクタ 3 のスクショで実測（2026-12-05）:
- * 弧への円フィットで 241（サイズ 135）・263（サイズ 84）、全体の重なり具合の当てはめで 245〜260。
+ * 範囲（円形範囲 9・ドーナツ 17 の外円・扇形 10）の半径: サイズ 100% あたりの px。
+ * テストベクタ 5（範囲系をサイズ 50 で並べた見本）のスクショで実測（2026-12-05）: サイズ 50 で
+ * 円形範囲 123.2、ドーナツの外円 123.6〜123.9、扇形 122.6〜123.3（ボード px）→ サイズ 100% で 246。
+ * 扇形はテストベクタ 3 の実測（245〜260 が最良）とも矛盾しない。
  */
-const FAN_RADIUS_PER_100 = 250;
+const AOE_RADIUS_PER_100 = 246;
+/** 扇形範囲の半径: 円形範囲と同じ（テストベクタ 5 で同じ大きさを確認） */
+const FAN_RADIUS_PER_100 = AOE_RADIUS_PER_100;
 /**
- * 扇形範囲の格納座標（ピボット）の位置。未回転の扇（要 = 原点、0° = 上から時計回りに弧の角度ぶん）で、
- * 要から見たピボットの位置を半径 R 単位で表す。y は外接矩形の中心（-R/2）と一致、x は外接矩形の中心
- * （弧 30° で 0.25R）より実測が 0.06R 大きかったので、その差を補正として足す（30° 以外の角度は未校正）。
+ * 扇形範囲の格納座標（ピボット）の位置の補正。未回転の扇（要 = 原点、0° = 上から時計回りに弧の角度ぶん）で、
+ * 要から見たピボットの位置は外接矩形の中心付近で、そこからのずれ（半径 R 単位）を弧の角度ごとに実測した:
+ *   - 弧 30°（テストベクタ 3）: x +0.06、y 0
+ *   - 弧 90°（テストベクタ 5）: x +0.013、y −0.017（要 (384.9, 127.4) と格納座標 (448, 64)、R ≈ 123）
+ * 間の角度は線形補間、範囲外は端の値を使う（30°・90° 以外は未校正）。
  */
-const FAN_PIVOT_X_CORRECTION = 0.06;
+const FAN_PIVOT_CORRECTIONS: ReadonlyArray<readonly [span: number, dx: number, dy: number]> = [
+	[30, 0.06, 0],
+	[90, 0.013, -0.017],
+];
 /** 範囲系の基本色（ゲーム内の橙）。オブジェクトの色（既定は白）を乗算した色で描く */
 const AOE_BASE_COLOR = { r: 247, g: 147, b: 30 } as const;
 /** 頭割り（種別 14）の描画範囲の半幅: サイズ 100% あたりの px（スクショで実測: サイズ 50 で幅 53 px） */
@@ -48,8 +58,33 @@ const STACK_HALF_PER_100 = 53;
 const TOKEN_RADIUS_PER_100 = 11;
 /** ジョブアイコンの一辺 = トークンの直径 × この倍率（見やすさのため少し大きくする） */
 const JOB_ICON_SCALE = 1.2;
-/** 範囲系アイコン（頭割り・1 人用範囲など）の半径: サイズ 100% あたりの px */
+/** 範囲系アイコンのうち実例がない種別（直線頭割り 15）の半径: サイズ 100% あたりの px（未校正の仮置き） */
 const MARKER_RADIUS_PER_100 = 20;
+/**
+ * 範囲系アイコンの描画範囲の半径（半幅）: サイズ 100% あたりの px。テストベクタ 5 のスクショで、サイズ 50 の各アイコンが
+ * 背景と区別できる範囲（発光を含む外接矩形）の幅を測った値（サイズ 50 の幅 = サイズ 100% の半径）。
+ * 範囲を塗りで示す 2 種別は半径を範囲の基準（AOE_RADIUS_PER_100 = 246）の比で表す:
+ *   距離減衰 16 = 1/2（実測 61.7 @ サイズ 50）、移動円 126 = 1/4（実測 30.6 @ サイズ 50）。
+ * 108 / 112 / 127〜130 は範囲の塗りに重なっていたため、アイコン固有の色（赤・桃色）の範囲で測った。
+ */
+const RANGE_MARKER_RADIUS_PER_100: Readonly<Record<number, number>> = {
+	13: 60, // 視線: 目と放射状の棘（60 × 46）
+	16: AOE_RADIUS_PER_100 / 2, // 距離減衰
+	106: 61, // 連続頭割り（61 × 61）
+	107: 60, // 距離減衰（プレイヤー）（60 × 54）
+	108: 27, // タンクバスター（赤 27 × 26）
+	109: 140, // 放射状ノックバック: 内向きシェブロンの輪（白の部分の幅 140）
+	110: 109, // 直線ノックバック: シェブロン 3 列 × 4 行（109 × 106。矩形で描く）
+	111: 37, // 塔（38 × 35）
+	112: 26, // 対象（赤 26 × 26）
+	126: AOE_RADIUS_PER_100 / 4, // 移動円
+	127: 27, // 1〜4 人用範囲（桃色の円 27 × 27）
+	128: 27,
+	129: 27,
+	130: 27,
+};
+/** 直線ノックバック（110）の矩形の半分の高さ: サイズ 100% あたりの px（幅は RANGE_MARKER_RADIUS_PER_100[110]） */
+const LINEAR_KNOCKBACK_HALF_HEIGHT_PER_100 = 106;
 /** 記号（○×△□・回転・矢印）の半径: サイズ 100% あたりの px */
 const SYMBOL_RADIUS_PER_100 = 16;
 /** テキストの文字サイズ: サイズ 100% あたりの px */
@@ -73,6 +108,7 @@ type Category =
 	| 'fan-aoe'
 	| 'line-aoe'
 	| 'donut-aoe'
+	| 'general-marker'
 	| 'range-marker'
 	| 'stack'
 	| 'glyph'
@@ -153,6 +189,8 @@ function categoryOf(typeId: number): Category {
 			return 'line-aoe';
 		case 17:
 			return 'donut-aoe';
+		case 11:
+			return 'general-marker';
 		case 12:
 			return 'line';
 		case 100:
@@ -184,6 +222,7 @@ const CATEGORY_LAYER: Readonly<Record<Category, Layer>> = {
 	'fan-aoe': Layer.Area,
 	'line-aoe': Layer.Area,
 	'donut-aoe': Layer.Area,
+	'general-marker': Layer.Area,
 	'range-marker': Layer.Area,
 	'stack': Layer.Area,
 	'glyph': Layer.Token,
@@ -255,28 +294,28 @@ function aoeColor(c: StratBoardColor): { r: number; g: number; b: number } {
 /**
  * 範囲系の塗り（放射グラデーション）の定義。中心（扇なら要）で薄く、外縁に向かって濃くなり、外縁は明るい縁取りになる
  * （ゲーム内スクショの見た目: 外縁付近は不透明度 0.9 前後、内側は 0.3〜0.5 程度で背景が透ける）。
- * r0 はドーナツの内円の半径（外円に対する比）。座標は参照する要素のユーザー座標系。
+ * 座標は参照する要素のユーザー座標系。ドーナツはスクショでグラデーションがなかったため使わない（drawDonutAoe）。
  */
-function aoeGradient(id: string, color: StratBoardColor, cx: number, cy: number, r: number, r0 = 0): string {
+function aoeGradient(id: string, color: StratBoardColor, cx: number, cy: number, r: number): string {
 	const c = aoeColor(color);
 	const base = `rgb(${c.r},${c.g},${c.b})`;
 	const light = (v: number) => Math.round(v + (255 - v) * 0.45);
 	const rim = `rgb(${light(c.r)},${light(c.g)},${light(c.b)})`;
-	const at = (f: number) => n(r0 + (1 - r0) * f);
 	return (
 		`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}">` +
-		`<stop offset="${at(0)}" stop-color="${base}" stop-opacity="0.3"/>` +
-		`<stop offset="${at(0.6)}" stop-color="${base}" stop-opacity="0.5"/>` +
-		`<stop offset="${at(0.9)}" stop-color="${base}" stop-opacity="0.75"/>` +
-		`<stop offset="${at(0.975)}" stop-color="${base}" stop-opacity="0.9"/>` +
+		`<stop offset="0" stop-color="${base}" stop-opacity="0.3"/>` +
+		`<stop offset="0.6" stop-color="${base}" stop-opacity="0.5"/>` +
+		`<stop offset="0.9" stop-color="${base}" stop-opacity="0.75"/>` +
+		`<stop offset="0.975" stop-color="${base}" stop-opacity="0.9"/>` +
 		`<stop offset="1" stop-color="${rim}" stop-opacity="0.95"/>` +
 		`</radialGradient>`
 	);
 }
 
 /**
- * 円形範囲（種別 9）: 中心 (x, y)、半径 = サイズ% × 0.5 px（サイズ 100% で半径 50px）。未校正（実例がない）。
- * 見た目（橙の放射グラデーション）は実測した扇に揃えた。
+ * 円形範囲（種別 9）: 中心 (x, y)、半径 = サイズ% × 2.46 px（サイズ 100% で半径 246 px）。
+ * テストベクタ 5 で実測（サイズ 50 で半径 123.2、中心 = 格納座標）。パラメータ A/B/C は実例ですべて 0。
+ * 見た目（中心が薄く外縁が濃い橙の放射グラデーション + 明るい縁）はスクショと同じ傾向。
  */
 function drawCircleAoe(o: StratBoardObject, ctx: DrawContext): string {
 	const r = AOE_RADIUS_PER_100 * scale(o);
@@ -284,9 +323,27 @@ function drawCircleAoe(o: StratBoardObject, ctx: DrawContext): string {
 	return `<defs>${aoeGradient(g, o.color, o.x, o.y, r)}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="url(#${g})"/>`;
 }
 
+/** 扇形のピボットの補正（R 単位）。FAN_PIVOT_CORRECTIONS の実測値を弧の角度で線形補間する（範囲外は端の値） */
+function fanPivotCorrection(span: number): [number, number] {
+	const t = FAN_PIVOT_CORRECTIONS;
+	const first = t[0];
+	const last = t[t.length - 1];
+	if (span <= first[0]) return [first[1], first[2]];
+	if (span >= last[0]) return [last[1], last[2]];
+	for (let i = 1; i < t.length; i++) {
+		const [s1, x1, y1] = t[i];
+		if (span <= s1) {
+			const [s0, x0, y0] = t[i - 1];
+			const f = (span - s0) / (s1 - s0);
+			return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f];
+		}
+	}
+	return [last[1], last[2]];
+}
+
 /**
  * 扇形の格納座標（ピボット）の、要から見た位置（未回転・R = 1 の単位）。
- * 未回転の扇（0° = 上から時計回りに span 度）の外接矩形の中心に、実測の補正（x + 0.06）を加える。
+ * 未回転の扇（0° = 上から時計回りに span 度）の外接矩形の中心に、実測の補正（fanPivotCorrection）を加える。
  */
 function fanPivot(span: number): [number, number] {
 	const xs = [0];
@@ -298,12 +355,14 @@ function fanPivot(span: number): [number, number] {
 	add(0);
 	add(span);
 	for (const q of [90, 180, 270]) if (q < span) add(q);
-	return [(Math.min(...xs) + Math.max(...xs)) / 2 + FAN_PIVOT_X_CORRECTION, (Math.min(...ys) + Math.max(...ys)) / 2];
+	const [dx, dy] = fanPivotCorrection(span);
+	return [(Math.min(...xs) + Math.max(...xs)) / 2 + dx, (Math.min(...ys) + Math.max(...ys)) / 2 + dy];
 }
 
 /**
- * 扇形範囲（種別 10）。テストベクタ 3 のゲーム内スクショで実測した解釈（docs/specs/01-strategy-board.md）:
- *   - 半径 R = サイズ% × 2.5 px。弧の角度 = パラメータ A（度。0 以下なら 90° とみなす。90° は未確認）。
+ * 扇形範囲（種別 10）。テストベクタ 3・5 のゲーム内スクショで実測した解釈（docs/specs/01-strategy-board.md）:
+ *   - 半径 R = サイズ% × 2.46 px。弧の角度 = パラメータ A（度。0 以下なら 90° とみなす）。テストベクタ 5 で A = 90 の扇が
+ *     角度 0 で上から右へ 90° 開くことを確認した。
  *   - 扇は角度 θ の方向（0° = 上、時計回り）から時計回りに弧の角度ぶん開く（θ は扇の中心線ではなく片側の辺）。
  *   - 格納座標 (x, y) は要（広がり始める点）ではなく、未回転の扇の外接矩形の中心付近（fanPivot）。
  *     回転・反転はこの点を軸にかかる。
@@ -320,11 +379,18 @@ function drawFanAoe(o: StratBoardObject, ctx: DrawContext): string {
 	const p1 = [R * Math.sin(deg2rad(span)), -R * Math.cos(deg2rad(span))];
 	const large = span > 180 ? 1 : 0;
 	const d = `M0 0 L0 ${n(-R)} A${n(R)} ${n(R)} 0 ${large} 1 ${n(p1[0])} ${n(p1[1])} Z`;
+	return `<defs>${aoeGradient(g, o.color, 0, 0, R)}</defs><path d="${d}" transform="${fanTransform(o, span, R)}" fill="url(#${g})"/>`;
+}
+
+/**
+ * 扇形（未回転・要 = 原点）を格納座標へ置く transform。ピボット（fanPivot）を (x, y) に合わせ、
+ * そこを軸に角度・反転（flags の 2 / 4）をかける。
+ */
+function fanTransform(o: StratBoardObject, span: number, R: number): string {
 	const [px, py] = fanPivot(span);
 	const fx = (o.flags & 2) !== 0 ? -1 : 1;
 	const fy = (o.flags & 4) !== 0 ? -1 : 1;
-	const transform = `translate(${n(o.x)} ${n(o.y)}) rotate(${n(o.angle)}) scale(${fx} ${fy}) translate(${n(-px * R)} ${n(-py * R)})`;
-	return `<defs>${aoeGradient(g, o.color, 0, 0, R)}</defs><path d="${d}" transform="${transform}" fill="url(#${g})"/>`;
+	return `translate(${n(o.x)} ${n(o.y)}) rotate(${n(o.angle)}) scale(${fx} ${fy}) translate(${n(-px * R)} ${n(-py * R)})`;
 }
 
 /**
@@ -341,16 +407,45 @@ function drawLineAoe(o: StratBoardObject): string {
 }
 
 /**
- * ドーナツ範囲（種別 17）: 外円の半径は円形範囲と同じ換算。
- * 内円の半径 = 外円 × パラメータ A%（1〜99 のとき。それ以外は 50%）。未校正（実例がない）。
+ * ドーナツ範囲（種別 17）。テストベクタ 5（サイズ 50、A = 360、B = 50、透明度 30）のスクショで実測:
+ *   - 外円の半径 = 円形範囲と同じ（サイズ% × 2.46 px。実測 123.6〜123.9 @ サイズ 50）。中心 = 格納座標。
+ *   - 内円の半径 = パラメータ B × サイズ%（実測 24.5〜24.8 @ B = 50・サイズ 50）。サイズ 50 の例しかないため、
+ *     「B × サイズ%」と「B ÷ 2（サイズに依らない）」の区別は未確定。B が 0 以下なら外円の 50%（仮置き）。
+ *   - パラメータ A = 弧の角度（度）とみなす（実例は 360 = 全周のみ）。360 未満は扇形と同じ配置（片側の辺 = 角度、
+ *     格納座標 = 外接矩形の中心付近）の欠けた輪で描くが、未校正。
+ *   - 塗りはグラデーションのない一様な橙（スクショで内側から外縁まで同じ色。透明度 30 を除くと ≈ (254, 144, 32)）。
  */
-function drawDonutAoe(o: StratBoardObject, ctx: DrawContext): string {
-	const R = AOE_RADIUS_PER_100 * scale(o);
-	const ratio = o.paramA > 0 && o.paramA < 100 ? o.paramA / 100 : 0.5;
-	const r = R * ratio;
-	const g = `${ctx.uid}-fill`;
-	const ring = (rad: number) => `M${n(o.x + rad)} ${n(o.y)} A${n(rad)} ${n(rad)} 0 1 0 ${n(o.x - rad)} ${n(o.y)} A${n(rad)} ${n(rad)} 0 1 0 ${n(o.x + rad)} ${n(o.y)} Z`;
-	return `<defs>${aoeGradient(g, o.color, o.x, o.y, R, ratio)}</defs><path d="${ring(R)} ${ring(r)}" fill-rule="evenodd" fill="url(#${g})"/>`;
+function drawDonutAoe(o: StratBoardObject): string {
+	const s = scale(o);
+	const R = AOE_RADIUS_PER_100 * s;
+	const r = Math.min(o.paramB > 0 ? o.paramB * s : R * 0.5, R * 0.99);
+	const span = o.paramA > 0 ? Math.min(o.paramA, 360) : 360;
+	const c = aoeColor(o.color);
+	const fill = `fill="rgb(${c.r},${c.g},${c.b})"`;
+	if (span >= 360) {
+		const ring = (rad: number) => `M${n(o.x + rad)} ${n(o.y)} A${n(rad)} ${n(rad)} 0 1 0 ${n(o.x - rad)} ${n(o.y)} A${n(rad)} ${n(rad)} 0 1 0 ${n(o.x + rad)} ${n(o.y)} Z`;
+		return `<path d="${ring(R)} ${ring(r)}" fill-rule="evenodd" ${fill}/>`;
+	}
+	// 欠けた輪（未回転: 0° = 上から時計回りに span 度）
+	const pt = (rad: number, deg: number) => `${n(rad * Math.sin(deg2rad(deg)))} ${n(-rad * Math.cos(deg2rad(deg)))}`;
+	const large = span > 180 ? 1 : 0;
+	const d = `M${pt(R, 0)} A${n(R)} ${n(R)} 0 ${large} 1 ${pt(R, span)} L${pt(r, span)} A${n(r)} ${n(r)} 0 ${large} 0 ${pt(r, 0)} Z`;
+	return `<path d="${d}" transform="${fanTransform(o, span, R)}" ${fill}/>`;
+}
+
+/**
+ * General Marker（種別 11）: 幅・高さ・透明度・色・角度を変えられる長方形の範囲（オーナー情報）。
+ * テストベクタ 5 で実測: A = B = 50・サイズ 100 の正方形が 50.0 × 50.0、中心 = 格納座標、色フィールド (255, 128, 0) が
+ * そのままの色の一様な塗り（縁取りなし）で見えた（範囲系の橙を掛けない）。
+ * 幅 = A px、高さ = B px（A = B の例しかなく、対応は未確定）× サイズ%（サイズ 100 の例しかなく、効き方は未確定）。
+ * 角度は中心を軸に回す（0° = 未回転、時計回りが正。実例は 0° のみで未確認）。
+ */
+function drawGeneralMarker(o: StratBoardObject): string {
+	const s = scale(o);
+	const w = Math.max(o.paramA, 0) * s;
+	const h = Math.max(o.paramB, 0) * s;
+	const rot = o.angle === 0 ? '' : ` transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})"`;
+	return `<rect x="${n(o.x - w / 2)}" y="${n(o.y - h / 2)}" width="${n(w)}" height="${n(h)}"${rot} fill="${rgb(o.color)}"/>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -524,16 +619,28 @@ function drawStack(o: StratBoardObject): string {
 }
 
 /**
- * 範囲系アイコン（頭割り・1 人用範囲・塔など）: 中心 (x, y)、半径 = サイズ% × 0.2 px の円 + 短いラベル。
+ * 範囲系アイコン（視線・距離減衰・塔・1〜4 人用範囲など）: 中心 (x, y)、半径 = RANGE_MARKER_RADIUS_PER_100 × サイズ% の
+ * 円 + 短いラベル（大きさはテストベクタ 5 で実測。見た目は簡易表示のまま）。
+ *   - 距離減衰（16）は範囲を塗りで示すので、円形範囲と同じ橙の放射グラデーションで塗る。
+ *   - 直線ノックバック（110）はシェブロンの並び（横 109 × 縦 106 @ サイズ 100%）なので矩形で描く。パラメータ A / B
+ *     （実例は 1 / 1）の意味は未確定。
  * ゲーム側の色は固定なので、オブジェクトの色（既定は白）ではなく橙系の固定色で描く。
  */
-function drawRangeMarker(o: StratBoardObject): string {
-	const r = MARKER_RADIUS_PER_100 * scale(o);
-	const text = RANGE_MARKER_LABELS[o.typeId] ?? '?';
-	return (
-		`<circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="#f08a3c" fill-opacity="0.3" stroke="#f5a65c" stroke-width="1.5" stroke-dasharray="4 2"/>` +
-		label(o.x, o.y, text, Math.max(7, Math.min(12, r * 0.6)), '#ffd7b0')
-	);
+function drawRangeMarker(o: StratBoardObject, ctx: DrawContext): string {
+	const s = scale(o);
+	const r = (RANGE_MARKER_RADIUS_PER_100[o.typeId] ?? MARKER_RADIUS_PER_100) * s;
+	const text = label(o.x, o.y, RANGE_MARKER_LABELS[o.typeId] ?? '?', Math.max(7, Math.min(12, r * 0.6)), '#ffd7b0');
+	if (o.typeId === 16) {
+		const g = `${ctx.uid}-fill`;
+		return `<defs>${aoeGradient(g, o.color, o.x, o.y, r)}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="url(#${g})"/>` + text;
+	}
+	const paint = `fill="#f08a3c" fill-opacity="0.3" stroke="#f5a65c" stroke-width="1.5" stroke-dasharray="4 2"`;
+	if (o.typeId === 110) {
+		const h = LINEAR_KNOCKBACK_HALF_HEIGHT_PER_100 * s;
+		const rot = o.angle === 0 ? '' : ` transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})"`;
+		return `<rect x="${n(o.x - r)}" y="${n(o.y - h)}" width="${n(2 * r)}" height="${n(2 * h)}"${rot} ${paint}/>` + text;
+	}
+	return `<circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" ${paint}/>` + text;
 }
 
 /** フィールド（種別 4 / 8 / 124 / 125）: サイズ% × 1.6 px を半径（半辺）とする円・正方形。仮置き */
@@ -733,9 +840,11 @@ function drawObject(o: StratBoardObject, category: Category, ctx: DrawContext): 
 		case 'line-aoe':
 			return drawLineAoe(o);
 		case 'donut-aoe':
-			return drawDonutAoe(o, ctx);
+			return drawDonutAoe(o);
+		case 'general-marker':
+			return drawGeneralMarker(o);
 		case 'range-marker':
-			return drawRangeMarker(o);
+			return drawRangeMarker(o, ctx);
 		case 'stack':
 			return drawStack(o);
 		case 'glyph':
