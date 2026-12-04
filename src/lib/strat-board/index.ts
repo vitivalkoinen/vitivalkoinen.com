@@ -1,0 +1,13 @@
+export {
+	crc32,
+	decodeContainer,
+	decodeShareCode,
+	parseBoardPayload,
+	StratBoardDecodeError,
+	type DecodeStage,
+	type ShareCodeContainer,
+	type StratBoard,
+	type StratBoardColor,
+	type StratBoardObject,
+} from './decode.ts';
+export { backgroundName, BACKGROUND_NAMES, OBJECT_TYPE_NAMES, objectTypeName } from './object-types.ts';

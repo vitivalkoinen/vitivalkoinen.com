@@ -1,6 +1,6 @@
 ---
 // Phase 1 検証用: ストラテジーボード共有コードの「クリックでコピー」テストページ。
-// 共有コードのデコード・図の描画は Phase 2 の範囲のため実装しない。
+// Phase 2-a: 閲覧モードにデコーダ（src/lib/strat-board）の結果をデバッグ表示する。図の描画は未実装。
 // サイト内のどこからもリンクしない（URL を知っている人だけが開く前提）。
 ---
 
@@ -146,6 +146,52 @@
 			.share-url button.action {
 				margin-top: 0;
 			}
+			.debug {
+				margin-top: 2rem;
+			}
+			.debug h2 {
+				font-size: 1.1rem;
+			}
+			.debug-error {
+				padding: 0.6rem 0.8rem;
+				border-left: 4px solid #d0453b;
+				background: rgba(208, 69, 59, 0.12);
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+			.debug-summary {
+				display: grid;
+				grid-template-columns: max-content 1fr;
+				gap: 0.2rem 1rem;
+			}
+			.debug-summary dd {
+				margin: 0;
+			}
+			.table-wrap {
+				overflow-x: auto;
+			}
+			.debug table {
+				border-collapse: collapse;
+				font-size: 0.8rem;
+				white-space: nowrap;
+			}
+			.debug th,
+			.debug td {
+				padding: 0.2rem 0.5rem;
+				border: 1px solid rgba(127, 127, 127, 0.4);
+				text-align: right;
+			}
+			.debug td.left {
+				text-align: left;
+			}
+			.swatch {
+				display: inline-block;
+				width: 0.9em;
+				height: 0.9em;
+				margin-right: 0.3em;
+				vertical-align: -0.1em;
+				border: 1px solid rgba(127, 127, 127, 0.6);
+			}
 		</style>
 	</head>
 	<body>
@@ -176,6 +222,43 @@
 				</p>
 				<textarea id="fallback-text" rows="5" readonly></textarea>
 			</div>
+
+			<section id="decode-debug" class="debug" aria-labelledby="decode-debug-heading">
+				<h2 id="decode-debug-heading">デコード結果（デバッグ表示）</h2>
+				<p id="decode-status">デコード中…</p>
+				<p id="decode-error" class="debug-error" hidden></p>
+				<div id="decode-result" hidden>
+					<dl class="debug-summary">
+						<dt>タイトル</dt>
+						<dd id="decode-title"></dd>
+						<dt>背景 ID</dt>
+						<dd id="decode-background"></dd>
+						<dt>オブジェクト数</dt>
+						<dd id="decode-count"></dd>
+					</dl>
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th>#</th>
+									<th>種別 ID</th>
+									<th>x</th>
+									<th>y</th>
+									<th>角度</th>
+									<th>サイズ</th>
+									<th>色（RGB / 透明度）</th>
+									<th>A</th>
+									<th>B</th>
+									<th>C</th>
+									<th>フラグ</th>
+									<th>テキスト</th>
+								</tr>
+							</thead>
+							<tbody id="decode-objects"></tbody>
+						</table>
+					</div>
+				</div>
+			</section>
 		</section>
 
 		<!-- 作成モード: ?code= がない場合 -->
@@ -199,6 +282,14 @@
 		</section>
 
 		<script>
+			import {
+				backgroundName,
+				decodeShareCode,
+				objectTypeName,
+				StratBoardDecodeError,
+				type StratBoard,
+			} from '../../../lib/strat-board/index.ts';
+
 			const STATUS_MS = 3000;
 			const timers = new WeakMap<HTMLElement, number>();
 
@@ -269,6 +360,59 @@
 				fallbackText.addEventListener('focus', () => fallbackText.select());
 			}
 
+			// デコード結果のデバッグ表示。失敗してもクリックコピーには影響しない
+			async function showDecodeDebug(code: string): Promise<void> {
+				const status = $('decode-status');
+				const errorEl = $('decode-error');
+				let board: StratBoard;
+				try {
+					board = await decodeShareCode(code);
+				} catch (e) {
+					status.hidden = true;
+					errorEl.hidden = false;
+					errorEl.textContent =
+						e instanceof StratBoardDecodeError
+							? `デコードに失敗しました（段階: ${e.stage}）\n${e.message}`
+							: `デコードに失敗しました\n${e instanceof Error ? e.message : String(e)}`;
+					return;
+				}
+				status.hidden = true;
+				$('decode-result').hidden = false;
+				$('decode-title').textContent = board.title === '' ? '（なし）' : board.title;
+				$('decode-background').textContent = `${board.backgroundId}（${backgroundName(board.backgroundId)}）`;
+				$('decode-count').textContent = String(board.objects.length);
+
+				const tbody = $('decode-objects');
+				board.objects.forEach((o, i) => {
+					const tr = document.createElement('tr');
+					const cell = (text: string, left = false): HTMLTableCellElement => {
+						const td = document.createElement('td');
+						td.textContent = text;
+						if (left) td.className = 'left';
+						tr.append(td);
+						return td;
+					};
+					cell(String(i));
+					cell(`${o.typeId} ${objectTypeName(o.typeId)}`, true);
+					cell(o.x.toFixed(1));
+					cell(o.y.toFixed(1));
+					cell(String(o.angle));
+					cell(String(o.size));
+					const rgb = `#${[o.color.r, o.color.g, o.color.b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+					const colorCell = cell(` ${rgb} / ${o.color.transparency}`, true);
+					const swatch = document.createElement('span');
+					swatch.className = 'swatch';
+					swatch.style.backgroundColor = rgb;
+					colorCell.prepend(swatch);
+					cell(String(o.paramA));
+					cell(String(o.paramB));
+					cell(String(o.paramC));
+					cell(String(o.flags));
+					cell(o.text ?? '', true);
+					tbody.append(tr);
+				});
+			}
+
 			function initCreateMode(): void {
 				$('create-mode').hidden = false;
 
@@ -314,6 +458,7 @@
 			const code = new URLSearchParams(location.search).get('code');
 			if (code !== null && code.trim() !== '') {
 				initViewMode(code.trim());
+				void showDecodeDebug(code.trim());
 			} else {
 				initCreateMode();
 			}

@@ -42,6 +42,8 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 ├── tsconfig.json      # TypeScript 設定（strict）
 ├── public/            # そのまま配信する静的ファイル（favicon など）
 └── src/
+    ├── lib/
+    │   └── strat-board/       # ストラテジーボード共有コードのデコーダ（ADR-003）
     └── pages/
         ├── index.astro        # トップページ
         ├── blog/index.astro   # /blog（プレースホルダ）
