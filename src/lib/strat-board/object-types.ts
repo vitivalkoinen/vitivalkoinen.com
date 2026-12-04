@@ -206,6 +206,46 @@ export const JOB_ICON_NAMES: Readonly<Record<number, string>> = {
 	121: 'dps',
 };
 
+/** ジョブアイコン PNG の一辺（px）。ファンキットの 45 点はすべて 76 × 76 */
+export const JOB_ICON_IMAGE_PX = 76;
+
+/** アイコン PNG 内で実際に色がある領域（px。left/top はその列・行を含み、right/bottom はその手前まで = 外側の辺） */
+export interface JobIconContentBox {
+	readonly left: number;
+	readonly top: number;
+	readonly right: number;
+	readonly bottom: number;
+}
+
+/**
+ * アイコン名 → 実コンテンツのバウンディングボックス（PNG の透明な余白を除いた範囲）。
+ * 計測方法: 各 PNG（8 bit RGBA）を展開し、アルファ > 0 のピクセルを囲む最小の矩形を求めた（2026-12-04 計測。PNG 自体は無加工）。
+ * 結果は 45 点とも左上 (7, 7)。右下はロールの 3 点（tank / healer / dps）が (69, 70)、ほかの 42 点が (70, 70)。
+ * render.ts はロールの番号バッジの右下をこの右下隅に合わせる。
+ */
+const CONTENT_BOX_JOB: JobIconContentBox = { left: 7, top: 7, right: 70, bottom: 70 };
+const CONTENT_BOX_ROLE: JobIconContentBox = { left: 7, top: 7, right: 69, bottom: 70 };
+export const JOB_ICON_CONTENT_BOXES: Readonly<Record<string, JobIconContentBox>> = {
+	// ロール
+	tank: CONTENT_BOX_ROLE,
+	healer: CONTENT_BOX_ROLE,
+	dps: CONTENT_BOX_ROLE,
+	// クラス・ジョブ・クラフター・ギャザラー（public/icons/jobs/ の残り 42 点）
+	...Object.fromEntries(
+		[
+			'acn', 'alc', 'arc', 'arm', 'ast', 'blm', 'blu', 'brd', 'bsm', 'btn', 'cnj', 'crp', 'cul', 'dnc',
+			'drg', 'drk', 'fsh', 'gla', 'gnb', 'gsm', 'lnc', 'ltw', 'mch', 'min', 'mnk', 'mrd', 'nin', 'pct',
+			'pgl', 'pld', 'rdm', 'rog', 'rpr', 'sam', 'sch', 'sge', 'smn', 'thm', 'vpr', 'war', 'whm', 'wvr',
+		].map((name) => [name, CONTENT_BOX_JOB]),
+	),
+};
+
+/** 種別 ID → アイコン PNG 内の実コンテンツ範囲。計測値がない種別は undefined */
+export function jobIconContentBox(typeId: number): JobIconContentBox | undefined {
+	const name = JOB_ICON_NAMES[typeId];
+	return name === undefined ? undefined : JOB_ICON_CONTENT_BOXES[name];
+}
+
 /** ジョブアイコンの配信パス（/icons/jobs/<名前>.png）。対応がない種別は undefined */
 export function jobIconHref(typeId: number): string | undefined {
 	const name = JOB_ICON_NAMES[typeId];

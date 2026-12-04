@@ -13,7 +13,7 @@
 //   値の定義はこのファイル冒頭の定数と各 draw 関数のコメントにまとめている。
 
 import type { StratBoard, StratBoardColor, StratBoardObject } from './decode.ts';
-import { backgroundName, jobIconHref, objectTypeName } from './object-types.ts';
+import { backgroundName, JOB_ICON_IMAGE_PX, jobIconContentBox, jobIconHref, objectTypeName } from './object-types.ts';
 
 export const BOARD_WIDTH = 512;
 export const BOARD_HEIGHT = 384;
@@ -108,7 +108,7 @@ const TOKENS: ReadonlyMap<number, TokenStyle> = (() => {
 
 /**
  * 汎用ロールアイコンで描く種別のうち、区別のための小さなバッジを付けるもの（番号・細分類）。
- * ファンキットには Tank 1 や Melee DPS などの専用画像がないため、画像の右下の角に文字を重ねて区別する（drawJobIcon）。
+ * ファンキットには Tank 1 や Melee DPS などの専用画像がないため、アイコン（透明な余白を除いた実コンテンツ）の右下隅に文字を重ねて区別する（drawJobIcon）。
  */
 const ROLE_ICON_BADGES: Readonly<Record<number, string>> = {
 	48: '1', 49: '2', 51: '1', 52: '2', 54: '1', 55: '2', 56: '3', 57: '4',
@@ -411,27 +411,30 @@ function drawToken(o: StratBoardObject, style: TokenStyle): string {
 
 /** バッジの文字サイズ = アイコンの一辺 × この値（公式の番号付きロールアイコンに寄せて約 1/3） */
 const BADGE_FONT_RATIO = 1 / 3;
-/** バッジの数字がアイコンの右端・下端からはみ出す量（文字サイズ比） */
-const BADGE_OVERHANG_RATIO = 0.12;
 /** バッジの黒縁の太さ（文字サイズ比。paint-order="stroke" なので外側に見えるのはこの半分） */
 const BADGE_STROKE_RATIO = 0.3;
 
 /**
  * ジョブ・クラス・ロール（アイコンの対応があるもの）: (x, y) を中心に一辺 = トークン直径 × 1.2 の画像を置き、
  * 他の種別と同じ慣習（0° = 上向き、時計回りが正）で (x, y) を軸に画像を回転させる。
- * 番号付き・細分類のロールはバッジを重ねる。バッジは読みやすさを優先して回転させず、
- * 軸平行なアイコン枠の右下の角に、数字の右端・下端が少しはみ出すように正立で置く（公式の番号付きアイコン寄せ）。
+ * 番号付き・細分類のロールはバッジを重ねる。バッジは読みやすさを優先して回転させず正立で置き、
+ * バッジの右下（右端揃え・ベースライン）を、回転前のアイコンの「実コンテンツの右下隅」に一致させる。
+ * 実コンテンツ = PNG の透明な余白を除いた範囲（object-types.ts の JOB_ICON_CONTENT_BOXES に計測値）。はみ出しはなし。
  */
 function drawJobIcon(o: StratBoardObject, href: string): string {
 	const side = 2 * TOKEN_RADIUS_PER_100 * scale(o) * JOB_ICON_SCALE;
-	const img = `<image href="${esc(href)}" x="${n(o.x - side / 2)}" y="${n(o.y - side / 2)}" width="${n(side)}" height="${n(side)}" preserveAspectRatio="xMidYMid meet" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})"/>`;
+	const left = o.x - side / 2;
+	const top = o.y - side / 2;
+	const img = `<image href="${esc(href)}" x="${n(left)}" y="${n(top)}" width="${n(side)}" height="${n(side)}" preserveAspectRatio="xMidYMid meet" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})"/>`;
 	const badge = ROLE_ICON_BADGES[o.typeId];
 	if (badge === undefined) return img;
 	const fs = side * BADGE_FONT_RATIO;
-	const over = fs * BADGE_OVERHANG_RATIO;
-	// 右端揃え（text-anchor="end"）・ベースライン揃え（数字の下端 ≒ ベースライン）で右下の角に合わせる
-	const bx = o.x + side / 2 + over;
-	const by = o.y + side / 2 + over;
+	// 計測値がなければ画像全体の右下隅を使う（現状はすべての対応アイコンに計測値がある）
+	const box = jobIconContentBox(o.typeId);
+	const px = side / JOB_ICON_IMAGE_PX;
+	// 右端揃え（text-anchor="end"）・ベースライン揃え（数字の下端 ≒ ベースライン）で実コンテンツの右下隅に合わせる
+	const bx = left + (box?.right ?? JOB_ICON_IMAGE_PX) * px;
+	const by = top + (box?.bottom ?? JOB_ICON_IMAGE_PX) * px;
 	return (
 		img +
 		`<text x="${n(bx)}" y="${n(by)}" font-size="${n(fs)}" font-weight="bold" fill="#fff" text-anchor="end" dominant-baseline="alphabetic" stroke="#000" stroke-width="${n(fs * BADGE_STROKE_RATIO)}" stroke-linejoin="round" paint-order="stroke">${esc(badge)}</text>`
