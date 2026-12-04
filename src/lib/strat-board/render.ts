@@ -198,8 +198,9 @@ function scale(o: StratBoardObject): number {
 }
 
 /** 図形の下に置く短いラベル（縁取り付きで背景に埋もれないようにする） */
-function label(x: number, y: number, text: string, size: number, fill = '#fff'): string {
-	return `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}" fill="${fill}" text-anchor="middle" dominant-baseline="central" stroke="#000" stroke-width="${n(size / 5)}" stroke-opacity="0.6" paint-order="stroke">${esc(text)}</text>`;
+function label(x: number, y: number, text: string, size: number, fill = '#fff', fontFamily?: string): string {
+	const font = fontFamily === undefined ? '' : ` font-family="${esc(fontFamily)}"`;
+	return `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}"${font} fill="${fill}" text-anchor="middle" dominant-baseline="central" stroke="#000" stroke-width="${n(size / 5)}" stroke-opacity="0.6" paint-order="stroke">${esc(text)}</text>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -368,8 +369,34 @@ function drawEnemy(o: StratBoardObject): string {
 	);
 }
 
+/** フィールドマーカー（A〜D = 79〜82、1〜4 = 83〜86）の種別 ID か */
+function isFieldMarker(typeId: number): boolean {
+	return typeId >= 79 && typeId <= 86;
+}
+
+/** フィールドマーカーの塗りの不透明度（背景が透けて見える程度の半透明） */
+const FIELD_MARKER_FILL_OPACITY = 0.5;
+/** フィールドマーカーの枠の不透明度（輪郭は読み取れる程度に濃いめの半透明） */
+const FIELD_MARKER_STROKE_OPACITY = 0.85;
+/** フィールドマーカーの文字のフォント（OS 標準で表示できる一般的なサンセリフ。ウェブフォントは読み込まない） */
+const FIELD_MARKER_FONT_FAMILY = 'Arial, Helvetica, sans-serif';
+
 /**
- * フィールドマーカー・ターゲットマーカー等（およびアイコンの対応がないロール・ジョブ）:
+ * フィールドマーカー: アルファベット（A〜D）は円、数字（1〜4）は正方形で囲む。
+ * 大きさ・位置・色分けは drawToken と同じで、塗りと枠を半透明にし、文字を一般的なサンセリフで描く。
+ */
+function drawFieldMarker(o: StratBoardObject, style: TokenStyle): string {
+	const r = TOKEN_RADIUS_PER_100 * scale(o);
+	const paint = `fill="${style.fill}" fill-opacity="${FIELD_MARKER_FILL_OPACITY}" stroke="#fff" stroke-opacity="${FIELD_MARKER_STROKE_OPACITY}" stroke-width="1.5"`;
+	const shape =
+		style.shape === 'circle'
+			? `<circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" ${paint}/>`
+			: `<rect x="${n(o.x - r)}" y="${n(o.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}" rx="${n(r * 0.3)}" ${paint}/>`;
+	return shape + label(o.x, o.y, style.label, r * 1.2, '#fff', FIELD_MARKER_FONT_FAMILY);
+}
+
+/**
+ * ターゲットマーカー等（およびアイコンの対応がないロール・ジョブ）:
  * 種別固有の色の円/角丸四角 + 略称ラベル
  */
 function drawToken(o: StratBoardObject, style: TokenStyle): string {
@@ -450,7 +477,9 @@ function drawObject(o: StratBoardObject, category: Category): string {
 		case 'token': {
 			// ジョブ・クラス・ロール系でアイコンの対応があれば画像、なければ従来のトークン
 			const href = jobIconHref(o.typeId);
-			return href !== undefined ? drawJobIcon(o, href) : drawToken(o, TOKENS.get(o.typeId)!);
+			if (href !== undefined) return drawJobIcon(o, href);
+			const style = TOKENS.get(o.typeId)!;
+			return isFieldMarker(o.typeId) ? drawFieldMarker(o, style) : drawToken(o, style);
 		}
 		case 'text':
 			return drawText(o);
