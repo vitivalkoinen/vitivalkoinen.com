@@ -21,6 +21,7 @@
 //     描画順をゲームと同じ「index 0 が最前面」に改めた。結果表は docs/specs/01-strategy-board.md「全種別の総点検」。
 //   - 敵（60 / 62 / 64）の絵柄: 2026-12-05 にテストベクタ 4 の見本をデコード座標ごとに切り出し、魔物の頭の輪郭と顔をなぞった
 //     （ENEMY_HEADS。根拠は docs/specs/01-strategy-board.md「敵の絵柄」）。
+//   - フィールド（4 / 8 / 124 / 125）: 2026-12-05 に市松をテストベクタ 7、灰色をテストベクタ 8 のスクショで実測した（drawField()）。
 // 未校正（実例がない）: 直線範囲（種別 1）の大きさとパラメータの意味、ドーナツの 360° 未満の弧、扇形の 30°・90° 以外の弧と
 //   片方だけの反転、General Marker の A/B と幅・高さの対応・サイズ%・角度、四角形・灰色の背景、アイコン類の
 //   「角度 0° = 上向き」、回転記号（103）の flags による左右反転（反転した実物）、記号の色フィールドの効き方、テキストの中央揃え。
@@ -1102,16 +1103,35 @@ function drawRangeMarker(o: StratBoardObject, ctx: DrawContext): string {
  *   - 中身: 一辺 16 の市松（升目の境目が格納座標を通り、格納座標の右下の升が明るい）。無彩色で、中心付近の明るい升 ≈ 181・
  *     暗い升 ≈ 169、縁へ向かって暗くなり、半径 120 付近で 104 / 82、正方形の角（≈ 168）で 89 / 70。大理石状の模様は描かない。
  *   - 不透明（下の背景のグリッド線が透けない）。描画順は他の種別と同じ（デコード順の先頭が最前面）。
- * 灰色のフィールド（124 / 125）は実例がなく、形・大きさを市松と同じにし、塗りを市松の平均の明るさの一様な灰色にした（未校正）。
- * サイズ 100 以外・角度 0 以外の実例はなく、寸法・線の太さ・升目はすべてサイズ% に比例させ、角度は格納座標を軸に回す
- * （影のずれ・市松・照明も一緒に回る）（未校正）。
+ * 灰色のフィールド（124 = 円、125 = 正方形）はテストベクタ 8（4 / 8 を 124 / 125 に置き換えた同じ配置）のスクショで実測した（2026-12-05）。
+ *   - 大きさ・輪郭: 市松と共通。銀の線の中心が円で半径 125.69（ベクタ 7 を同じ手順で測り直すと 125.68）、正方形で半辺 125.26
+ *     （同 125.24）。線の中心が上・左へずれる量、刻み（45° ごと）、影、正方形の角の留め継ぎもベクタ 7 と同じ。
+ *   - 中身: 石目・雲状のまだらな無彩色の灰色で、中心が明るく縁へ暗くなる。スクショは白飛びしていて、半径 ≈ 90 より内側は
+ *     白くクリップしている。背景の同じ位置をベクタ 7 と比べた明るさの対応（ベクタ 8 ≈ 1.69 × ベクタ 7 + 5）で縁付近の
+ *     画素を戻すと、半径 96 / 108 / 120 で 139 / 119 / 102 となり、市松の明るい升（#b8b8b8）に同じ照明を掛けた値
+ *     （136 / 120 / 106）とほぼ一致した。そこで地の色を #b8b8b8 とし、照明は市松と共通にした。中心の明るさは測れないため、
+ *     縁で一致した明るい升と同じ（中心 ≈ 181）と推定した（推定）。
+ *   - まだら: 縁付近で、ゆっくりした変化を除いた明るさの標準偏差 ≈ 6.7（照明を掛ける前に直すと ≈ 11）、相関が半分になる
+ *     距離 ≈ 1.7。feTurbulence（fractalNoise・基本周波数 0.2・4 オクターブ）で近似し、振幅を合わせた。中心付近にも同じ
+ *     まだらがあるものとした（白飛びで確認できないため推定）。白っぽい筋（石目）は描かない。
+ * サイズ 100 以外・角度 0 以外の実例はなく、寸法・線の太さ・升目・まだらの細かさはすべてサイズ% に比例させ、角度は
+ * 格納座標を軸に回す（影のずれ・市松・まだら・照明も一緒に回る）（未校正）。
  */
 const FIELD_CIRCLE_RADIUS_PER_100 = 125.7;
 const FIELD_SQUARE_HALF_PER_100 = 125.2;
 const FIELD_CHECKER_CELL_PER_100 = 16;
 const FIELD_CHECKER_LIGHT = '#b8b8b8';
 const FIELD_CHECKER_DARK = '#a0a0a0';
-const FIELD_GREY = '#aeaeae';
+/** 灰色のフィールドの地の色（= まだらの平均の明るさ。実際の塗りはフィルタの出力に置き換わる） */
+const FIELD_GREY = '#b8b8b8';
+/** まだらの基本周波数（サイズ 100% のボード px あたり） */
+const FIELD_STONE_FREQ_PER_100 = 0.2;
+/**
+ * まだらの明るさ = FIELD_STONE_GAIN × ノイズ（0〜1、平均 0.5・標準偏差 ≈ 0.11）+ FIELD_STONE_OFFSET。
+ * 平均が #b8b8b8（0.722）、標準偏差が ≈ 11 / 255 になるように選んだ。
+ */
+const FIELD_STONE_GAIN = 0.385;
+const FIELD_STONE_OFFSET = 0.53;
 /** 縁へ向かって暗くする黒の重ね塗り: 半径（サイズ 100% で 176）に対する位置 → 不透明度。実測の明るさの落ち方から逆算 */
 const FIELD_SHADE_RADIUS_PER_100 = 176;
 const FIELD_SHADE_STOPS: readonly (readonly [offset: number, opacity: number])[] = [
@@ -1138,6 +1158,7 @@ function drawField(o: StratBoardObject, ctx: DrawContext): string {
 	const pat = `${ctx.uid}-chk`;
 	const shade = `${ctx.uid}-shade`;
 	const silver = `${ctx.uid}-silver`;
+	const stone = `${ctx.uid}-stone`;
 	// 中心 (0, 0) のローカル座標で描き、最後に格納座標へ移して回す
 	const shape = (r: number, attrs: string, d = 0) =>
 		circle
@@ -1151,7 +1172,12 @@ function drawField(o: StratBoardObject, ctx: DrawContext): string {
 				`<rect width="${n(cell)}" height="${n(cell)}" fill="${FIELD_CHECKER_LIGHT}"/>` +
 				`<rect x="${n(cell)}" y="${n(cell)}" width="${n(cell)}" height="${n(cell)}" fill="${FIELD_CHECKER_LIGHT}"/>` +
 				`</pattern>`
-			: '') +
+			: // 灰色: ノイズの 1 チャンネルを明るさに写して無彩色のまだらにし、図形の形で切り抜く
+				`<filter id="${stone}" filterUnits="userSpaceOnUse" x="${n(-R - 4 * s)}" y="${n(-R - 4 * s)}" width="${n(2 * R + 8 * s)}" height="${n(2 * R + 8 * s)}" color-interpolation-filters="sRGB">` +
+				`<feTurbulence type="fractalNoise" baseFrequency="${n(FIELD_STONE_FREQ_PER_100 / s)}" numOctaves="4" seed="7"/>` +
+				`<feColorMatrix type="matrix" values="${`${FIELD_STONE_GAIN} 0 0 0 ${FIELD_STONE_OFFSET} `.repeat(3)}0 0 0 0 1"/>` +
+				`<feComposite in2="SourceGraphic" operator="in"/>` +
+				`</filter>`) +
 		`<radialGradient id="${shade}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${n(FIELD_SHADE_RADIUS_PER_100 * s)}">` +
 		FIELD_SHADE_STOPS.map(([at, op]) => `<stop offset="${at}" stop-color="#000" stop-opacity="${op}"/>`).join('') +
 		`</radialGradient>` +
@@ -1159,7 +1185,7 @@ function drawField(o: StratBoardObject, ctx: DrawContext): string {
 		`<stop offset="0" stop-color="#f0f0f0"/><stop offset="0.5" stop-color="#c4c4c4"/><stop offset="1" stop-color="#e4e4e4"/>` +
 		`</linearGradient>` +
 		`</defs>`;
-	const fill = checkered ? `url(#${pat})` : FIELD_GREY;
+	const fill = checkered ? `fill="url(#${pat})"` : `fill="${FIELD_GREY}" filter="url(#${stone})"`;
 	let outline: string;
 	if (circle) {
 		const ticks = [0, 45, 90, 135, 180, 225, 270, 315]
@@ -1176,7 +1202,7 @@ function drawField(o: StratBoardObject, ctx: DrawContext): string {
 	return (
 		defs +
 		`<g transform="translate(${n(o.x)} ${n(o.y)}) rotate(${n(o.angle)})">` +
-		shape(R, `fill="${fill}"`) +
+		shape(R, fill) +
 		shape(R, `fill="url(#${shade})"`) +
 		// 内側の柔らかい影 → 右下へずれた暗い影 → 銀の線
 		shape(R - 3 * s, `fill="none" stroke="#000" stroke-opacity="0.3" stroke-width="${n(3 * s)}"`) +
