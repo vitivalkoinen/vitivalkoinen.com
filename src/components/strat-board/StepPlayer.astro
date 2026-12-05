@@ -53,7 +53,7 @@ const initialCss =
 			controls.querySelector('[data-player-counter]').textContent = n + ' / ' + count;
 		})(document.currentScript);
 	</script>
-	<ol class="steps">
+	<ol class="steps" data-steps>
 		{
 			steps.map((step, i) => (
 				<li class="step" id={`step-${i + 1}`} data-step>
@@ -104,6 +104,31 @@ const initialCss =
 	}
 	.is-player .step + .step {
 		margin-top: 0;
+	}
+	/*
+	 * ステップ切り替えのクロスフェード（player-client.ts が遷移中だけクラスを付ける）。
+	 * 前のステップ（.is-leaving）は絶対配置で次のステップの図に重ね、図のカード以外は見えなくする。
+	 * 次のステップのカード（.is-entering）をその上に重ねて不透明度 0 → 1 にする。
+	 * isolation で z-index をこの中に閉じ込め、画面上端に固定した操作欄より前に出ないようにする。
+	 */
+	.is-player .steps {
+		position: relative;
+		isolation: isolate;
+	}
+	.step.is-leaving {
+		position: absolute;
+		left: 0;
+		right: 0;
+		z-index: 0;
+		pointer-events: none;
+		visibility: hidden;
+	}
+	.step.is-leaving :global(.sb-card) {
+		visibility: visible;
+	}
+	.step.is-entering :global(.sb-card) {
+		position: relative;
+		z-index: 1;
 	}
 	.step-heading {
 		display: flex;
