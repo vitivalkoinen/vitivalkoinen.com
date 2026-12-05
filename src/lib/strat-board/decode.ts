@@ -46,10 +46,30 @@ export interface StratBoardObject {
 	paramA: number;
 	paramB: number;
 	paramC: number;
-	/** 種別ごとのフラグ（生値。意味は未解明） */
+	/** フラグ（tag 4 の生値）。ビットフィールドで、各ビットの意味は OBJECT_FLAGS */
 	flags: number;
 	/** テキストオブジェクトの文字列（あるもののみ） */
 	text?: string;
+}
+
+/**
+ * flags（tag 4）のビット。出典: オーナー調査（2026-12-05。0 = 非表示、1 = 表示、8 = 非表示 + ロック、9 = 表示 + ロック）と
+ * テストベクタ 1〜13 の分布（docs/specs/01-strategy-board.md「flags のビットと分布」）。反転の 2 ビットはテストベクタ 12 の扇で確認。
+ */
+export const OBJECT_FLAGS = {
+	/** 表示（0 = 非表示。ゲーム内で見えないので描画しない） */
+	VISIBLE: 1,
+	/** 左右反転 */
+	FLIP_X: 2,
+	/** 上下反転 */
+	FLIP_Y: 4,
+	/** ロック（エディタで動かせないだけで、描画には影響しない） */
+	LOCKED: 8,
+} as const;
+
+/** 表示ビット（ビット 0）が立っているか */
+export function isObjectVisible(o: Pick<StratBoardObject, 'flags'>): boolean {
+	return (o.flags & OBJECT_FLAGS.VISIBLE) !== 0;
 }
 
 export interface StratBoard {

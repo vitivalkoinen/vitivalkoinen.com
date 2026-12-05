@@ -2,6 +2,8 @@ export {
 	crc32,
 	decodeContainer,
 	decodeShareCode,
+	isObjectVisible,
+	OBJECT_FLAGS,
 	parseBoardPayload,
 	StratBoardDecodeError,
 	type DecodeStage,

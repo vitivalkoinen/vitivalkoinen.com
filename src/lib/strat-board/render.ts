@@ -34,7 +34,7 @@
 //   パラメータ A/B（実例は 1 / 1）の意味、背景 ID 2・4〜7 と見た目の対応、アイコン類の
 //   「角度 0° = 上向き」、回転記号（103）の flags による左右反転（反転した実物）、記号の色フィールドの効き方、テキストの中央揃え。
 
-import type { StratBoard, StratBoardObject } from './decode.ts';
+import { isObjectVisible, type StratBoard, type StratBoardObject } from './decode.ts';
 import { backgroundName, jobIconHref } from './object-types.ts';
 import { drawFallback, drawLine, drawText } from './render/basic.ts';
 import { BOARD } from './render/constants.ts';
@@ -477,7 +477,8 @@ export function boardCaption(board: StratBoard): BoardCaption {
 
 /**
  * デコード済みボードを SVG 文字列にする。
- * 各オブジェクトは <g data-index data-type data-category> 1 個に対応する（未対応の種別もフォールバックで必ず描く）。
+ * 表示オブジェクト（flags のビット 0 が 1）は <g data-index data-type data-category> 1 個に対応する（未対応の種別も
+ * フォールバックで必ず描く）。非表示のオブジェクトは描かない（オーナー調査 2026-12-05: flags 0 / 8 = 非表示）。
  * 描画順はゲームと同じく「デコード順の先頭（index 0）が最前面」: 末尾のオブジェクトから順に描き、先頭を最後に描く。
  * 根拠（2026-12-05、テストベクタ 3・5 のスクショ）: ベクタ 5 では円形範囲（#18）・ドーナツ（#12）の上に、それより前の
  * アイコン（#0〜#11）が範囲の橙に染まらずに見える。ベクタ 3 では同じ大型の敵（64）のうち、より前の扇形（#16）に覆われる
@@ -490,7 +491,11 @@ export function renderBoardSvg(board: StratBoard, options: RenderOptions = {}): 
 	const caption = boardCaption(board);
 	const ariaLabel = caption.title === '' ? caption.backgroundName : `${caption.title}（${caption.backgroundName}）`;
 
-	const items = board.objects.map((o, index) => ({ o, index, category: categoryOf(o.typeId) }));
+	// 非表示（flags のビット 0 が 0）のオブジェクトはゲーム内で見えないので描かない。data-index はデコード順の番号のまま。
+	// ロック（ビット 3）は描画に影響しない。反転（ビット 1・2）は種別ごとの描画関数が扱う。
+	const items = board.objects
+		.map((o, index) => ({ o, index, category: categoryOf(o.typeId) }))
+		.filter(({ o }) => isObjectVisible(o));
 	items.reverse();
 
 	const body = items

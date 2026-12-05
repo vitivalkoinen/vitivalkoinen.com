@@ -223,6 +223,10 @@
 			.debug td.left {
 				text-align: left;
 			}
+			.debug tr.hidden-object td {
+				opacity: 0.45;
+				font-style: italic;
+			}
 			.swatch {
 				display: inline-block;
 				width: 0.9em;
@@ -332,11 +336,24 @@
 				backgroundName,
 				decodeShareCode,
 				boardCaption,
+				isObjectVisible,
+				OBJECT_FLAGS,
 				objectTypeName,
 				renderBoardSvg,
 				StratBoardDecodeError,
 				type StratBoard,
 			} from '../../../lib/strat-board/index.ts';
+
+			/** flags のビットを読める形に（例: 9 → 表示・ロック、8 → 非表示・ロック） */
+			function flagLabels(flags: number): string {
+				const labels = [(flags & OBJECT_FLAGS.VISIBLE) !== 0 ? '表示' : '非表示'];
+				if ((flags & OBJECT_FLAGS.FLIP_X) !== 0) labels.push('左右反転');
+				if ((flags & OBJECT_FLAGS.FLIP_Y) !== 0) labels.push('上下反転');
+				if ((flags & OBJECT_FLAGS.LOCKED) !== 0) labels.push('ロック');
+				const unknown = flags & ~0xf;
+				if (unknown !== 0) labels.push(`未知 0x${unknown.toString(16)}`);
+				return labels.join('・');
+			}
 
 			const STATUS_MS = 3000;
 			const timers = new WeakMap<HTMLElement, number>();
@@ -448,7 +465,9 @@
 				$('decode-result').hidden = false;
 				$('decode-title').textContent = board.title === '' ? '（なし）' : board.title;
 				$('decode-background').textContent = `${board.backgroundId}（${backgroundName(board.backgroundId)}）`;
-				$('decode-count').textContent = String(board.objects.length);
+				const hiddenCount = board.objects.filter((o) => !isObjectVisible(o)).length;
+				$('decode-count').textContent =
+					hiddenCount === 0 ? String(board.objects.length) : `${board.objects.length}（うち非表示 ${hiddenCount}。図には描画しない）`;
 
 				const tbody = $('decode-objects');
 				board.objects.forEach((o, i) => {
@@ -475,8 +494,13 @@
 					cell(String(o.paramA));
 					cell(String(o.paramB));
 					cell(String(o.paramC));
-					cell(String(o.flags));
+					cell(`${o.flags}（${flagLabels(o.flags)}）`, true);
 					cell(o.text ?? '', true);
+					if (!isObjectVisible(o)) {
+						// 非表示はゲーム内で見えないので図には描かない。一覧には残し、薄く表示して見分けられるようにする
+						tr.className = 'hidden-object';
+						tr.title = '非表示（図には描画しない）';
+					}
 					tbody.append(tr);
 				});
 			}
