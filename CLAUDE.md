@@ -44,6 +44,8 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 └── src/
     ├── lib/
     │   └── strat-board/       # ストラテジーボード共有コードのデコーダ（ADR-003）と SVG 描画
+    │       ├── render.ts      # 描画の司令塔（背景・描画順・種別 → 描画関数の対応・renderBoardSvg）
+    │       └── render/        # 種別ごとの描画（ranges/・gimmicks/ ほか）、共有定数 constants.ts、共通部品 helpers.ts（ADR-004）
     └── pages/
         ├── index.astro        # トップページ
         ├── blog/index.astro   # /blog（プレースホルダ）
@@ -57,3 +59,4 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 3. **攻略中ページの非公開扱い**: 攻略中のストラテジーページはサイト内の一覧に載せず、`noindex` とする（ブラインド攻略のため）。踏破後に記録として公開へ回す。
 4. **デプロイは push で自動実行**: ドメイン（vitivalkoinen.com）は取得済みで、`wrangler.jsonc` を作成し、Cloudflare Workers Builds で GitHub リポジトリを接続済み（2026-12-04）。`main` への push で自動デプロイされ、カスタムドメイン vitivalkoinen.com が割り当て済み。
 5. **コンテンツは日本語**: ブログ記事などのコンテンツ本文は日本語で書く。
+6. **ストラテジーボードの描画コードの置き場所**: 種別の描画は `src/lib/strat-board/render/` の該当ファイルに書く（対応表は [docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md)「描画コードの構成」）。定数は「変えたら他の種別も一緒に変わるべきか」で判定し、Yes なら `render/constants.ts`、No なら種別のファイルに置く。校正で決まった値には出典を横に書き、不明なら「出典不明」と書く（[ADR-004](docs/adr/004-strat-board-render-module-split.md)）。

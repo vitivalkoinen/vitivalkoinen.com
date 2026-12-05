@@ -496,6 +496,36 @@ FF14 のブラインド攻略固定で、ゲーム内ストラテジーボード
 
 **検証（2026-12-05 時点で一部未実施）**: Python の作業用デコーダでテストベクタ 1〜8 をデコードし、オブジェクト数（38 / 22 / 39 / 26 / 19 / 13 / 3 / 3）と CRC32 を確認した。Python の作業用レンダラ（`render.ts` の変更を反映）でテストベクタ 1〜8 の描画数（`<g data-index>` の数）がオブジェクト数と一致することを確認した。`render.ts` そのものの実行（`renderBoardSvg()` の描画数の照合）と `npm run build` は、作業環境で Node / npm の実行が承認待ちでブロックされたため**未実施**。作業用ラスタライザはフィルタを描けないため、まだらの描画結果をスクショと重ねる確認もしていない。
 
+#### 描画コードの構成（2026-12-05、ADR-004）
+
+約 1,700 行あった `src/lib/strat-board/render.ts` を、[ADR-004](../adr/004-strat-board-render-module-split.md) の方針で描画対象ごとのファイルに分けた。描画結果は変えていない（下記の検証）。上記の各節で `render.ts` の定数・関数として書いた箇所は、次の表のファイルへ移っている（名前を変えたものは括弧内）。
+
+| ファイル | 中身 |
+| --- | --- |
+| `render.ts` | 司令塔: 描画カテゴリの判定（`categoryOf`）・カテゴリ → 描画関数の対応（`drawObject`）・背景（`drawBackground`、`ARENA_RADIUS` と背景の配色）・`renderBoardSvg()` 本体。公開 API は従来どおり `index.ts` から再 export |
+| `render/constants.ts` | 共有定数: `BOARD`（512 × 384 と中心）、`RANGE`（範囲の半径 `RADIUS_PER_100` ← 旧 `AOE_RADIUS_PER_100` / `FAN_RADIUS_PER_100`、基本色 `BASE_COLOR` ← 旧 `AOE_BASE_COLOR`、円形範囲・扇形のグラデーション `GRADIENT_STOPS` ← 旧 `AOE_GRADIENT_STOPS`）、`TOKEN`（`RADIUS_PER_100` ← 旧 `TOKEN_RADIUS_PER_100`）、`GIMMICK`（`MEASURED_SIZE` ← 旧 `GIMMICK_MEASURED_SIZE`） |
+| `render/helpers.ts` | 共通部品: `esc` / `n` / `rgb` / `scale` / `label` / `transparencyToOpacity` / `deg2rad` / `polar` / `arcPath` / `veePoints` / `place` / `gimmick` / `aoeColor` / `aoeGradient` |
+| `render/ranges/` | `circle.ts`（9）、`fan.ts`（10。ピボット補正と `fanTransform`）、`donut.ts`（17）、`line.ts`（1）、`general-marker.ts`（11） |
+| `render/gimmicks/` | `index.ts`（範囲系アイコンの振り分け `drawRangeMarker`・`RANGE_MARKER_LABELS`・直線頭割り 15 の簡易表示）、`gaze.ts`（13）、`stack.ts`（14・106）、`proximity.ts`（16・107。距離減衰の範囲の半径とグラデーション）、`tankbuster.ts`（108）、`knockback.ts`（109・110）、`tower.ts`（111）、`targeting.ts`（112）、`moving-circle.ts`（126。範囲の半径とグラデーション）、`party-aoe.ts`（127〜130） |
+| `render/target-markers.ts` | ターゲットマーカー（攻撃・足止め・禁止・図形記号 75〜78）、強化 / 弱体（113 / 114）、ロックオン（131〜134）。旧 `drawGlyph` → `drawTargetMarker`、旧 `GLYPH_TYPES` → `TARGET_MARKER_TYPES` |
+| `render/symbols.ts` | 記号（87〜90・94・103）、強調記号（135〜138）、回転方向（139 / 140） |
+| `render/enemy.ts` | 敵（60 / 62 / 64）。大きさ・色・頭の輪郭・顔 |
+| `render/job-icon.ts` | ジョブ・クラス・ロールのアイコン（`JOB_ICON_SCALE`・バッジ）と、アイコンのないロールのトークン（`drawToken`・ロール色） |
+| `render/field-marker.ts` | フィールドマーカー（79〜86） |
+| `render/field.ts` | フィールド（4 / 8 / 124 / 125） |
+| `render/basic.ts` | 線（12）・テキスト（100）・未対応の種別のフォールバック |
+
+定数の振り分け（ADR-004 の判定「その値を変えたら他の種別も一緒に変わるべきか」）で判断が要ったもの:
+
+- **範囲の半径**: 円形範囲・扇形・ドーナツが同じ値を使い、距離減衰（1/2）・移動円（1/4）もその比で決まるため共有（`RANGE.RADIUS_PER_100`）。距離減衰・移動円の半径そのもの（比を掛けた値）は各ファイルに置いた。
+- **範囲のグラデーション**: 円形範囲と扇形は同じ実測の形なので共有。距離減衰のグラデーションは形が違うので `proximity.ts`、移動円の縁の色は `moving-circle.ts` に置いた。
+- **トークンの半径**: ジョブアイコンの一辺・フィールドマーカー・アイコンのないロールの円の大きさの基準なので共有。ジョブアイコンの倍率（`JOB_ICON_SCALE`）はアイコンだけの値なので `job-icon.ts`。
+- **アリーナの半径・背景の市松とフィールドの市松**: 値も役割も別物（背景はボードの地、フィールドは配置するオブジェクト）で一緒に変わるべきでないため、共有しない。アリーナの半径は背景だけが使うので `render.ts` に残した。
+
+校正で決まった定数には値の横に出典（テストベクタ・日付・オーナー指定など）を、出典の分からない初期値（トークンの半径、敵の大きさ、ロール色、ウェイマークの色、テキストの文字サイズ、バッジの縁の太さ）には「出典不明」と書いた。
+
+**検証**: 分割前の `renderBoardSvg()` でテストベクタ 1〜8 の SVG を保存し、分割後の出力と比べて 8 件すべてがバイト単位で一致した（作業用スクリプトはリポジトリに含めていない）。`npm run build` も成功した。
+
 #### 素材メモ: ジョブアイコン
 
 - **使用素材**: 公式ファンキット「FFXIVIcons JobIcons」（PNG 45 点: ロール 3、タンク・ヒーラー・DPS のクラスとジョブ、クラフター、ギャザラー、青魔道士）。`public/icons/jobs/` に置き、ファイル名を略称（`pld.png` など）に変えたのみ。
