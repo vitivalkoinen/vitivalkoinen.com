@@ -27,8 +27,14 @@ import { n, scale, type DrawContext } from './helpers.ts';
  *   - まだら: 縁付近で、ゆっくりした変化を除いた明るさの標準偏差 ≈ 6.7（照明を掛ける前に直すと ≈ 11）、相関が半分になる
  *     距離 ≈ 1.7。feTurbulence（fractalNoise・基本周波数 0.2・4 オクターブ）で近似し、振幅を合わせた。中心付近にも同じ
  *     まだらがあるものとした（白飛びで確認できないため推定）。白っぽい筋（石目）は描かない。
- * サイズ 100 以外・角度 0 以外の実例はなく、寸法・線の太さ・升目・まだらの細かさはすべてサイズ% に比例させ、角度は
- * 格納座標を軸に回す（影のずれ・市松・まだら・照明も一緒に回る）（未校正）。
+ * サイズと回転はテストベクタ 13（4 種すべてサイズ 50、円 ±45°・正方形 ±60°）のスクショで実測した（2026-12-06）。
+ *   - サイズ比例: 銀の線の中心は円で半径 62.90（× 2 = 125.8）、正方形で半辺 62.68（× 2 = 125.35）で、サイズ 100 の値の半分。
+ *     市松の升目も 8（= 16 の半分）、照明の落ち方も半径を 2 倍するとベクタ 7 と同じ形。寸法はすべてサイズ% に比例させる。
+ *   - 回転: 角度は SVG と同じ時計回りが正（+45 / +60 の市松の位相で確認）。全体が格納座標を軸に回り、市松の模様・
+ *     銀の線の明暗（円の斜めの光沢、正方形の辺ごとの明暗）も一緒に回る（画面に対して固定ではない）。円の刻みは
+ *     ±45° では 8 回対称のため回るかどうか見分けられない（一緒に回す）。
+ *   - 円の銀の線の明暗: 縦のグラデーションではなく、ローカル座標の 60° 方向（右下・左上）が明るく、その直角方向が
+ *     暗い斜めの光沢（ベクタ 7 で 60.6°、ベクタ 13 の +45° / −45° の円を戻すとどちらも 58.0°）。
  */
 const FIELD_CIRCLE_RADIUS_PER_100 = 125.7; // ベクタ 7 実測（ベクタ 8 で 125.69 と確認、2026-12-05）
 const FIELD_SQUARE_HALF_PER_100 = 125.2; // ベクタ 7 実測（ベクタ 8 で 125.26 と確認、2026-12-05）
@@ -62,6 +68,19 @@ const FIELD_SHADE_STOPS: readonly (readonly [offset: number, opacity: number])[]
 	[1, 0.55],
 ];
 
+/** 円の銀の線の光沢の向き（ローカル座標、0° = 右・時計回り）。この方向とその反対が明るく、直角方向が暗い */
+const FIELD_CIRCLE_SHEEN_DEG = 60; // ベクタ 7 の 60.6° とベクタ 13 の 58.0°（2 件）から（2026-12-06）
+/** 円の銀の線の明るさ: 光沢の軸に沿った位置（0 と 1 = 光沢の方向、0.5 = 直角方向）→ 色 */
+const FIELD_CIRCLE_SHEEN_STOPS: readonly (readonly [offset: number, color: string])[] = [ // ベクタ 7 実測（2026-12-06、|cos| ごとの中央値）
+	[0, '#e7e7e7'],
+	[0.15, '#bababa'],
+	[0.25, '#929292'],
+	[0.5, '#6b6b6b'],
+	[0.75, '#929292'],
+	[0.85, '#bababa'],
+	[1, '#e7e7e7'],
+];
+
 export function drawField(o: StratBoardObject, ctx: DrawContext): string {
 	const s = scale(o);
 	const circle = o.typeId === 4 || o.typeId === 124;
@@ -72,6 +91,8 @@ export function drawField(o: StratBoardObject, ctx: DrawContext): string {
 	const shade = `${ctx.uid}-shade`;
 	const silver = `${ctx.uid}-silver`;
 	const stone = `${ctx.uid}-stone`;
+	const sheenX = Math.cos((FIELD_CIRCLE_SHEEN_DEG * Math.PI) / 180);
+	const sheenY = Math.sin((FIELD_CIRCLE_SHEEN_DEG * Math.PI) / 180);
 	// 中心 (0, 0) のローカル座標で描き、最後に格納座標へ移して回す
 	const shape = (r: number, attrs: string, d = 0) =>
 		circle
@@ -94,9 +115,15 @@ export function drawField(o: StratBoardObject, ctx: DrawContext): string {
 		`<radialGradient id="${shade}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${n(FIELD_SHADE_RADIUS_PER_100 * s)}">` +
 		FIELD_SHADE_STOPS.map(([at, op]) => `<stop offset="${at}" stop-color="#000" stop-opacity="${op}"/>`).join('') +
 		`</radialGradient>` +
-		`<linearGradient id="${silver}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-R)}" x2="0" y2="${n(R)}">` +
-		`<stop offset="0" stop-color="#f0f0f0"/><stop offset="0.5" stop-color="#c4c4c4"/><stop offset="1" stop-color="#e4e4e4"/>` +
-		`</linearGradient>` +
+		(circle
+			? // 円: 光沢の向きに沿ったグラデーション（ローカル座標なので図形と一緒に回る）
+				`<linearGradient id="${silver}" gradientUnits="userSpaceOnUse" x1="${n(-R * sheenX)}" y1="${n(-R * sheenY)}" x2="${n(R * sheenX)}" y2="${n(R * sheenY)}">` +
+				FIELD_CIRCLE_SHEEN_STOPS.map(([at, c]) => `<stop offset="${at}" stop-color="${c}"/>`).join('') +
+				`</linearGradient>`
+			: // 正方形の上下の辺: 上の辺が明るく、下の辺はやや暗い
+				`<linearGradient id="${silver}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(-R)}" x2="0" y2="${n(R)}">` +
+				`<stop offset="0" stop-color="#f0f0f0"/><stop offset="0.5" stop-color="#c4c4c4"/><stop offset="1" stop-color="#e4e4e4"/>` +
+				`</linearGradient>`) +
 		`</defs>`;
 	const fill = checkered ? `fill="url(#${pat})"` : `fill="${FIELD_GREY}" filter="url(#${stone})"`;
 	let outline: string;
