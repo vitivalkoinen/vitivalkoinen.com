@@ -12,6 +12,7 @@ export {
 	type StratBoardColor,
 	type StratBoardObject,
 } from './decode.ts';
+export { findOverlongTexts, TEXT_BYTE_LIMIT, utf8ByteLength, type OverlongText } from './text-limit.ts';
 export { backgroundName, BACKGROUND_NAMES, OBJECT_TYPE_NAMES, objectTypeName } from './object-types.ts';
 export {
 	BOARD_HEIGHT,
