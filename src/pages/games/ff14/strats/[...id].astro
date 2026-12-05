@@ -1,0 +1,54 @@
+---
+// ストラテジーページ: コレクション strats の全エントリを /games/ff14/strats/<ID>/ に静的生成する（docs/specs/02-strat-pages.md）。
+// status によらず全エントリを生成する（攻略中でも URL を知っているメンバーは開ける）。攻略中は noindex（レイアウト側）。
+import { getCollection, render } from 'astro:content';
+import StepPlayer from '../../../../components/strat-board/StepPlayer.astro';
+import StratPageLayout from '../../../../layouts/StratPageLayout.astro';
+
+export async function getStaticPaths() {
+	const entries = await getCollection('strats');
+	return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, description, content, mechanic, status, date, updated, steps } = entry.data;
+const { Content } = await render(entry);
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<StratPageLayout title={title} description={description} status={status}>
+	<header class="page-header">
+		<h1>{title}</h1>
+		<p class="meta">
+			{content}
+			{mechanic && <> / {mechanic}</>}
+			<span class="dates">
+				作成 <time datetime={ymd(date)}>{ymd(date)}</time>
+				{updated && <> ・ 更新 <time datetime={ymd(updated)}>{ymd(updated)}</time></>}
+			</span>
+		</p>
+	</header>
+	<div class="intro">
+		<Content />
+	</div>
+	<p class="copy-hint">図をクリックすると、そのステップの共有コードをコピーできます。</p>
+	<StepPlayer steps={steps} />
+</StratPageLayout>
+
+<style>
+	h1 {
+		margin-bottom: 0.25rem;
+		font-size: 1.4rem;
+	}
+	.meta {
+		margin-top: 0;
+		font-size: 0.9rem;
+		opacity: 0.8;
+	}
+	.dates {
+		margin-left: 0.75rem;
+	}
+	.copy-hint {
+		font-size: 0.9rem;
+	}
+</style>

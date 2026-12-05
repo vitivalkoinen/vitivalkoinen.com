@@ -1,0 +1,31 @@
+---
+title: ヘビー級零式4層後半 変異細胞
+description: ヘビー級零式4層後半「変異細胞」の処理手順（攻略中）。
+content: ヘビー級零式4層
+mechanic: 後半 変異細胞
+date: 2026-12-06
+steps:
+  - title: 初期状態
+    code: '[stgy:aLcn6NDsGQsNkn44dlLeNyTH1I-VZhxrV+BZU9SktaF9f9GUZ6afi-E+O3N5zTFvK01+hj4sEvQjp1K13jChiBR2enlfB5hEEqmxUszv0ugv8NqSJOZzYffRMn62QHMKcKY4RGoSHMZe8wSkMH9YXWiuddMaKXE+ggC889lFz+FnK9xZ9cIl9eb-ViEp5sCMzkue3YcS74zNkRTLKhc6D5QvabXWSwhCKUPnoHOpXlp5A7v-+RknkAVAz37BLtJEIZON-fRRCBTBqMOgKnxibN19oPv-4PMDDB7GvSHyLtZq-4e+6BBRPjRuTZJ64iz5c+sM0Tpry4NsgmgVgxkTcqZNpm4+383BtNcZBpc2XrqgawmOUkm+PIoa9IwouzvGbqXNAMSc1HYGU34u+ifiwkWKx+HDWkj-WUmDAhgEBz1ZsELLAjLWSbchY+JQyLCHR9UPoNdTH93hrqv-TbJ1TuyZw1DriURiSbC9Qc1er40NLHTrBWtGAHMadsUf9K3MBPaZDiX5-zPMEl40Exe4UnmpGp3g9dQt]'
+    text: （説明は後日記入）
+  - title: 端的にやること
+    code: '[stgy:acl82fIcPSHRgr-zskcwR5lySGiQoNnQxbd1HMUTgfHQJ1akaOaNmyrTsMtXry+7OMTQBHFGIrrNt-79XAjkDU-mUsoi6gNvZzDmCUE10+EQfH26HGOvp4g3q3CPH87S4slpm1jGUvTPzKHMbqmx9q2UQxXLGVS+E74ibEEYGKtq2PLU5QDOh8ZOyhMVmeLtMKAbvW5qmW613IIl6YlDtQgRV-21uf5XBd4q3euZBRAIWUDXWOULBL9urZlmOdr7ZZWBa6oOufwlJVTgIcMBj7rGofqIH6Fm9cCDE3YiII2bAOYs8ML1QcryR-VyjvogwH7a8Gle69sOPKsTLpg5MjiKZFtAy4P4FrOr871FJ1jkljXSCw9wEnFb8zJDTlz8GGuJZP0s+dU5EV2HZMLKPkQHUA6eInOzNy27WvWXH8wanMpdvufrc1qSYIMiPyrXW2]'
+    text: （説明は後日記入）
+  - title: '先β: 遅延対象'
+    code: '[stgy:aOgjXxS6Tx6wrKD2xGqit3ioSknaZtwnq4YQ4EWY+g16TNDnmIeyMM0uTvNQdo7OTqomjaGs9DH8Tr2PVFBCm1kBbPdFI4-ZDtECHp2QZeQhde7yRPmrzrsbYMdtdIzh1kNP5HhYPkgFxa0rInIxxLEnTGTO17XQv-TeHTVmSWwZI4dro8QhqQGuolz7KP89BlzzqJkkKk+3cQ00LOEIETtLpmKOxQV393+gkiM+4dZKYoOXBB0tjJNa-FdcjIYzOJu49HtjUVRaeCO51kwRCKhPNO93INjHCuM2hBTrJAfCrN9LsqLQGiXseaJVRLIrqbeZo6Qua+hz6SSJ6ww0nJv94bQtIbcB1XZzevVxfFeyxc+jgfTvV5V6P-w9RQQZtrVOd-eZJZ302m8P2z4KL0oCf+usDCHo+oY1nTDhDQQEJtuaQyFfq2pudNfre7JH20qeRdGdk1EtMrZl8dtG-INxF1cL7XUxEHlVSGegqbkWqYh-Zfn9wQNk2Pnf1yF3-nxepcBA+LYmFULeL1RuHDiQLcDamNR1hN+CI--mE7Y7raxkXyfuB8lHc7mLSoighhcLFo6mlLBZDWDVGKbseZLfSc-p5Vkafi-zYYtbLYSm1AC6A8jPB6w0rZGr85zcttWX6yuS]'
+    text: （説明は後日記入）
+  - title: '先β: スフィア遅延'
+    code: '[stgy:aP4-SNW0ydO-E+CwfQPe-pRQTxbm4nCO51+voOaPfMHeVT6a2LjFGC0s5P6AEBU8f6DrRCO2B5hxj3CFKx5NgKr9iFsSd2tlAlp0dUWPI1lv2xGu5OgVoCY05abHhha3bIOhjUNe+DotYSOqqZ5AZ3biT403GBCzBV8O23UzQ91zBk8CjS+9LXgq6asSSL18w59g59lbbjAPWB7x3tZLS8oRevpTHMyX1kooFFoYdByadhPY6hTACPIkit-RwiWoRbkf+KyALhHXmUTCDZ+Vduy6D2hFpqM2LygMStWxnVSTZ5syWegD10sjwUFpHemWIYzw0npmHRn3-xEnOuUQPJSSw4b7UZFdObuAr2ftnrj0nsVv+y6L7IUiJNLHRG-KB+kA-zBNG6tO5SOV73vZUmFlBDWBMRTp7o6dSfxWAwWmiwhh0EAKq6yYt-y9WgdcQpIqF41iBT6fSPYg8c98TOzB-4TvWfzDgARRS6o1niY3PeD50usSb7CQGuiwjiGsAoE6RqU1LrQ9Lan-3uuB1i63TxNj3kgRfnjh0rIcA]'
+    text: （説明は後日記入）
+  - title: 安全地帯の形（1）
+    code: '[stgy:aLcGuv22aHsNdEvWZVvOORvmlw4MN3k9+x1pFLAMr3Ab8lvQ16tHEGw2t1sPikimv8zHSkFI5yUIa9FJhcP+Ozlaal2AEAk83cYw4vbs2V2Ct-r0bfQb3aFF37vkzqibvAnrVrwm2hnA5nZtctoS7w9RP9J-lCo6dQz8Y+IWu2o6VOEtn8WGN78epyB4u21-WgoKzJT+ayzogyGF3pXj-VOIe7aJJ6lHZQFvLc1W6sSRUqt2Ebi+re5o83QtcT8vEHYTcXvO7m4jDZNiHGZHGl5GMuHHVNWEEWBzxTNmzkoogYV6kTukxY3Fsmd5jWkLhWyC-UxSNM]'
+    text: （説明は後日記入）
+  - title: 安全地帯の形（2）
+    code: '[stgy:al2heBi5fyz4oUYjt9YRRrYWkDGF4iMqgLbealmFPimI3kYwbXQyUSD5QbzZuMuWY3xyhMaEvT7Efqad2+ZgRxkffk5mUmM3i+8DGYIz595KQCP-INwIifaliDxMsHuIYmsWYEvV42rG1Tt2UHvRpRF8m8kFyjKNivujyPdcQha0FZyStu3MhN-q1NeJzMfQ2plikJ7c3EP0wdxVC959PqxkqRA2+IN+1LSVzT9bYUaD8T7UYmg8Pcse6j7kxqr8wJEq2qR720TBdqsuqS9vCHm1vE+xXvx0ktl4DMjJv+CbwWIa9j5sTjhboRLc48LyCGGqICx7VdYpi]'
+    text: （説明は後日記入）
+  - title: '後β: ネザーワールド・ニア/ファー'
+    code: '[stgy:ac3mNuHyBSHRljDabNjLLuOFh2X-chYLoGa-vdEmeEfqZ56VE-DZ4JhVTF2ao0-M9+4X+vYmvyoA1wQ961bI1-QwRP5UGnQ-+WSDTerDHurIJsAaoEampXggjqg0h8QP0bJ1WOVtiDOy-B5S7Z1+FtgcJ+t2XvYuNn-h2kE1sOoTUi5Zs3nD0i-CGQVgwdDw+RTWU5f2punJeEYPMafjJXyOddNfKtgmAY3f1TnYYcQtqs5gP+gXHaZ3FaiLgpKKmcQ1f+yi+qlUnvPPwAe1IUFEw5skf7TRCiBUhbpwhFcU7ZWmBu5vyyG1oiWDqgafBUdvYnwL+3tBEeZLAKEuy-JHCtH1KkvszuY-+Ta7ujX9DwJfJb4kSyEJueYncsoRueVuJNmQxhy3WpR4EQXITYMUJug+KPR8]'
+    text: （説明は後日記入）
+---
+
+攻略中のため未リンク・`noindex` のページです。各ステップの説明は後日記入します。

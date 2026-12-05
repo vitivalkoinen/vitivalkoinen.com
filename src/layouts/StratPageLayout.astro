@@ -1,0 +1,39 @@
+---
+// ストラテジーページのレイアウト（docs/specs/02-strat-pages.md）。
+// 攻略中（status: in-progress、既定）のページには noindex, nofollow を出力する（CLAUDE.md 運用ルール 3）。
+// サイト内の一覧・ナビゲーションには載せない（このレイアウトもサイト内へのリンクを持たない）。
+interface Props {
+	title: string;
+	description: string;
+	status: 'in-progress' | 'cleared';
+}
+
+const { title, description, status } = Astro.props;
+---
+
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		{status !== 'cleared' && <meta name="robots" content="noindex, nofollow" />}
+		<meta name="description" content={description} />
+		<title>{title} | vitivalkoinen.com</title>
+		<style is:global>
+			:root {
+				color-scheme: light dark;
+				font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+			}
+			body {
+				max-width: 720px;
+				margin: 0 auto;
+				padding: 1.5rem 1rem 3rem;
+				line-height: 1.6;
+			}
+		</style>
+	</head>
+	<body>
+		<slot />
+	</body>
+</html>

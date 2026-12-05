@@ -1,0 +1,153 @@
+---
+// ストラテジーボードの共通部品（ADR-005、docs/specs/02-strat-pages.md「ブログ記事への埋め込み」）。
+// 共有コードを渡すと、クライアント側でデコードして SVG の図を描き、図のクリック（Enter / Space）でコードをコピーする。
+// ストラテジーページのステップと、ブログ記事（MDX）の本文の両方で使う:
+//   <StratBoard code="[stgy:a...]" caption="タンクが 1 マーカーへ移動" />
+// 幅は親要素いっぱい。デコードに失敗した場合はコード文字列を表示したまま、コピーだけ使える。
+interface Props {
+	/** 共有コード（[stgy:a ... ]） */
+	code: string;
+	/** 図の下に出す短い説明（プレーンテキスト） */
+	caption?: string;
+}
+
+const { code, caption } = Astro.props;
+const trimmed = code.trim();
+---
+
+<figure class="strat-board" data-strat-board data-code={trimmed}>
+	<div class="sb-card" data-sb-card role="button" tabindex="0" aria-label="図をクリックすると共有コードをコピーします">
+		<div class="sb-title">
+			<span data-sb-title>ストラテジーボード</span>
+			<span class="sb-bg" data-sb-bg hidden></span>
+		</div>
+		<div class="sb-figure" data-sb-figure hidden></div>
+		<div class="sb-placeholder" data-sb-placeholder>
+			<pre class="sb-code">{trimmed}</pre>
+		</div>
+	</div>
+	<div class="sb-meta">
+		<p class="sb-status" data-sb-status role="status" aria-live="polite"></p>
+		<p class="sb-credit">© SQUARE ENIX</p>
+	</div>
+	<p class="sb-error" data-sb-error hidden>図を描画できませんでした（クリックでコードのコピーはできます）。</p>
+	<div class="sb-fallback" data-sb-fallback hidden>
+		<p>
+			自動コピーができませんでした。下の欄のコードをすべて選択して手動でコピーしてください（Ctrl+C / ⌘+C、またはスマートフォンでは長押し）。
+		</p>
+		<textarea data-sb-fallback-text rows="4" readonly>{trimmed}</textarea>
+	</div>
+	{caption && <figcaption class="sb-caption">{caption}</figcaption>}
+</figure>
+
+<script>
+	import { initStratBoards } from './board-client.ts';
+	void initStratBoards();
+</script>
+
+<style>
+	.strat-board {
+		margin: 1rem 0;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	.sb-card {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		border: 2px solid #3a4a5c;
+		border-radius: 12px;
+		overflow: hidden;
+		cursor: pointer;
+		color: #e8eef5;
+		background: #1b2430;
+		transition:
+			border-color 0.15s,
+			box-shadow 0.15s;
+	}
+	.sb-card:hover,
+	.sb-card:focus-visible {
+		border-color: #7fb3ff;
+		box-shadow: 0 0 0 3px rgba(127, 179, 255, 0.35);
+		outline: none;
+	}
+	.sb-title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		padding: 0.6rem 1rem;
+		font-weight: bold;
+		background: #263345;
+		border-bottom: 1px solid #3a4a5c;
+	}
+	.sb-bg {
+		font-size: 0.85rem;
+		font-weight: normal;
+		color: #a9b8c9;
+	}
+	.sb-figure {
+		line-height: 0;
+		background: #1b2430;
+	}
+	.sb-placeholder {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		aspect-ratio: 4 / 3;
+		padding: 1rem;
+		box-sizing: border-box;
+		background: #2a3442;
+	}
+	.sb-code {
+		max-width: 100%;
+		max-height: 100%;
+		overflow: auto;
+		margin: 0;
+		padding: 0.6rem 0.8rem;
+		border-radius: 6px;
+		background: rgba(0, 0, 0, 0.55);
+		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans Mono', monospace;
+		font-size: 0.85rem;
+		white-space: pre-wrap;
+		word-break: break-all;
+		overflow-wrap: anywhere;
+	}
+	.sb-meta {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+	.sb-status {
+		min-height: 1.6em;
+		margin: 0.25rem 0;
+		font-weight: bold;
+	}
+	.sb-status[data-kind='ok'] {
+		color: #2e9d4f;
+	}
+	.sb-status[data-kind='error'] {
+		color: #d0453b;
+	}
+	.sb-credit {
+		margin: 0.25rem 0 0;
+		font-size: 0.75rem;
+		opacity: 0.7;
+	}
+	.sb-error {
+		margin: 0.25rem 0;
+		color: #d0453b;
+	}
+	.sb-fallback textarea {
+		width: 100%;
+		box-sizing: border-box;
+		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Noto Sans Mono', monospace;
+		font-size: 0.85rem;
+	}
+	.sb-caption {
+		margin-top: 0.25rem;
+		font-size: 0.9rem;
+	}
+</style>

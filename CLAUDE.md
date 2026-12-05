@@ -42,6 +42,12 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 ├── tsconfig.json      # TypeScript 設定（strict）
 ├── public/            # そのまま配信する静的ファイル（favicon など）
 └── src/
+    ├── content.config.ts      # コンテンツコレクションのスキーマ（strats。docs/specs/02-strat-pages.md）
+    ├── content/strats/        # ストラテジーページ（1 ファイル = 1 ページ、frontmatter にステップを並べる）
+    ├── components/
+    │   └── strat-board/       # ボードの共通部品 StratBoard.astro とステップ再生 StepPlayer.astro（ADR-005）
+    ├── layouts/
+    │   └── StratPageLayout.astro  # ストラテジーページの枠（status に応じて noindex）
     ├── lib/
     │   └── strat-board/       # ストラテジーボード共有コードのデコーダ（ADR-003）と SVG 描画
     │       ├── render.ts      # 描画の司令塔（背景・描画順・種別 → 描画関数の対応・renderBoardSvg）
@@ -49,7 +55,10 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
     └── pages/
         ├── index.astro        # トップページ
         ├── blog/index.astro   # /blog（プレースホルダ）
-        └── games/index.astro  # /games（プレースホルダ）
+        ├── games/index.astro  # /games（プレースホルダ）
+        └── games/ff14/
+            ├── strat-test.astro       # 検証用テストページ（未リンク・noindex）
+            └── strats/[...id].astro   # ストラテジーページ /games/ff14/strats/<ID>/
 ```
 
 ## 運用ルール
