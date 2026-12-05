@@ -3,6 +3,7 @@
 import type { StratBoardObject } from '../../decode.ts';
 import { RANGE } from '../constants.ts';
 import { aoeGradient, deg2rad, n, scale, type DrawContext } from '../helpers.ts';
+import { drawCircleAoe } from './circle.ts';
 
 /**
  * ピボットを決める外接矩形の半径（サイズ 100% あたりの px）。見える範囲の半径（RANGE.RADIUS_PER_100 = 247.5）ではなく、
@@ -13,10 +14,30 @@ import { aoeGradient, deg2rad, n, scale, type DrawContext } from '../helpers.ts'
 const PIVOT_BOX_RADIUS_PER_100 = 256; // ベクタ 5・11 実測（2026-12-06）
 
 /**
- * 弧 30° の扇のピボットの補正（R 単位、外接矩形の中心からのずれ）。テストベクタ 3 の扇（角度 −104°・flags 1 / 7、
- * 橙の領域の当てはめ）で求めた値で、上の 256 の外接矩形による予測 (+0.009, −0.017) と合わない（未再検証）。
+ * 弧 90° 未満の扇のピボットの x の補正（R 単位。上の 256 の外接矩形の中心からの、要から見て右向きのずれ）。
+ * 弧の角度ごとの実測で、間は線形補間、30° 未満は 30° の値、90° で 0。y は補正なし（256 の外接矩形の式のまま）。
+ *   - 30°: 要 → 格納座標の x = 0.31R（テストベクタ 3。角度 −104°・flags 1 / 7 の 8 件の橙の領域の当てはめ。
+ *     y を 256 の式 (−0.517R) にすると IoU 0.892 → 0.913）。0.31 − 0.2586 = +0.0514
+ *   - 40°: 要 → 格納座標 = (+44.6, −63.9) @ サイズ 50 = (+0.360R, −0.516R)（テストベクタ 12。角度 0・flags 1 / 3 / 5 / 7 の
+ *     4 件で一致）。256 の式の予測 (+0.332R, −0.517R) との差 +0.028
  */
-const FAN30_PIVOT_CORRECTION: readonly [number, number] = [0.06, 0]; // ベクタ 3 実測（2026-12-05）
+const PIVOT_X_CORRECTION: readonly (readonly [number, number])[] = [
+	[30, 0.0514], // ベクタ 3 実測（2026-12-05、2026-12-06 に 256 の式基準へ換算）
+	[40, 0.028], // ベクタ 12 実測（2026-12-06）
+	[90, 0], // ベクタ 5 実測（2026-12-06）
+];
+
+/** 弧の角度 span（90° 未満）での PIVOT_X_CORRECTION の線形補間（30° 未満は 30° の値） */
+function pivotXCorrection(span: number): number {
+	const t = PIVOT_X_CORRECTION;
+	if (span <= t[0][0]) return t[0][1];
+	for (let i = 1; i < t.length; i++) {
+		const [s0, c0] = t[i - 1];
+		const [s1, c1] = t[i];
+		if (span <= s1) return c0 + ((c1 - c0) * (span - s0)) / (s1 - s0);
+	}
+	return 0;
+}
 
 /** 未回転の扇（要 = 原点、0° = 上から時計回りに span 度、半径 1）の外接矩形の中心 */
 function fanBoxCenter(span: number): [number, number] {
@@ -34,20 +55,14 @@ function fanBoxCenter(span: number): [number, number] {
 
 /**
  * 扇形の格納座標（ピボット）の、要から見た位置（未回転・R = 1 の単位）。
- *   - 弧 90° 以上: 半径 PIVOT_BOX_RADIUS_PER_100 の扇の外接矩形の中心（= 見える扇の外接矩形の中心 × 256 / 247.5）。
- *     実測は 90°・140° の 2 点で、それ以外の角度は未校正。
- *   - 弧 90° 未満: 見える扇の外接矩形の中心に補正を加える。補正は 30° の実測値（FAN30_PIVOT_CORRECTION）と
- *     90° での上記の値の間を線形補間し、30° 未満は 30° の値を使う（従来どおり）。
+ * 半径 PIVOT_BOX_RADIUS_PER_100 の扇の外接矩形の中心（= 見える扇の外接矩形の中心 × 256 / 247.5）で、弧 90° 未満は
+ * x にだけ補正（PIVOT_X_CORRECTION）を足す。実測は弧 30°・40°・90°・140°（140° はドーナツの欠けた輪）で、
+ * それ以外の角度は補間・外挿。弧が 270° を超えると外接矩形の中心は要と一致し、360° の円（drawFanAoe）へ連続する。
  */
 function fanPivot(span: number): [number, number] {
 	const k = PIVOT_BOX_RADIUS_PER_100 / RANGE.RADIUS_PER_100;
 	const [bx, by] = fanBoxCenter(span);
-	if (span >= 90) return [bx * k, by * k];
-	const [b90x, b90y] = fanBoxCenter(90);
-	const c90: [number, number] = [b90x * (k - 1), b90y * (k - 1)];
-	const f = Math.max(0, (span - 30) / (90 - 30));
-	const [c30x, c30y] = FAN30_PIVOT_CORRECTION;
-	return [bx + c30x + (c90[0] - c30x) * f, by + c30y + (c90[1] - c30y) * f];
+	return [bx * k + (span < 90 ? pivotXCorrection(span) : 0), by * k];
 }
 
 /**
@@ -69,15 +84,15 @@ export function fanTransform(o: StratBoardObject, span: number, R: number): stri
  *   - 格納座標 (x, y) は要（広がり始める点）ではなく、未回転の扇の外接矩形の中心付近（fanPivot。弧 90° 以上は半径 256 / 100% の
  *     扇の外接矩形の中心）。
  *     回転・反転はこの点を軸にかかる。
- *   - flags の 2 / 4 のビットを左右 / 上下の反転とみなす（実例は 7 = 両方 = 180° 回転のみで、片方だけの場合は未校正）。
+ *   - flags はビットフィールド（ビット 0 = 表示、1 = 左右反転、2 = 上下反転、3 = ロック）。反転は格納座標を軸に、
+ *     回転前の扇にかかる。テストベクタ 12（角度 0・弧 40°）で 3 = 左右反転、5 = 上下反転、7 = 両方（= 180° 回転）を確認した。
+ *   - 弧の角度 360 はただの円形範囲と同じ（オーナー談）。円形範囲（drawCircleAoe）と同じく中心 = 格納座標の円で描く。
  */
 export function drawFanAoe(o: StratBoardObject, ctx: DrawContext): string {
 	const R = RANGE.RADIUS_PER_100 * scale(o);
 	const span = o.paramA > 0 ? Math.min(o.paramA, 360) : 90;
 	const g = `${ctx.uid}-fill`;
-	if (span >= 360) {
-		return `<defs>${aoeGradient(g, o.color, o.x, o.y, R)}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(R)}" fill="url(#${g})"/>`;
-	}
+	if (span >= 360) return drawCircleAoe(o, ctx);
 	// 未回転の扇: 要 = 原点、0° = 上 (0, -R) から時計回りに span 度
 	const p1 = [R * Math.sin(deg2rad(span)), -R * Math.cos(deg2rad(span))];
 	const large = span > 180 ? 1 : 0;
