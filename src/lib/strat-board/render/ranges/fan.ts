@@ -5,41 +5,21 @@ import { RANGE } from '../constants.ts';
 import { aoeGradient, deg2rad, n, scale, type DrawContext } from '../helpers.ts';
 
 /**
- * 扇形範囲の格納座標（ピボット）の位置の補正。未回転の扇（要 = 原点、0° = 上から時計回りに弧の角度ぶん）で、
- * 要から見たピボットの位置は外接矩形の中心付近で、そこからのずれ（半径 R 単位）を弧の角度ごとに実測した:
- *   - 弧 30°（テストベクタ 3）: x +0.06、y 0
- *   - 弧 90°（テストベクタ 5）: x +0.017、y −0.018（要 (384.03, 128.09) と格納座標 (448, 64)、R = 123.75）。
- *     要は 2 本の直線の縁の半値の位置から求めた（当初は縁の内側を測っており要 (384.9, 127.5)・補正 (+0.013, −0.017) だった）。
- * 間の角度は線形補間、範囲外は端の値を使う（30°・90° 以外は未校正）。
+ * ピボットを決める外接矩形の半径（サイズ 100% あたりの px）。見える範囲の半径（RANGE.RADIUS_PER_100 = 247.5）ではなく、
+ * それより少し大きい 256 の扇の外接矩形の中心が格納座標になる、とすると次の 2 件の実測が x・y とも 0.1 px 以内で合う（サイズ 50）:
+ *   - 扇形 弧 90°（テストベクタ 5）: 要 (384.03, 128.09) → 格納座標 (448, 64) のずれ (+63.97, −64.09)。予測 (+64, −64)
+ *   - ドーナツ 弧 140°（テストベクタ 11）: 要 (360.03, 198.95) → 格納座標 (424, 184) のずれ (+63.97, −14.95)。予測 (+64, −14.97)
  */
-const FAN_PIVOT_CORRECTIONS: ReadonlyArray<readonly [span: number, dx: number, dy: number]> = [
-	[30, 0.06, 0], // ベクタ 3 実測（橙の領域の当てはめ、2026-12-05）
-	[90, 0.017, -0.018], // ベクタ 5 実測（ベクタ 6 とのクロスチェックで縁の半値に測り直し、2026-12-05）
-];
-
-/** 扇形のピボットの補正（R 単位）。FAN_PIVOT_CORRECTIONS の実測値を弧の角度で線形補間する（範囲外は端の値） */
-function fanPivotCorrection(span: number): [number, number] {
-	const t = FAN_PIVOT_CORRECTIONS;
-	const first = t[0];
-	const last = t[t.length - 1];
-	if (span <= first[0]) return [first[1], first[2]];
-	if (span >= last[0]) return [last[1], last[2]];
-	for (let i = 1; i < t.length; i++) {
-		const [s1, x1, y1] = t[i];
-		if (span <= s1) {
-			const [s0, x0, y0] = t[i - 1];
-			const f = (span - s0) / (s1 - s0);
-			return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f];
-		}
-	}
-	return [last[1], last[2]];
-}
+const PIVOT_BOX_RADIUS_PER_100 = 256; // ベクタ 5・11 実測（2026-12-06）
 
 /**
- * 扇形の格納座標（ピボット）の、要から見た位置（未回転・R = 1 の単位）。
- * 未回転の扇（0° = 上から時計回りに span 度）の外接矩形の中心に、実測の補正（fanPivotCorrection）を加える。
+ * 弧 30° の扇のピボットの補正（R 単位、外接矩形の中心からのずれ）。テストベクタ 3 の扇（角度 −104°・flags 1 / 7、
+ * 橙の領域の当てはめ）で求めた値で、上の 256 の外接矩形による予測 (+0.009, −0.017) と合わない（未再検証）。
  */
-function fanPivot(span: number): [number, number] {
+const FAN30_PIVOT_CORRECTION: readonly [number, number] = [0.06, 0]; // ベクタ 3 実測（2026-12-05）
+
+/** 未回転の扇（要 = 原点、0° = 上から時計回りに span 度、半径 1）の外接矩形の中心 */
+function fanBoxCenter(span: number): [number, number] {
 	const xs = [0];
 	const ys = [0];
 	const add = (deg: number) => {
@@ -49,8 +29,25 @@ function fanPivot(span: number): [number, number] {
 	add(0);
 	add(span);
 	for (const q of [90, 180, 270]) if (q < span) add(q);
-	const [dx, dy] = fanPivotCorrection(span);
-	return [(Math.min(...xs) + Math.max(...xs)) / 2 + dx, (Math.min(...ys) + Math.max(...ys)) / 2 + dy];
+	return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+}
+
+/**
+ * 扇形の格納座標（ピボット）の、要から見た位置（未回転・R = 1 の単位）。
+ *   - 弧 90° 以上: 半径 PIVOT_BOX_RADIUS_PER_100 の扇の外接矩形の中心（= 見える扇の外接矩形の中心 × 256 / 247.5）。
+ *     実測は 90°・140° の 2 点で、それ以外の角度は未校正。
+ *   - 弧 90° 未満: 見える扇の外接矩形の中心に補正を加える。補正は 30° の実測値（FAN30_PIVOT_CORRECTION）と
+ *     90° での上記の値の間を線形補間し、30° 未満は 30° の値を使う（従来どおり）。
+ */
+function fanPivot(span: number): [number, number] {
+	const k = PIVOT_BOX_RADIUS_PER_100 / RANGE.RADIUS_PER_100;
+	const [bx, by] = fanBoxCenter(span);
+	if (span >= 90) return [bx * k, by * k];
+	const [b90x, b90y] = fanBoxCenter(90);
+	const c90: [number, number] = [b90x * (k - 1), b90y * (k - 1)];
+	const f = Math.max(0, (span - 30) / (90 - 30));
+	const [c30x, c30y] = FAN30_PIVOT_CORRECTION;
+	return [bx + c30x + (c90[0] - c30x) * f, by + c30y + (c90[1] - c30y) * f];
 }
 
 /**
@@ -69,7 +66,8 @@ export function fanTransform(o: StratBoardObject, span: number, R: number): stri
  *   - 半径 R = サイズ% × 2.475 px（円形範囲と同じ RANGE.RADIUS_PER_100。テストベクタ 5 で同じ大きさを確認）。
  *     弧の角度 = パラメータ A（度。0 以下なら 90° とみなす）。テストベクタ 5 で A = 90 の扇が角度 0 で上から右へ 90° 開くことを確認した。
  *   - 扇は角度 θ の方向（0° = 上、時計回り）から時計回りに弧の角度ぶん開く（θ は扇の中心線ではなく片側の辺）。
- *   - 格納座標 (x, y) は要（広がり始める点）ではなく、未回転の扇の外接矩形の中心付近（fanPivot）。
+ *   - 格納座標 (x, y) は要（広がり始める点）ではなく、未回転の扇の外接矩形の中心付近（fanPivot。弧 90° 以上は半径 256 / 100% の
+ *     扇の外接矩形の中心）。
  *     回転・反転はこの点を軸にかかる。
  *   - flags の 2 / 4 のビットを左右 / 上下の反転とみなす（実例は 7 = 両方 = 180° 回転のみで、片方だけの場合は未校正）。
  */
