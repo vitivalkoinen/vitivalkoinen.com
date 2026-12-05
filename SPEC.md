@@ -20,9 +20,9 @@
 | --- | --- | --- |
 | `/blog` | 技術ブログ | 技術記事 |
 | `/games` | ゲーム記録 | プレイしたゲームの記録 |
-| （未定） | FF14 ストラテジーボードページ | ストラテジーボード共有コードの図解化と対話的な説明。詳細は [docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md) |
+| `/games/ff14/strats/` | FF14 ストラテジーページ | ストラテジーボード共有コードの図解化と、ステップを追った説明。図の描画は [docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md)、ページの形式は [docs/specs/02-strat-pages.md](docs/specs/02-strat-pages.md) |
 
-ストラテジーボードページのパスは未定です。
+ボードの説明は、専用のストラテジーページ（ステップの並び）と、ブログ記事に埋め込むボード部品の 2 か所で書きます（[ADR-005](docs/adr/005-board-explanation-format.md)）。
 
 ## 公開方針
 
@@ -43,6 +43,5 @@
 
 ## 未決定事項
 
-- ストラテジーボードページのパス
-- 攻略中ページを公開へ回す具体的な手順（フラグ管理の方式など）
+- 攻略中ページを公開へ回す具体的な手順（ストラテジーページは frontmatter の `status` で切り替える。[docs/specs/02-strat-pages.md](docs/specs/02-strat-pages.md)「攻略中の扱い」。それ以外のページの扱いは未定）
 - ストラテジーボード共有コードのデコーダ方式（[docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md) で検討）

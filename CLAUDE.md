@@ -56,7 +56,7 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 
 1. **ADR 運用**: ADR の作成・更新は [docs/adr/adr-authoring.md](docs/adr/adr-authoring.md) に従う。
 2. **AGPL コードを複写しない**: コミュニティ製ストラテジーボードビューア（AGPL-3.0）のコードをこのリポジトリへ複写しない。共有コードのデコーダは自前実装する（[ADR-003](docs/adr/003-strategy-board-decoder-in-house.md)）。参考にしてよいのは形式仕様・データ配置・種別 ID 対応表などの事実情報だけで、コミュニティ実装のコードは転用・翻訳しない。
-3. **攻略中ページの非公開扱い**: 攻略中のストラテジーページはサイト内の一覧に載せず、`noindex` とする（ブラインド攻略のため）。踏破後に記録として公開へ回す。
+3. **攻略中ページの非公開扱い**: 攻略中のストラテジーページはサイト内の一覧に載せず、`noindex` とする（ブラインド攻略のため）。踏破後に記録として公開へ回す。ストラテジーページでは frontmatter の `status`（既定 `in-progress`）で切り替える。ストラテジーページとブログへのボード埋め込みの形式は [docs/specs/02-strat-pages.md](docs/specs/02-strat-pages.md) に従う（[ADR-005](docs/adr/005-board-explanation-format.md)）。
 4. **デプロイは push で自動実行**: ドメイン（vitivalkoinen.com）は取得済みで、`wrangler.jsonc` を作成し、Cloudflare Workers Builds で GitHub リポジトリを接続済み（2026-12-04）。`main` への push で自動デプロイされ、カスタムドメイン vitivalkoinen.com が割り当て済み。
 5. **コンテンツは日本語**: ブログ記事などのコンテンツ本文は日本語で書く。
 6. **ストラテジーボードの描画コードの置き場所**: 種別の描画は `src/lib/strat-board/render/` の該当ファイルに書く（対応表は [docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md)「描画コードの構成」）。定数は「変えたら他の種別も一緒に変わるべきか」で判定し、Yes なら `render/constants.ts`、No なら種別のファイルに置く。校正で決まった値には出典を横に書き、不明なら「出典不明」と書く（[ADR-004](docs/adr/004-strat-board-render-module-split.md)）。

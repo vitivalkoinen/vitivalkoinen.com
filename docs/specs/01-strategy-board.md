@@ -2,7 +2,7 @@
 
 - ステータス: Draft
 - 最終更新: 2026-12-06
-- 関連 ADR: [ADR-001](../adr/001-astro-typescript-cloudflare-workers.md), [ADR-003](../adr/003-strategy-board-decoder-in-house.md)
+- 関連 ADR: [ADR-001](../adr/001-astro-typescript-cloudflare-workers.md), [ADR-003](../adr/003-strategy-board-decoder-in-house.md), [ADR-005](../adr/005-board-explanation-format.md)
 
 ## 目的
 
@@ -1067,9 +1067,9 @@ FF14 のブラインド攻略固定で、ゲーム内ストラテジーボード
 
 ## 未決定事項
 
-- **ページのパス**: ストラテジーボードページを置くパスは未定（[SPEC.md](../../SPEC.md) の未決定事項と共通）。
-- **ステップの定義方法**: 複数ステップをどの形式で記述・管理するか（記事内に共有コードを列挙するか、別データとして持つかなど）。
-- **攻略中 → 公開の切り替え方法**: 非掲載 + `noindex` の状態から公開へ回す具体的な手順。
+- ~~**ページのパス**~~ → 2026-12-06 決定: `/games/ff14/strats/<ID>/`（[02-strat-pages.md](02-strat-pages.md)「URL」）。
+- ~~**ステップの定義方法**~~ → 2026-12-06 決定: 各ステップを「共有コードのスナップショット + 説明文」とし、ストラテジーページの frontmatter に並べる（[ADR-005](../adr/005-board-explanation-format.md)、[02-strat-pages.md](02-strat-pages.md)）。ステップ間のアニメーション（機能要件 3）は、連続するスナップショットのオブジェクトを推定で対応付ける前提で、本仕様で引き続き扱う。
+- ~~**攻略中 → 公開の切り替え方法**~~ → ストラテジーページについては 2026-12-06 決定: frontmatter の `status` で切り替える（[02-strat-pages.md](02-strat-pages.md)「攻略中の扱い」）。
 
 ## 受け入れ条件
 
