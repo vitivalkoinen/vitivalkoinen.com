@@ -16,6 +16,9 @@
 //   - 記号（○×△□・上矢印・回転・強調記号・回転方向）: 2026-12-05 にテストベクタ 6 のスクショで実測して合わせた。
 //   - ギミック予兆アイコン（視線・連続頭割り・距離減衰・距離減衰（プレイヤー）・タンクバスター・放射状 / 直線ノックバック・塔・
 //     対象・移動円）: 2026-12-05 にテストベクタ 5 のスクショをデコード座標ごとに切り出し、形・色・向きを実物に合わせた。
+//   - 全種別の総点検（2026-12-05、テストベクタ 3〜6）: 描画を PNG 化して実物と並べ、頭割り・1〜4 人用範囲・強調記号・
+//     回転方向・上矢印・回転の矢じり・図形記号・強化/弱体の人型・ロックオン（青・紫・緑）・範囲のグラデーションを直し、
+//     描画順をゲームと同じ「index 0 が最前面」に改めた。結果表は docs/specs/01-strategy-board.md「全種別の総点検」。
 // 未校正（実例がない）: 直線範囲（種別 1）の大きさとパラメータの意味、ドーナツの 360° 未満の弧、扇形の 30°・90° 以外の弧と
 //   片方だけの反転、General Marker の A/B と幅・高さの対応・サイズ%・角度、四角形・灰色の背景、アイコン類の
 //   「角度 0° = 上向き」、回転記号（103）の flags による左右反転（反転した実物）、記号の色フィールドの効き方、テキストの中央揃え。
@@ -58,8 +61,6 @@ const FAN_PIVOT_CORRECTIONS: ReadonlyArray<readonly [span: number, dx: number, d
 ];
 /** 範囲系の基本色（ゲーム内の橙）。オブジェクトの色（既定は白）を乗算した色で描く */
 const AOE_BASE_COLOR = { r: 247, g: 147, b: 30 } as const;
-/** 頭割り（種別 14）の描画範囲の半幅: サイズ 100% あたりの px（スクショで実測: サイズ 50 で幅 53 px） */
-const STACK_HALF_PER_100 = 53;
 /** トークン（ロール・ジョブ・マーカー）の半径: サイズ 100% あたりの px */
 const TOKEN_RADIUS_PER_100 = 11;
 /** ジョブアイコンの一辺 = トークンの直径 × この倍率（見やすさのため少し大きくする） */
@@ -71,16 +72,11 @@ const MARKER_RADIUS_PER_100 = 20;
  * 背景と区別できる範囲（発光を含む外接矩形）の幅を測った値（サイズ 50 の幅 = サイズ 100% の半径）。
  * 範囲を塗りで示す 2 種別は半径を範囲の基準（AOE_RADIUS_PER_100 = 247.5）の比で表す:
  *   距離減衰 16 = 1/2（外縁の半値で実測 61.94 @ サイズ 50）、移動円 126 = 1/4（同 30.98 @ サイズ 50）。
- * 127〜130 は範囲の塗りに重なっていたため、アイコン固有の色（桃色）の範囲で測った。
- * 実物どおりのグリフで描く種別（13 / 106〜112）は、グリフの座標そのものを実測値で組むのでこの表を使わない（GIMMICK_GLYPHS）。
+ * 実物どおりのグリフで描く種別（13 / 106〜112 / 127〜130）は、グリフの座標そのものを実測値で組むのでこの表を使わない（GIMMICK_GLYPHS）。
  */
 const RANGE_MARKER_RADIUS_PER_100: Readonly<Record<number, number>> = {
 	16: AOE_RADIUS_PER_100 / 2, // 距離減衰
 	126: AOE_RADIUS_PER_100 / 4, // 移動円
-	127: 27, // 1〜4 人用範囲（桃色の円 27 × 27）
-	128: 27,
-	129: 27,
-	130: 27,
 };
 /** テキストの文字サイズ: サイズ 100% あたりの px */
 const TEXT_SIZE_PER_100 = 14;
@@ -93,10 +89,6 @@ const ENEMY_COLORS: Readonly<Record<number, string>> = { 60: '#e0474c', 62: '#3f
 
 // ---------------------------------------------------------------------------
 // 種別 → 描画カテゴリ
-
-/** 描画レイヤー（小さいほど先に描く＝下になる）。読みやすさ優先の仮置き */
-const Layer = { Area: 0, Enemy: 1, Token: 2, Text: 3 } as const;
-type Layer = (typeof Layer)[keyof typeof Layer];
 
 type Category =
 	| 'circle-aoe'
@@ -211,24 +203,6 @@ function categoryOf(typeId: number): Category {
 	return 'fallback';
 }
 
-const CATEGORY_LAYER: Readonly<Record<Category, Layer>> = {
-	'field': Layer.Area,
-	'circle-aoe': Layer.Area,
-	'fan-aoe': Layer.Area,
-	'line-aoe': Layer.Area,
-	'donut-aoe': Layer.Area,
-	'general-marker': Layer.Area,
-	'range-marker': Layer.Area,
-	'stack': Layer.Area,
-	'glyph': Layer.Token,
-	'line': Layer.Area,
-	'symbol': Layer.Area,
-	'enemy': Layer.Enemy,
-	'token': Layer.Token,
-	'fallback': Layer.Token,
-	'text': Layer.Text,
-};
-
 // ---------------------------------------------------------------------------
 // 文字列ユーティリティ
 
@@ -287,22 +261,52 @@ function aoeColor(c: StratBoardColor): { r: number; g: number; b: number } {
 }
 
 /**
- * 範囲系の塗り（放射グラデーション）の定義。中心（扇なら要）で薄く、外縁に向かって濃くなり、外縁は明るい縁取りになる
- * （ゲーム内スクショの見た目: 外縁付近は不透明度 0.9 前後、内側は 0.3〜0.5 程度で背景が透ける）。
+ * 放射グラデーションの節点: [半径に対する位置, 白へ寄せる割合（0 = 基本色）, 不透明度]。
+ * 円形範囲・扇形（AOE_GRADIENT_STOPS）: テストベクタ 6 の円形範囲（#12）とテストベクタ 5 の扇形（#17）を、中心（要）から
+ * 外へ 1 ボード px 刻みで全方向平均した色（背景 (75, 75, 75) との合成から不透明度を逆算）で決めた（2026-12-05）。2 つは同じ形だった:
+ *   中心〜0.57R は一様で不透明度 ≈ 0.23（実測 (115, 91, 62)）、0.65R 0.33、0.73R 0.43、0.81R 0.58、0.89R 0.79、0.94R 0.92、
+ *   0.97R で黄みの明るい縁が始まり（(249, 177, 62)）、0.985R (250, 210, 92)、外縁 (247, 217, 177)（白へ 0.65 寄せた色）。
+ * 変更前（中心 0.3 → 0.6R 0.5 → 0.9R 0.75 → 外縁だけ白へ 0.45）は内側が濃すぎ、明るい縁が細く暗かった。
+ */
+type GradientStop = readonly [offset: number, lighten: number, opacity: number];
+const AOE_GRADIENT_STOPS: ReadonlyArray<GradientStop> = [
+	[0, 0, 0.23],
+	[0.57, 0, 0.23],
+	[0.65, 0, 0.33],
+	[0.73, 0, 0.43],
+	[0.81, 0, 0.58],
+	[0.89, 0, 0.79],
+	[0.94, 0, 0.92],
+	[0.955, 0, 1],
+	[0.97, 0.15, 1],
+	[0.985, 0.3, 0.97],
+	[1, 0.65, 0.95],
+];
+/**
+ * 距離減衰（16）の範囲: 同じ方法（テストベクタ 5 の #13、半径 61.94）で測ると、内側はほぼ完全に透けていて（0.4〜0.73R で背景のまま）、
+ * 0.81R 0.07、0.89R 0.37、0.94R 0.66 と縁の手前で急に濃くなり、0.97R〜外縁が明るい縁（(252, 215, 112)）だった。
+ */
+const PROXIMITY_GRADIENT_STOPS: ReadonlyArray<GradientStop> = [
+	[0, 0, 0],
+	[0.73, 0, 0],
+	[0.81, 0, 0.07],
+	[0.89, 0, 0.37],
+	[0.94, 0, 0.66],
+	[0.965, 0.15, 0.95],
+	[0.985, 0.45, 1],
+	[1, 0.65, 0.9],
+];
+
+/**
+ * 範囲系の塗り（放射グラデーション）の定義。中心（扇なら要）で薄く、外縁に向かって濃くなり、外縁は明るい縁取りになる。
  * 座標は参照する要素のユーザー座標系。ドーナツはスクショでグラデーションがなかったため使わない（drawDonutAoe）。
  */
-function aoeGradient(id: string, color: StratBoardColor, cx: number, cy: number, r: number): string {
+function aoeGradient(id: string, color: StratBoardColor, cx: number, cy: number, r: number, stops = AOE_GRADIENT_STOPS): string {
 	const c = aoeColor(color);
-	const base = `rgb(${c.r},${c.g},${c.b})`;
-	const light = (v: number) => Math.round(v + (255 - v) * 0.45);
-	const rim = `rgb(${light(c.r)},${light(c.g)},${light(c.b)})`;
+	const mix = (v: number, k: number) => Math.round(v + (255 - v) * k);
 	return (
 		`<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}">` +
-		`<stop offset="0" stop-color="${base}" stop-opacity="0.3"/>` +
-		`<stop offset="0.6" stop-color="${base}" stop-opacity="0.5"/>` +
-		`<stop offset="0.9" stop-color="${base}" stop-opacity="0.75"/>` +
-		`<stop offset="0.975" stop-color="${base}" stop-opacity="0.9"/>` +
-		`<stop offset="1" stop-color="${rim}" stop-opacity="0.95"/>` +
+		stops.map(([at, k, op]) => `<stop offset="${at}" stop-color="rgb(${mix(c.r, k)},${mix(c.g, k)},${mix(c.b, k)})" stop-opacity="${op}"/>`).join('') +
 		`</radialGradient>`
 	);
 }
@@ -499,38 +503,71 @@ function glyphIgnore(num: number): string {
 	return neon(shape, '#ff9aac', '#ff2a50', 1.9) + glyphNumber(-7.5, -7, String(num), 9, '#ffe0e5', '#9a1a30');
 }
 
-/** 図形記号 □ ○ ＋ △（種別 75〜78）: 水色の二重線（ネオン管風）。見本で一辺約 20 px */
+/**
+ * 図形記号 □ ○ ＋ △（種別 75〜78）: 水色のネオン管風の多重線。テストベクタ 4（サイズ 100）を 1 ボード px あたり 21.6 画面 px に
+ * 拡大して線の中心を読み取った（2026-12-05 再測）:
+ *   - □: 角丸の正方形 3 重。半辺 10.6（角の丸み 3）/ 7.0 / 3.9。
+ *   - ○: 円 3 重。半径 11.0 / 8.5 / 5.4。外側と中間の輪は真上と真下が小さく途切れる。
+ *   - ＋: 外枠の十字（縦の腕の半幅 3.4・横の腕の半幅 4.3・先端 ±11.8）+ 内枠の十字（1.4 / 1.9・先端 ±9.0）+ 中央の十字線（±8.6）。
+ *   - △: 頂点が上の正三角形 3 重（外接矩形の中心付近 = 格納座標）。外: 頂点 y −10.9・底辺 y 11.2、中: −8.7 / 7.9、内: −1.5 / 4.3。
+ *     外側の三角は底辺の中央が小さく途切れる。
+ * 変更前（□ 9.5 / 7 / 3.8、○ 9.5 / 7 / 3.8、＋ 先端 10 の 1 重 + 十字線、△ 高さ 17.25）は外側の線が 1〜2 px 小さく、
+ * ＋ の内枠と △ の大きさが実物と違っていた。
+ */
 function glyphShape(typeId: number): string {
 	let shape: string;
 	switch (typeId) {
 		case 75:
-			shape = `<rect x="-9.5" y="-9.5" width="19" height="19" rx="2.5"/><rect x="-7" y="-7" width="14" height="14" rx="1.5"/><rect x="-3.8" y="-3.8" width="7.6" height="7.6" rx="0.8"/>`;
+			shape = `<rect x="-10.6" y="-10.6" width="21.2" height="21.2" rx="3"/><rect x="-7" y="-7" width="14" height="14" rx="1.5"/><rect x="-3.9" y="-3.9" width="7.8" height="7.8" rx="0.8"/>`;
 			break;
 		case 76:
-			shape = `<circle r="9.5" stroke-dasharray="12.9 2" stroke-dashoffset="7.5"/><circle r="7"/><circle r="3.8"/>`;
+			// 上下の切れ目（幅 ≈ 1.2）: 右端（0°）から時計回りに、真下と真上の手前で線を切る
+			shape = [11, 8.5]
+				.map((r) => {
+					const q = (Math.PI * r) / 2;
+					return `<circle r="${r}" stroke-dasharray="${n(2 * q - 1.2)} 1.2" stroke-dashoffset="${n(q - 0.6)}"/>`;
+				})
+				.join('') + `<circle r="5.4"/>`;
 			break;
 		case 77: {
-			const a = 3.6;
-			const e = 10;
-			shape = `<polygon points="${[[-a, -e], [a, -e], [a, -a], [e, -a], [e, a], [a, a], [a, e], [-a, e], [-a, a], [-e, a], [-e, -a], [-a, -a]].map((p) => p.join(',')).join(' ')}"/><path d="M0 -7 L0 7 M-7 0 L7 0"/>`;
+			const plus = (a: number, b: number, e: number) =>
+				[[-a, -e], [a, -e], [a, -b], [e, -b], [e, b], [a, b], [a, e], [-a, e], [-a, b], [-e, b], [-e, -b], [-a, -b]].map((p) => p.join(',')).join(' ');
+			shape = `<polygon points="${plus(3.4, 4.3, 11.8)}"/><polygon points="${plus(1.4, 1.9, 9)}"/><path d="M0 -8.6 L0 8.6 M-8.6 0 L8.6 0"/>`;
 			break;
 		}
 		default: {
-			const tri = (r: number) => [-90, 30, 150].map((a) => `${n(r * Math.cos(deg2rad(a)))},${n(1.5 + r * Math.sin(deg2rad(a)))}`).join(' ');
-			shape = `<polygon points="${tri(11.5)}"/><polygon points="${tri(8.3)}"/><polygon points="${tri(4.2)}"/>`;
+			// 頂点 y と底辺 y から正三角形の頂点を求める（高さ h、半幅 h / √3）
+			const tri = (top: number, base: number) => {
+				const hw = (base - top) / Math.sqrt(3);
+				return `0,${n(top)} ${n(hw)},${n(base)} ${n(-hw)},${n(base)}`;
+			};
+			// 外側は底辺の中央（頂点 → 右下 → 底辺の順に辺 1 本 + 半辺の位置）に幅 1.2 の切れ目
+			const hw = (11.2 + 10.9) / Math.sqrt(3);
+			const side = 2 * hw;
+			shape =
+				`<polygon points="${tri(-10.9, 11.2)}" stroke-dasharray="${n(3 * side - 1.2)} 1.2" stroke-dashoffset="${n(2 * side - hw - 0.6)}"/>` +
+				`<polygon points="${tri(-8.7, 7.9)}"/><polygon points="${tri(-1.5, 4.3)}"/>`;
 		}
 	}
 	return neon(shape, '#d4f7ff', '#2aa8ff', 1.1, 3.8);
 }
 
-/** 強化（113）/ 弱体（114）: 青 / 赤の角を落とした四角 + 白い人型。見本で約 21 px 四方 */
+/**
+ * 強化（113）/ 弱体（114）: 青 / 赤の角を落とした四角 + 人型。見本で約 21 px 四方。
+ * 人型は白ではなく暗い影絵（強化 = 濃紺、弱体 = 暗い赤）に明るい縁取り（2026-12-05 再確認。強化は両腕を上げて力こぶを作る姿、
+ * 弱体は頭を抱えてうずくまる姿）。姿勢の細部は単純な図形で近似している。
+ */
 function glyphEffect(typeId: number, gradId: string): string {
 	const buff = typeId === 113;
 	const pts = buff ? '-10,-6 -6,-10 6,-10 10,-6 10,10 -10,10' : '-10,-10 10,-10 10,6 6,10 -6,10 -10,6';
 	const [c0, c1] = buff ? ['#5ab8ec', '#1d5f94'] : ['#e8503c', '#8a1a14'];
+	const [dark, rim] = buff ? ['#0e2236', '#8ae6ff'] : ['#2a0806', '#ff7060'];
+	const paint = `fill="${dark}" stroke="${rim}" stroke-width="0.6" stroke-linejoin="round"`;
 	const figure = buff
-		? `<circle cx="0" cy="-3.5" r="2.2" fill="#fff"/><path d="M-6.5 -7 Q-7 -0.5 -2.5 -0.5 L2.5 -0.5 Q7 -0.5 6.5 -7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><rect x="-2.3" y="-0.5" width="4.6" height="8" rx="1" fill="#fff"/>`
-		: `<circle cx="2.5" cy="-4" r="2.2" fill="#fff"/><path d="M1 -1 Q-5 0 -4 5 L-6 8 M-1 2 L4 4 L3 8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+		? `<path d="M-6.5 -7.5 Q-7.5 -0.5 -2.5 -0.2 L2.5 -0.2 Q7.5 -0.5 6.5 -7.5 L4.6 -7.2 Q5 -2.8 2.4 -2.6 L-2.4 -2.6 Q-5 -2.8 -4.6 -7.2 Z" ${paint}/>` +
+			`<path d="M-3 -1 L3 -1 L4.5 10 L-4.5 10 Z" ${paint}/><circle cx="0" cy="-4" r="2.3" ${paint}/>`
+		: `<path d="M-6 9.5 L-4 3 Q-3.5 -1 0 -1.5 L3.5 -2 Q6 1 4 4 L6 9.5 L3.5 9.5 L2 5.5 L-1.5 5.5 L-3.5 9.5 Z" ${paint}/>` +
+			`<circle cx="-1" cy="-4.5" r="2.4" ${paint}/><path d="M-3.5 -1 Q-5.5 -4 -3 -6.5" fill="none" stroke="${rim}" stroke-width="1.2" stroke-linecap="round"/>`;
 	return (
 		`<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>` +
 		`<polygon points="${pts}" fill="url(#${gradId})" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/>` +
@@ -551,30 +588,36 @@ function glyphMechanic(typeId: number): string {
 			return pedestal('#e8607e') + `<polygon points="${pts}" fill="#8a1e10" stroke="#ff8a3a" stroke-width="1.3" stroke-linejoin="round"/><path d="M0 -15 L0 9" stroke="#ffb070" stroke-width="1" stroke-opacity="0.8"/>`;
 		}
 		case 132: {
+			// 2026-12-05 再測（中心からの全方向平均の色）: 白い芯（半径 ≈ 1.5、3 まで光る）、濃い青緑の円盤の中に明るい水色の輪（半径 ≈ 6）、
+			// 円盤の縁の水色の輪（半径 ≈ 11.8）、外側の半径 ≈ 14〜20 に 8 本の棘。変更前は円盤の半径 9・芯の半径 4.2 で小さく、内側の輪がなかった。
 			const spikes = [0, 1, 2, 3, 4, 5, 6, 7]
 				.map((i) => {
 					const a = deg2rad(i * 45 + 22.5);
 					const p = (r: number, da: number) => `${n(r * Math.cos(a + da))},${n(r * Math.sin(a + da))}`;
-					return `<polyline points="${p(12.5, 0)} ${p(17, 0.12)} ${p(17.5, -0.1)} ${p(22, 0.05)}"/>`;
+					return `<polyline points="${p(14, 0)} ${p(17, 0.12)} ${p(17.5, -0.1)} ${p(20.5, 0.05)}"/>`;
 				})
 				.join('');
 			return (
-				neon(spikes, '#5fd0ff', '#1a8cff', 1.6, 3.5) +
-				`<circle r="9" fill="#0d3f52" stroke="#45dcff" stroke-width="1.6"/>` +
-				`<circle r="4.2" fill="#e8fbff" fill-opacity="0.95"/><circle r="6.5" fill="#bff3ff" fill-opacity="0.25"/>`
+				neon(spikes, '#4fc8ff', '#1a8cff', 1.4, 3.2) +
+				`<circle r="12.3" fill="#0a2836" stroke="#2fb4d0" stroke-width="1.4"/>` +
+				`<circle r="6" fill="none" stroke="#3cc8e8" stroke-opacity="0.4" stroke-width="2.6"/>` +
+				`<circle r="6" fill="none" stroke="#5fe0ff" stroke-width="1"/>` +
+				`<circle r="3" fill="#c8f4ff" fill-opacity="0.5"/><circle r="1.6" fill="#ffffff"/>`
 			);
 		}
 		case 133:
+			// 刃は短剣形（2026-12-05 再測: 首 ±2.2 @ y −6 から広がり、y −0.5 で ±4.8、先端 y 15）。目は塗りではなく輪郭だけ
 			return (
 				pedestal('#7b35c8') +
-				`<path d="M-10 -8.5 Q-11 -20 0 -20 Q11 -20 10 -8.5 Q5.5 -7.5 2.2 -6 L0 15 L-2.2 -6 Q-5.5 -7.5 -10 -8.5 Z" fill="#3a1470" stroke="#c08af5" stroke-width="1.2" stroke-linejoin="round"/>` +
-				`<ellipse cx="-4.3" cy="-13" rx="2.3" ry="3.2" fill="#c08af5"/><ellipse cx="4.3" cy="-13" rx="2.3" ry="3.2" fill="#c08af5"/>`
+				`<path d="M-10 -8.5 Q-11 -20 0 -20 Q11 -20 10 -8.5 Q5.5 -7.5 2.2 -6 L3.5 -3 L4.8 -0.5 L3.5 4 L1.2 9 L0 15 L-1.2 9 L-3.5 4 L-4.8 -0.5 L-3.5 -3 L-2.2 -6 Q-5.5 -7.5 -10 -8.5 Z" fill="#2a0e52" stroke="#c08af5" stroke-width="1.2" stroke-linejoin="round"/>` +
+				`<ellipse cx="-4.3" cy="-13.5" rx="2.6" ry="3.2" fill="none" stroke="#c08af5" stroke-width="1"/><ellipse cx="4.3" cy="-13.5" rx="2.6" ry="3.2" fill="none" stroke="#c08af5" stroke-width="1"/>`
 			);
 		default:
+			// 結晶は暗い緑（上が黒に近く下ほど明るい）に黄緑の縁（2026-12-05 再確認。変更前は明るすぎた）
 			return (
 				pedestal('#33b85a') +
-				`<polygon points="-2,-16 6,-13 10.5,-1 7,10 -3,11.5 -9,0 -8,-10" fill="#1c7a34" stroke="#c4ffbc" stroke-width="1.1" stroke-linejoin="round"/>` +
-				`<polygon points="-2,-16 6,-13 2,-2 -8,-10" fill="#5ee07a" fill-opacity="0.45"/>`
+				`<polygon points="-2,-16 6,-13 10.5,-1 7,10 -3,11.5 -9,0 -8,-10" fill="#0f4a1a" stroke="#c4ffbc" stroke-width="1.1" stroke-linejoin="round"/>` +
+				`<polygon points="-3,0 7,-1 7,10 -3,11.5 -9,0" fill="#2a8a3a" fill-opacity="0.45"/>`
 			);
 	}
 }
@@ -590,27 +633,9 @@ function drawGlyph(o: StratBoardObject, ctx: DrawContext): string {
 	return place(o, glyphMechanic(t));
 }
 
-/**
- * 頭割り（種別 14）: 中心へ向かう 4 方向の二重シェブロン（外側が黄、内側が白、橙の縁取り）+ 中央の小さな下向きシェブロン。
- * テストベクタ 3 のスクショで実測（サイズ 50 で全体の幅 53 px → サイズ 100% で半幅 53 px）。色は固定。
- */
+/** 頭割り（種別 14）: glyphStack() を他のギミック予兆アイコンと同じく「サイズ 50 のボード px」の座標で組んで配置する */
 function drawStack(o: StratBoardObject): string {
-	// 上側（下向き）の二重シェブロンを基準に作り、90° ずつ回して 4 方向に置く（座標は半幅 53 の単位系）
-	const v = (y: number, hw: number, depth: number) => `M${n(-hw)} ${n(y)} L0 ${n(y + depth)} L${n(hw)} ${n(y)}`;
-	const outer = v(-50, 17, 11);
-	const inner = v(-41, 17, 11);
-	const unit =
-		`<path d="${outer} ${inner}" stroke="#d8461a" stroke-opacity="0.35" stroke-width="13"/>` +
-		`<path d="${outer} ${inner}" stroke="#e2531c" stroke-width="8.5"/>` +
-		`<path d="${outer}" stroke="#f6c844" stroke-width="4.5"/>` +
-		`<path d="${inner}" stroke="#f4efe6" stroke-width="4.5"/>`;
-	const arms = [0, 90, 180, 270].map((a) => `<g transform="rotate(${a})">${unit}</g>`).join('');
-	const center =
-		`<path d="${v(-6, 8, 6)} ${v(1, 8, 6)}" stroke="#e2531c" stroke-width="6"/>` +
-		`<path d="${v(-6, 8, 6)} ${v(1, 8, 6)}" stroke="#f6c844" stroke-width="3"/>`;
-	const s = scale(o) * (STACK_HALF_PER_100 / 53);
-	const rot = o.angle === 0 ? '' : ` rotate(${n(o.angle)})`;
-	return `<g transform="translate(${n(o.x)} ${n(o.y)})${rot} scale(${n(s)})" fill="none" stroke-linecap="butt" stroke-linejoin="miter">${arms}${center}</g>`;
+	return gimmick(o, glyphStack());
 }
 
 // ---------------------------------------------------------------------------
@@ -667,6 +692,35 @@ function glyphGaze(): string {
 		`<path d="${eye}" fill="#2a0810" stroke="#e8204a" stroke-width="1.8" stroke-linejoin="round"/>` +
 		`<circle r="6.2" fill="#ff2a20" fill-opacity="0.45"/><circle r="4.6" fill="#ff4a30" fill-opacity="0.6"/>` +
 		`<circle r="3.3" fill="#fffaf5"/>`
+	);
+}
+
+/**
+ * 頭割り（14）: 中心へ向かう 4 方向の 2 連シェブロン（外側が黄、内側が白。端は縦に切れ、赤橙の縁取りと発光）+
+ * 中央の下向きの 2 連の「矢じり」（腕が先へ向かって細くなる黄色のくさび形。縦に 2 つ重なる）。同心円はない。
+ * テストベクタ 5 の #14（サイズ 50）を列ごとに黄・白の画素の範囲で実測（2026-12-05）:
+ *   黄: 半幅 8.1、端の上縁 −26.9、中央の上縁 −21.6（深さ 5.3）、縦の厚み 3.0。白: 半幅 7.2、端の上縁 −21.0、深さ 5.3、厚み 2.9。
+ *   中央の矢じり: 上 = 先端 (±5.2, −4.9)・中央の上縁 −2.3・下端 0.2、下 = 先端 (±5.3, −1.6)・中央の上縁 0.9・下端 4.1。
+ *   色: 黄 ≈ (255, 210, 95)、白 ≈ (252, 252, 235)、縁取り ≈ (240, 72, 10)。
+ * 変更前（テストベクタ 3 の目視による「半幅 53 の単位系」の線画）は、シェブロンが浅く（深さ 5.5 / 半幅 8.5）端が斜めに切れ、
+ * 中央が太い線の小さな V 字で、実物の形と違っていた。連続頭割り（106）とは、シェブロンが 2 連で同心円がない点で描き分ける。
+ */
+function glyphStack(): string {
+	const chevrons = [
+		[8.1, -26.9, 5.3, 3.0, '#ffd25f'],
+		[7.2, -21.0, 5.3, 2.9, '#fcfaeb'],
+	] as const;
+	const arm = (paint: (c: string) => string) => chevrons.map(([h, yt, d, t, c]) => `<polygon points="${veePoints(h, yt, d, t)}"${paint(c)}/>`).join('');
+	const arms = (inner: string) => [0, 90, 180, 270].map((a) => `<g transform="rotate(${a})">${inner}</g>`).join('');
+	const darts = ['-5.2,-4.9 0,-2.3 5.2,-4.9 0,0.2', '-5.3,-1.6 0,0.9 5.3,-1.6 0,4.1'];
+	const center = (paint: string) => darts.map((p) => `<polygon points="${p}"${paint}/>`).join('');
+	return (
+		`<g fill="#f0480a" stroke-linejoin="round">` +
+		`<g stroke="#ff5a14" stroke-opacity="0.35" stroke-width="5">${arms(arm(() => ''))}${center('')}</g>` +
+		`<g stroke="#f0480a" stroke-width="2.4">${arms(arm(() => ''))}${center('')}</g>` +
+		`</g>` +
+		arms(arm((c) => ` fill="${c}"`)) +
+		center(` fill="#ffd25f"`)
 	);
 }
 
@@ -862,12 +916,71 @@ function glyphMovingCircleCore(): string {
 	const d = (h: number, end: number, tip: number) => `M${n(-h)} ${n(end)} L0 ${n(tip)} L${n(h)} ${n(end)}`;
 	const layer = (stroke: (c: string, w: number) => string) => chevrons.map(([c, h, e, t, w]) => `<path d="${d(h, e, t)}" ${stroke(c, w)}/>`).join('');
 	return (
-		`<circle r="16.8" fill="#f0a070" fill-opacity="0.12" stroke="#f8c8a0" stroke-opacity="0.8" stroke-width="0.8"/>` +
+		// 内側の円の中は赤橙に染まる（実測 r 13〜15 で (144〜172, 85〜98, 77)）。縁は (170, 141, 121) 前後
+		`<circle r="16.8" fill="#f06040" fill-opacity="0.5" stroke="#f8c8a0" stroke-opacity="0.55" stroke-width="0.8"/>` +
 		`<g fill="none" stroke-linejoin="miter" stroke-linecap="butt">` +
 		layer((_, w) => `stroke="#ff3a2a" stroke-opacity="0.35" stroke-width="${n(w + 5)}"`) +
 		layer((_, w) => `stroke="#e8302a" stroke-width="${n(w + 1.8)}"`) +
 		layer((c, w) => `stroke="${c}" stroke-width="${n(w)}"`) +
 		`</g>`
+	);
+}
+
+/**
+ * 1〜4 人用範囲（127〜130）: 桃色の円（中心ほど濃い半透明の塗り + 細い白の輪と桃紫の発光 + 輪の内側に 8 か所の小さな刻み）の中に、
+ * 人数ぶんの光る円盤（中心が桃・外側が白の輪）と、円盤を囲む桃紫の細い枠線。
+ * テストベクタ 5 の #0〜#3（サイズ 50）で実測（2026-12-05）:
+ *   - 輪: 中心線の半径 12.75（白の帯の外側 ≈ 13.1、発光込み 13.5 → 外接矩形 27 と一致）、刻みは 22.5° + 45° ごと。
+ *   - 塗り: 中心〜半径 7 は (240, 122, 130) 前後でほぼ不透明、外へ向かって薄れ、半径 11 で不透明度 ≈ 0.4。
+ *   - 円盤（明るい画素の連結成分の外接矩形から）: 1 人 = 中心 1 つ・半径 4.05。2 人 = (±6.45, 0)・半径 3.35。
+ *     3 人 = (−9.8, 0), (0, 0), (9.8, 0)・半径 3.35（左右の円盤は輪からはみ出し、その部分の輪は途切れる）。
+ *     4 人 = (±5.05, ±4.5)・半径 3.4。円盤は中心 (248, 128, 135) → 半径の 6 割で (248, 176, 146) → 外側 3 割が白 (251, 247, 224)。
+ *   - 枠線: 2・3 人は円盤の上下に横線（y ±6.3）と円盤を囲む弧、4 人は各円盤を囲む弧と中央の縦の二重線。
+ * 変更前は「破線の円 + 人数の数字」の簡易表示だった。枠線の細部（段差・角の形）は単純な線と円で近似している。
+ */
+function glyphPartyAoe(count: number, gradId: string): string {
+	const discs: Readonly<Record<number, ReadonlyArray<readonly [number, number]>>> = {
+		1: [[0, 0]],
+		2: [[-6.45, 0], [6.45, 0]],
+		3: [[-9.8, 0], [0, 0], [9.8, 0]],
+		4: [[-5.05, -4.5], [5.05, -4.5], [-5.05, 4.5], [5.05, 4.5]],
+	};
+	const at = discs[count] ?? discs[1];
+	const dr = count === 1 ? 4.05 : count === 4 ? 3.4 : 3.35;
+	const R = 12.75;
+	// 外周の輪（3 人は左右の円盤の位置で ±22° 途切れる）
+	const ring = count === 3 ? `${arcPath(R, 22, 158)} ${arcPath(R, 202, 338)}` : `M${R} 0 A${R} ${R} 0 1 1 ${-R} 0 A${R} ${R} 0 1 1 ${R} 0`;
+	const notches = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+		.map((a) => `<polygon points="-0.6,${-R} 0.6,${-R} 0,${n(-R + 0.9)}" transform="rotate(${a + 90})"/>`)
+		.join('');
+	// 円盤を囲む弧: 4 人は全部、2 人は両方、3 人は中央だけ（左右は輪からはみ出すため）
+	const framed: ReadonlyArray<readonly [number, number]> = count === 3 ? [[0, 0]] : at;
+	const rings = framed.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('');
+	const frame =
+		count === 1
+			? ''
+			: rings + (count === 4 ? `<path d="M-0.6 -12 V12 M0.6 -12 V12 M-4 0 H4"/>` : `<path d="M-9 -6.3 H9 M-9 6.3 H9"/>`);
+	const disc = at.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${dr}" fill="url(#${gradId}-d)"/>`).join('');
+	return (
+		`<defs>` +
+		`<radialGradient id="${gradId}-p" cx="0" cy="0" r="${R}" gradientUnits="userSpaceOnUse">` +
+		`<stop offset="0" stop-color="#f57887" stop-opacity="0.95"/><stop offset="0.55" stop-color="#f57887" stop-opacity="0.9"/>` +
+		`<stop offset="0.7" stop-color="#f57887" stop-opacity="0.75"/><stop offset="0.8" stop-color="#f57887" stop-opacity="0.6"/>` +
+		`<stop offset="0.9" stop-color="#f57887" stop-opacity="0.45"/><stop offset="1" stop-color="#f57887" stop-opacity="0.5"/>` +
+		`</radialGradient>` +
+		`<radialGradient id="${gradId}-d">` +
+		`<stop offset="0" stop-color="#f88087"/><stop offset="0.45" stop-color="#f89c83"/><stop offset="0.6" stop-color="#f8b092"/>` +
+		`<stop offset="0.75" stop-color="#fbf7e0"/><stop offset="0.95" stop-color="#fbf0e4"/><stop offset="1" stop-color="#f6e0d8"/>` +
+		`</radialGradient>` +
+		`</defs>` +
+		`<circle r="${R}" fill="url(#${gradId}-p)"/>` +
+		`<g fill="none" stroke-linecap="butt">` +
+		(frame === '' ? '' : `<g stroke="#ff40c0" stroke-opacity="0.4" stroke-width="1.2">${frame}</g><g stroke="#ff70dc" stroke-width="0.45">${frame}</g>`) +
+		`<path d="${ring}" stroke="#e0508f" stroke-opacity="0.75" stroke-width="1.4"/>` +
+		`<path d="${ring}" stroke="#fff4fa" stroke-width="0.5"/>` +
+		`</g>` +
+		`<g fill="#fff4fa">${notches}</g>` +
+		disc
 	);
 }
 
@@ -881,14 +994,18 @@ const GIMMICK_GLYPHS: Readonly<Record<number, (gradId: string) => string>> = {
 	110: glyphLinearKnockback,
 	111: glyphTower,
 	112: glyphTargeting,
+	127: (g) => glyphPartyAoe(1, g),
+	128: (g) => glyphPartyAoe(2, g),
+	129: (g) => glyphPartyAoe(3, g),
+	130: (g) => glyphPartyAoe(4, g),
 };
 
 /**
  * 範囲系アイコン。
- *   - 13 / 106〜112: 実物どおりのグリフ（GIMMICK_GLYPHS）。
- *   - 距離減衰（16）: 円形範囲と同じ橙の放射グラデーションの範囲（半径 = 円形範囲の 1/2）+ 中央の太陽状のアイコン。
+ *   - 13 / 106〜112 / 127〜130: 実物どおりのグリフ（GIMMICK_GLYPHS）。
+ *   - 距離減衰（16）: 橙の範囲（半径 = 円形範囲の 1/2。内側は透け、縁の手前で濃くなる）+ 中央の太陽状のアイコン。
  *   - 移動円（126）: 縁が桃色に光る範囲（半径 = 円形範囲の 1/4）+ 移動方向の 3 連シェブロン。
- *   - それ以外（直線頭割り 15・1〜4 人用範囲 127〜130）: 中心 (x, y)、半径 = RANGE_MARKER_RADIUS_PER_100 × サイズ% の
+ *   - それ以外（直線頭割り 15。実例がない）: 中心 (x, y)、半径 = MARKER_RADIUS_PER_100 × サイズ% の
  *     破線の円 + 短いラベル（簡易表示のまま）。
  * ゲーム側の色は固定なので、オブジェクトの色（既定は白）ではなく固定色で描く（距離減衰の範囲の塗りだけは範囲系と同じく色を乗算）。
  */
@@ -898,15 +1015,21 @@ function drawRangeMarker(o: StratBoardObject, ctx: DrawContext): string {
 	const r = (RANGE_MARKER_RADIUS_PER_100[o.typeId] ?? MARKER_RADIUS_PER_100) * scale(o);
 	const g = `${ctx.uid}-fill`;
 	if (o.typeId === 16) {
-		return `<defs>${aoeGradient(g, o.color, o.x, o.y, r)}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="url(#${g})"/>` + gimmick(o, glyphProximityCore());
+		return `<defs>${aoeGradient(g, o.color, o.x, o.y, r, PROXIMITY_GRADIENT_STOPS)}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="url(#${g})"/>` + gimmick(o, glyphProximityCore());
 	}
 	if (o.typeId === 126) {
+		// テストベクタ 5 の #4 を全方向平均で実測（2026-12-05）: 内側の円の外（0.58R）〜0.77R は背景のまま、0.84R で赤が
+		// 不透明度 ≈ 0.18、0.90R 0.49、0.94R 0.72、0.97R (229, 135, 127)、0.985R で桃白の縁 (244, 183, 177)。
 		const ring =
 			`<radialGradient id="${g}" gradientUnits="userSpaceOnUse" cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}">` +
-			`<stop offset="0" stop-color="#e05050" stop-opacity="0.05"/>` +
-			`<stop offset="0.75" stop-color="#e06060" stop-opacity="0.2"/>` +
-			`<stop offset="0.95" stop-color="#f08a80" stop-opacity="0.55"/>` +
-			`<stop offset="1" stop-color="#ffd0c8" stop-opacity="0.9"/>` +
+			`<stop offset="0" stop-color="#eb5f55" stop-opacity="0"/>` +
+			`<stop offset="0.77" stop-color="#eb5f55" stop-opacity="0"/>` +
+			`<stop offset="0.84" stop-color="#eb5f55" stop-opacity="0.18"/>` +
+			`<stop offset="0.9" stop-color="#eb5f55" stop-opacity="0.49"/>` +
+			`<stop offset="0.94" stop-color="#eb5f55" stop-opacity="0.72"/>` +
+			`<stop offset="0.97" stop-color="#ec8f87" stop-opacity="0.95"/>` +
+			`<stop offset="0.985" stop-color="#fcc0b8" stop-opacity="1"/>` +
+			`<stop offset="1" stop-color="#fcc0b8" stop-opacity="0.8"/>` +
 			`</radialGradient>`;
 		return `<defs>${ring}</defs><circle cx="${n(o.x)}" cy="${n(o.y)}" r="${n(r)}" fill="url(#${g})"/>` + gimmick(o, glyphMovingCircleCore());
 	}
@@ -991,38 +1114,16 @@ const HIGHLIGHT_SYMBOL_COLORS: Readonly<Record<number, readonly [core: string, e
  *     □ 20.3、上矢印 16.9 × 20.9（矢じり + 軸 + 軸の下の短い棒）、回転 21.6 × 20.9。
  *   - 回転（103）: 円弧の切れ目が左（8〜9 時）にあり、10 時の位置の矢じりが下を向く**反時計回り（↺）**。flags の 2 ビット目が
  *     立っていれば左右反転（時計回り）とみなす（テストベクタ 2 に flags 1 と 3 が 2 件ずつ。反転した実物は未確認）。
- *   - 強調記号（135〜138）: 固定色のネオン調の小さなアイコン（外形 16〜17.5 @ サイズ 50、発光込み）。
- *     135 = 赤の 2 つの弧（S 字に組んだ輪）、136 = 青の太い ×、137 = 紫の四角（段差のある仕切り）、138 = 緑の**下向き**の三角。
- *     見た目は簡略化している（細かな模様は省略）。オブジェクトの色は使わない。
- *   - 回転方向（139 / 140）: 横長の楕円（回転の軌道）の手前に 3 連シェブロン。139 = 橙で左向き（<<<）、140 = 青で右向き（>>>）。
- *     外形 21.2 × 12.5 / 19.4 × 11.9 @ サイズ 50。オブジェクトの色は使わない。
+ *   - 強調記号（135〜138）: 固定色のネオン調の小さなアイコン。内側の模様まで実測した形で描く（glyphHighlight）。
+ *     オブジェクトの色は使わない。
+ *   - 回転方向（139 / 140）: 細い線の横長の楕円（回転の軌道）の手前下側に 3 連シェブロン（glyphRotateDirection）。
+ *     139 = 橙で左向き（<<<）、140 = 青で右向き（>>>）。オブジェクトの色は使わない。
  */
 function drawSymbol(o: StratBoardObject): string {
 	const c = rgb(o.color);
 	const t = o.typeId;
 	const hl = HIGHLIGHT_SYMBOL_COLORS[t];
-	if (hl !== undefined) {
-		const [core, edge, glow] = hl;
-		const under: SymbolUnderlay[] = [[glow, 6, 0.35], [edge, 2.4, 1]];
-		switch (t) {
-			case 135:
-				return place(o, layeredSymbol([
-					[`M-3.5 -1.91 L-10.83 -1.91 A11 11 0 0 1 10.34 -3.76`, 5],
-					[`M3.5 1.91 L10.83 1.91 A11 11 0 0 1 -10.34 3.76`, 5],
-				], core, under));
-			case 136:
-				return place(o, layeredSymbol([[`M-11 -11 L11 11 M11 -11 L-11 11`, 7.5]], core, under));
-			case 137:
-				return place(o, layeredSymbol([
-					[`M-11 -11 H11 V11 H-11 Z`, 4.4],
-					[`M-11 2.5 H-2.5 V-2.5 H11`, 3.4],
-				], core, under));
-			default:
-				return place(o,
-					layeredSymbol([[`M-14.5 -11.5 H14.5 L0 13 Z`, 0]], core, under) +
-					`<path d="M-7 -6 L-1 -1 L2 -7 L4 4" fill="none" stroke="${edge}" stroke-width="1.6" stroke-linejoin="miter"/>`);
-		}
-	}
+	if (hl !== undefined) return gimmick(o, glyphHighlight(t, hl));
 	switch (t) {
 		case 87:
 			return place(o, layeredSymbol([[ringPath(19.2), 4.4]], c, [SYMBOL_EDGE]));
@@ -1033,41 +1134,112 @@ function drawSymbol(o: StratBoardObject): string {
 		case 90:
 			return place(o, layeredSymbol([[`M-18.2 -18.2 H18.2 V18.2 H-18.2 Z`, 3.6]], c, [SYMBOL_EDGE]));
 		case 94:
-			// 上向き矢印（0° = 上）: 太い矢じり + 軸 + 軸の下に離れた短い棒
+			// 上向き矢印（0° = 上）: 塗りの矢じり（翼の端は軸に向かって斜めに切れる）+ 軸 + 軸の下に離れた短い棒。
+			// 実測（サイズ 50、2026-12-05 再測）: 矢じりの先 y −10.2、翼の外端 (±8.3, 0.3)、翼の切り口の内側 (±6.6, 1.9)、
+			// 翼の内縁が軸と出会う点 (±1.9, −3.0)。軸の白は ±1.6（縁込み ±1.9）、下端 7.35、下の棒 9.1〜10.3。
+			// 変更前（太さ 3.2 の線の山形、翼の端 (±6.6, −1.1)）は矢じりが小さく、翼が 1〜3 px 短かった。
 			return place(o, layeredSymbol([
-				[`M-13.2 -2.2 L0 -15.5 L13.2 -2.2`, 6.4],
-				[`M0 -11 V15.6`, 7.6],
-				[`M0 18.2 V20.6`, 7.6],
+				[`M0 -20.4 L16.6 0.6 L13.2 3.8 L3.8 -6 L-3.8 -6 L-13.2 3.8 L-16.6 0.6 Z`, 0],
+				[`M0 -7 V14.8`, 7],
+				[`M0 18.2 V20.6`, 7],
 			], c, [SYMBOL_EDGE]));
 		case 103: {
-			// 反時計回り: 155°（左下）から上を回って 210°（左上）まで反時計回りの弧（305°）、終点に進行方向の矢じり
-			const r = 17.8;
+			// 反時計回り: 155°（左下）から上を回って 204°（左）まで反時計回りの弧（311°）、終点に進行方向（下）の矢じり。
+			// 実測（サイズ 50、2026-12-05 再測）: 輪の外縁 ≈ 10.0・太さ ≈ 2.8、矢じりの底辺の両端 (−10.9, −4.7) と (−4.5, −2.1)、
+			// 先端 (−9.1, 0.8)。変更前（弧の終点 210°・先端 (−9.7, −1.0)）は矢じりが約 1.5 上にずれ、短かった。
+			const r = 17.2;
+			const end = 204;
 			const [sx, sy] = polar(r, 155);
-			const [ex, ey] = polar(r, 210);
-			const a = deg2rad(210);
+			const [ex, ey] = polar(r, end);
+			const a = deg2rad(end);
 			const tan = [Math.sin(a), -Math.cos(a)]; // 反時計回りの接線
 			const nrm = [Math.cos(a), Math.sin(a)];
-			const head = `M${n(ex + tan[0] * 8)} ${n(ey + tan[1] * 8)} L${n(ex + nrm[0] * 7.5)} ${n(ey + nrm[1] * 7.5)} L${n(ex - nrm[0] * 7.5)} ${n(ey - nrm[1] * 7.5)} Z`;
+			const head = `M${n(ex + tan[0] * 8.8)} ${n(ey + tan[1] * 8.8)} L${n(ex + nrm[0] * 6.9)} ${n(ey + nrm[1] * 6.9)} L${n(ex - nrm[0] * 6.9)} ${n(ey - nrm[1] * 6.9)} Z`;
 			const body = layeredSymbol([
-				[`M${n(sx)} ${n(sy)} A${n(r)} ${n(r)} 0 1 0 ${n(ex)} ${n(ey)}`, 5.8],
+				[`M${n(sx)} ${n(sy)} A${n(r)} ${n(r)} 0 1 0 ${n(ex)} ${n(ey)}`, 5.6],
 				[head, 0],
 			], c, [SYMBOL_EDGE]);
 			return place(o, (o.flags & 2) !== 0 ? `<g transform="scale(-1 1)">${body}</g>` : body);
 		}
-		default: {
-			// 回転方向（139 = 橙・左向き、140 = 青・右向き）: 楕円の軌道 + 手前の 3 連シェブロン
-			const left = t === 139;
-			const [ring, chev, edge] = left ? ['#ff8a1e', '#ff9a2e', '#8a3a10'] : ['#4f9ae8', '#8fd0ff', '#1d3f7a'];
-			const k = left ? -1 : 1;
-			const chevrons = [-8, 0, 8]
-				.map((cx) => `M${n(cx - 2.5 * k)} 0 L${n(cx + 2.5 * k)} 5 L${n(cx - 2.5 * k)} 10`)
-				.join(' ');
-			return place(o, layeredSymbol([
-				[`M-19 0 A19 9 0 1 1 19 0 A19 9 0 1 1 -19 0 Z`, 1.6, ring],
-				[chevrons, 3.2, chev],
-			], ring, [[edge, 2.4, 0.8]]));
-		}
+		default:
+			return gimmick(o, glyphRotateDirection(t === 139));
 	}
+}
+
+/** ネオン調の塗りの図形: 発光（太く薄い縁）→ 本体の塗り + 明るい縁の線 */
+function neonFill(shapes: string, fill: string, edge: string, glow: string, edgeWidth = 0.7, glowWidth = 3): string {
+	return (
+		`<g stroke-linejoin="round">` +
+		`<g fill="${glow}" stroke="${glow}" stroke-width="${n(glowWidth)}" opacity="0.35">${shapes}</g>` +
+		`<g fill="${fill}" stroke="${edge}" stroke-width="${edgeWidth}">${shapes}</g>` +
+		`</g>`
+	);
+}
+
+/**
+ * 強調記号（135〜138）。テストベクタ 6 の #2〜#5（サイズ 50）を、本体・縁・発光の色で分けた画素の地図から実測（2026-12-05）。
+ * 座標はサイズ 50 のボード px（gimmick() で配置）。
+ *   - 135（赤）: 2 つの鉤形を 180° 回して組んだ渦巻き。各鉤形は外周の帯（中心線の半径 ≈ 5.5、太さ ≈ 2.2）を右下 (6.0, 3.0) から
+ *     上を回って左上へ進み、内側へ折れて x = −3.55 を下へ y 0.7 まで降りる。中央の灰色の穴は S 字になる。
+ *   - 136（青）: 中央のひし形（対角の半分 3.0）と、対角線方向の 4 枚の長方形（中心から 3.0〜7.75、幅 3.6）。各タイルを明るい縁で囲む。
+ *   - 137（紫）: 外形 ±5.9 の正方形の中を、段差のある溝（明るい紫）で左上の「Γ」と右下の「⌐」の 2 つの濃い紫の領域に分ける。
+ *     左上の領域 = 上の帯（y −5.85〜−2.7）+ 左の柱（x −5.9〜−2.25、y 1.35 まで）、右下は 180° 回した形。
+ *   - 138（緑）: 下向きの三角（左上 (−8.6, −6.6)、右上 (9.0, −7.1)、下 (0.1, 7.2)。上辺は x 2.5 で段差）の中に、ひびのような線
+ *     （左辺から上辺へ折れる線、中央の V 字、右辺へ抜ける線）。
+ * 変更前は 135 = 横棒で区切った 2 つの半円、136 = 太い ×、137 = 四角 + 段差の線、138 = 三角 + 稲妻の線で、内側の模様が実物と違っていた。
+ */
+function glyphHighlight(t: number, [core, edge, glow]: readonly [string, string, string]): string {
+	switch (t) {
+		case 135: {
+			const hook = 'M6 3 Q6.1 0.5 5.4 -1 A5.5 5.5 0 0 0 -2.75 -4.76 Q-3.55 -3.6 -3.55 -2 L-3.55 0.7';
+			const both = `<path d="${hook}"/><path d="${hook}" transform="rotate(180)"/>`;
+			return (
+				`<g fill="none" stroke-linecap="butt" stroke-linejoin="round">` +
+				`<g stroke="${glow}" stroke-opacity="0.35" stroke-width="5.2">${both}</g>` +
+				`<g stroke="${edge}" stroke-width="3.4">${both}</g>` +
+				`<g stroke="${core}" stroke-width="2.2">${both}</g>` +
+				`</g>`
+			);
+		}
+		case 136: {
+			const arm = '<polygon points="3,-1.8 7.75,-1.8 7.75,1.8 3,1.8"';
+			const tiles = [45, 135, 225, 315].map((a) => `${arm} transform="rotate(${a})"/>`).join('') + '<polygon points="0,-3 3,0 0,3 -3,0"/>';
+			return neonFill(tiles, core, edge, glow, 0.8);
+		}
+		case 137: {
+			const tl = '-5.9,-5.85 5.9,-5.85 5.9,-2.7 -2.25,-2.7 -2.25,1.35 -5.9,1.35';
+			return (
+				neonFill('<rect x="-5.9" y="-5.85" width="11.8" height="11.7"/>', '#aa3cbe', edge, glow) +
+				`<g fill="${core}" stroke="${edge}" stroke-width="0.7" stroke-linejoin="miter">` +
+				`<polygon points="${tl}"/><polygon points="${tl}" transform="rotate(180)"/>` +
+				`</g>`
+			);
+		}
+		default:
+			return (
+				neonFill('<polygon points="-8.6,-6.6 2.5,-6.6 2.5,-7.1 9,-7.1 0.1,7.2"/>', core, edge, glow) +
+				`<path d="M-6.1 -2 L-3.4 -3 L2.5 -3 V-6.8 M-2.1 -3 L0 0.3 L2.1 -3 M0 0.3 L1.8 1.5 L3.4 1.9" fill="none" stroke="${edge}" stroke-width="0.7" stroke-linejoin="round"/>`
+			);
+	}
+}
+
+/**
+ * 回転方向（139 = 橙・左向き <<<、140 = 青・右向き >>>）: 細い線の横長の楕円（回転の軌道）と、その手前下側の 3 連シェブロン。
+ * テストベクタ 6 の #1 / #0（サイズ 50）で実測（2026-12-05）。139: 楕円の中心 (0.2, −0.15)・半径 9.5 × 3.95・線の太さ ≈ 0.45。
+ * シェブロンは y 0.3〜6.8（中央 3.55）、左向きの先端の外縁 x −5.4 / −0.8 / 3.75、幅 3.6、腕の水平方向の太さ ≈ 2.0。
+ * 140 は 139 を x = 0.45 で左右反転した位置（楕円の中心 x 0.9、右向きの先端 x 6.3 / 1.7 / −2.85。実測 6.6 / 1.8 / −2.7）。
+ * 変更前は楕円が縦に大きく（半径 9.5 × 4.5 + 太い線）、シェブロンが y −0.6〜5.4 と約 1 上で、細い線の折れ線だった。
+ */
+function glyphRotateDirection(left: boolean): string {
+	const [ring, chev, edge, glow] = left ? ['#f19729', '#fb9614', '#a03c14', '#ff7a1a'] : ['#7fd0f8', '#89e1ff', '#1d4f9a', '#2a8cff'];
+	const chevrons = [-5.4, -0.8, 3.75]
+		.map((x) => `<polygon points="${n(x + 1.6)},0.3 ${n(x + 3.6)},0.3 ${n(x + 2)},3.55 ${n(x + 3.6)},6.8 ${n(x + 1.6)},6.8 ${n(x)},3.55"/>`)
+		.join('');
+	const body =
+		`<ellipse cx="0.2" cy="-0.15" rx="9.5" ry="3.95" fill="none" stroke="${glow}" stroke-opacity="0.35" stroke-width="1.4"/>` +
+		`<ellipse cx="0.2" cy="-0.15" rx="9.5" ry="3.95" fill="none" stroke="${ring}" stroke-width="0.45"/>` +
+		neonFill(chevrons, chev, edge, glow, 0.5, 1.2);
+	return left ? body : `<g transform="translate(0.9 0) scale(-1 1)">${body}</g>`;
 }
 
 /**
@@ -1339,7 +1511,11 @@ export function boardCaption(board: StratBoard): BoardCaption {
 /**
  * デコード済みボードを SVG 文字列にする。
  * 各オブジェクトは <g data-index data-type data-category> 1 個に対応する（未対応の種別もフォールバックで必ず描く）。
- * 描画順は「範囲・線・記号 → 敵 → トークン → テキスト」（同じレイヤー内はデコード順）。
+ * 描画順はゲームと同じく「デコード順の先頭（index 0）が最前面」: 末尾のオブジェクトから順に描き、先頭を最後に描く。
+ * 根拠（2026-12-05、テストベクタ 3・5 のスクショ）: ベクタ 5 では円形範囲（#18）・ドーナツ（#12）の上に、それより前の
+ * アイコン（#0〜#11）が範囲の橙に染まらずに見える。ベクタ 3 では同じ大型の敵（64）のうち、より前の扇形（#16）に覆われる
+ * #25 だけが橙に染まり（実測 (152, 101, 98)）、後ろの扇形（#29）に覆われる #20 や覆われない #30 は紫のまま（(28, 4, 62) 前後）。
+ * 以前は種別のカテゴリで「範囲 → 敵 → トークン → テキスト」の順に固定していた（読みやすさ優先の仮置き）。
  */
 export function renderBoardSvg(board: StratBoard, options: RenderOptions = {}): string {
 	const prefix = options.idPrefix ?? 'sb';
@@ -1347,11 +1523,8 @@ export function renderBoardSvg(board: StratBoard, options: RenderOptions = {}): 
 	const caption = boardCaption(board);
 	const ariaLabel = caption.title === '' ? caption.backgroundName : `${caption.title}（${caption.backgroundName}）`;
 
-	const items = board.objects.map((o, index) => {
-		const category = categoryOf(o.typeId);
-		return { o, index, category, layer: CATEGORY_LAYER[category] };
-	});
-	items.sort((a, b) => a.layer - b.layer || a.index - b.index);
+	const items = board.objects.map((o, index) => ({ o, index, category: categoryOf(o.typeId) }));
+	items.reverse();
 
 	const body = items
 		.map(({ o, index, category }) => {
