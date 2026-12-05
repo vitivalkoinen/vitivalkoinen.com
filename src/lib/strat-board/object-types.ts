@@ -5,10 +5,12 @@
 
 export const OBJECT_TYPE_NAMES: Readonly<Record<number, string>> = {
 	// 攻撃範囲・ギミック
-	1: 'Line AOE',
+	// 1 と 11 は出典の名前から変えている: ゲームのエディタで「直線範囲」として置くものは種別 11（オーナー確認 2026-12-05、
+	// テストベクタ 5・9 で実物と照合）で、出典ではこれを General Marker、種別 1 を Line AOE としている。種別 1 は実例がなく正体未確定。
+	1: 'Unidentified (type 1)',
 	9: 'Circle AOE',
 	10: 'Fan AOE',
-	11: 'General Marker',
+	11: 'Line AOE',
 	13: 'Gaze',
 	14: 'Stack',
 	15: 'Line Stack',

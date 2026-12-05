@@ -13,7 +13,7 @@
 //     パラメータ C は太さ（実例は 6）。角度は始点→終点の向きと一致し、0° = 右、時計回りが正（SVG の rotate と同じ）。
 //   - 扇形（種別 10）・円形アリーナ・背景色・頭割り・ターゲットマーカー等のグリフ: 2026-12-05 にゲーム内スクショ
 //     （テストベクタ 3・4）で実測して合わせた。根拠は docs/specs/01-strategy-board.md と各定数・draw 関数のコメント。
-//   - 範囲系の大きさ（円形・ドーナツ・扇形の半径、General Marker の幅・高さ、範囲系アイコンの大きさ）: 2026-12-05 に
+//   - 範囲系の大きさ（円形・ドーナツ・扇形の半径、直線範囲（種別 11）の幅・高さ、範囲系アイコンの大きさ）: 2026-12-05 に
 //     範囲系をサイズ 50 で並べた見本（テストベクタ 5）のスクショで実測して合わせ、半径は第 2 弾の見本（テストベクタ 6）で
 //     クロスチェックして外縁基準に改めた。
 //   - 記号（○×△□・上矢印・回転・強調記号・回転方向）: 2026-12-05 にテストベクタ 6 のスクショで実測して合わせた。
@@ -27,8 +27,11 @@
 //   - フィールド（4 / 8 / 124 / 125）: 2026-12-05 に市松をテストベクタ 7、灰色をテストベクタ 8 のスクショで実測した（render/field.ts）。
 //   - 背景（全面の市松・四角の市松・全面の灰色・円形の灰色・四角の灰色）: 2026-12-05 にオーナー提供のスクショ 5 枚（共有コードなし）で
 //     実測した。円形アリーナのリングはテストベクタ 3 でも測り直した。背景 ID 2・4〜7 との対応は背景名から読んだもので未確定。
-// 未校正（実例がない）: 直線範囲（種別 1）の大きさとパラメータの意味、ドーナツの 360° 未満の弧、扇形の 30°・90° 以外の弧と
-//   片方だけの反転、General Marker の A/B と幅・高さの対応・サイズ%・角度、背景 ID 2・4〜7 と見た目の対応、アイコン類の
+//   - 直線範囲（種別 11）と直線頭割り（種別 15）: 2026-12-05 にテストベクタ 9 のスクショで実測した（A = 幅・B = 高さ・中心 = 格納座標、
+//     直線頭割りのグリフ）。ゲームのエディタで「直線範囲」として置くのは種別 11（オーナー確認）。
+// 未校正（実例がない）: 種別 1（参考資料では Line AOE。正体未確定のためフォールバック表示）、ドーナツの 360° 未満の弧、
+//   扇形の 30°・90° 以外の弧と片方だけの反転、直線範囲（11）のサイズ%・角度の効き方、直線頭割り（15）のサイズ%・角度の効き方と
+//   パラメータ A/B（実例は 1 / 1）の意味、背景 ID 2・4〜7 と見た目の対応、アイコン類の
 //   「角度 0° = 上向き」、回転記号（103）の flags による左右反転（反転した実物）、記号の色フィールドの効き方、テキストの中央揃え。
 
 import type { StratBoard, StratBoardObject } from './decode.ts';
@@ -45,7 +48,6 @@ import { drawJobIcon, drawToken, jobTokenStyles } from './render/job-icon.ts';
 import { drawCircleAoe } from './render/ranges/circle.ts';
 import { drawDonutAoe } from './render/ranges/donut.ts';
 import { drawFanAoe } from './render/ranges/fan.ts';
-import { drawGeneralMarker } from './render/ranges/general-marker.ts';
 import { drawLineAoe } from './render/ranges/line.ts';
 import { drawSymbol } from './render/symbols.ts';
 import { drawTargetMarker, TARGET_MARKER_TYPES } from './render/target-markers.ts';
@@ -63,7 +65,6 @@ type Category =
 	| 'fan-aoe'
 	| 'line-aoe'
 	| 'donut-aoe'
-	| 'general-marker'
 	| 'range-marker'
 	| 'stack'
 	| 'glyph'
@@ -84,12 +85,12 @@ function categoryOf(typeId: number): Category {
 			return 'circle-aoe';
 		case 10:
 			return 'fan-aoe';
-		case 1:
+		case 11:
+			// ゲームのエディタの「直線範囲」（オーナー確認 2026-12-05）。参考資料の名前は General Marker。
+			// 参考資料で Line AOE とされる種別 1 は実例がなく正体が未確定なので、フォールバックで描く。
 			return 'line-aoe';
 		case 17:
 			return 'donut-aoe';
-		case 11:
-			return 'general-marker';
 		case 12:
 			return 'line';
 		case 100:
@@ -125,8 +126,6 @@ function drawObject(o: StratBoardObject, category: Category, ctx: DrawContext): 
 			return drawLineAoe(o);
 		case 'donut-aoe':
 			return drawDonutAoe(o);
-		case 'general-marker':
-			return drawGeneralMarker(o);
 		case 'range-marker':
 			return drawRangeMarker(o, ctx);
 		case 'stack':
