@@ -48,6 +48,8 @@ function setupCopy(root: HTMLElement, code: string): void {
 			return;
 		}
 		showStatus('コピーに失敗しました', 'error');
+		// コードは HTML の可視テキストに出していないので、手動コピー欄にはここで入れる
+		fallbackText.value = code;
 		fallback.hidden = false;
 		fallbackText.focus();
 		fallbackText.select();
@@ -62,7 +64,7 @@ function setupCopy(root: HTMLElement, code: string): void {
 	fallbackText.addEventListener('focus', () => fallbackText.select());
 }
 
-/** デコードして図に差し替える。失敗時はコード文字列のプレースホルダのまま（コピーは使える） */
+/** デコードして図に差し替える。失敗時は空の枠のプレースホルダのまま（コピーは使える） */
 async function renderFigure(root: HTMLElement, code: string): Promise<void> {
 	const prefix = `sb${boardCount++}`;
 	try {

@@ -3,6 +3,7 @@
 // 各ステップ = 見出し + 図（StratBoard。クリックでそのステップの共有コードをコピー）+ 説明文（プレーンテキスト）。
 // JavaScript が有効なら 1 ステップずつ表示し、前へ / 次へ・← / → キー・#step-<番号> で切り替える。
 // 無効なら全ステップを上から順に表示する。
+// 有効なときは最初の描画から現在のステップだけが見えるよう、inline スクリプト + CSS で先に出し分ける。
 import StratBoard from './StratBoard.astro';
 import { textParagraphs } from './step-text.ts';
 
@@ -17,15 +18,41 @@ interface Props {
 
 const { steps } = Astro.props;
 const count = steps.length;
+
+/*
+ * 初回描画のちらつき対策: 下の inline スクリプトがステップ本体の解析前に data-initial="<番号>" を付け、
+ * このルールでそのステップ以外を隠す（JavaScript 無効なら属性が付かず全ステップが見える）。
+ * player-client.ts が初期化を終えたら data-initial を外し、以降は hidden 属性で出し分ける。
+ */
+const initialCss =
+	`.step-player[data-initial] > .steps > .step{display:none}` +
+	steps.map((_, i) => `.step-player[data-initial="${i + 1}"] > .steps > .step:nth-child(${i + 1})`).join(',') +
+	`{display:block}`;
 ---
 
-<div class="step-player" data-step-player>
+<div class="step-player" data-step-player data-count={count}>
+	<style is:inline set:html={initialCss}></style>
 	<div class="player-controls" data-player-controls hidden>
 		<button type="button" class="player-button" data-player-prev aria-label="前のステップ">← 前へ</button>
 		<span class="player-counter" data-player-counter aria-live="polite">1 / {count}</span>
 		<button type="button" class="player-button" data-player-next aria-label="次のステップ">次へ →</button>
 		<span class="player-hint">← / → キーでも切り替えられます</span>
 	</div>
+	<script is:inline>
+		// 同期実行（ステップの解析前）。開始ステップの判定は player-client.ts の stepFromHash と同じ規則
+		(function (s) {
+			var root = s.parentElement;
+			var count = Number(root.getAttribute('data-count'));
+			var m = /^#step-(\d+)$/.exec(location.hash);
+			var n = m ? Number(m[1]) : 1;
+			if (!(n >= 1 && n <= count)) n = 1;
+			root.setAttribute('data-initial', String(n));
+			root.classList.add('is-player');
+			var controls = root.querySelector('[data-player-controls]');
+			controls.hidden = false;
+			controls.querySelector('[data-player-counter]').textContent = n + ' / ' + count;
+		})(document.currentScript);
+	</script>
 	<ol class="steps">
 		{
 			steps.map((step, i) => (

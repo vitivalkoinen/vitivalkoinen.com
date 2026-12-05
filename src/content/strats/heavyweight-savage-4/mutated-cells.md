@@ -1,7 +1,7 @@
 ---
 title: ヘビー級零式4層後半 変異細胞
 description: ヘビー級零式4層後半「変異細胞」の処理手順（攻略中）。
-content: ヘビー級零式4層
+content: 至天の座アルカディア 零式：ヘビー級4
 mechanic: 後半 変異細胞
 date: 2026-12-06
 steps:

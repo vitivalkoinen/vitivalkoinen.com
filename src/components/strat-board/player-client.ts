@@ -45,6 +45,8 @@ export function initStepPlayer(root: HTMLElement): void {
 	root.classList.add('is-player');
 	controls.hidden = false;
 	show(stepFromHash(count) ?? 1, false);
+	// StepPlayer.astro の inline スクリプトが付けた初期表示用の属性。以降は hidden 属性で出し分ける
+	delete root.dataset.initial;
 
 	prev.addEventListener('click', () => {
 		if (current > 1) show(current - 1, true);
