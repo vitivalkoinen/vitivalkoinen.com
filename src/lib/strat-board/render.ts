@@ -33,7 +33,8 @@
 // 未校正（実例がない）: 種別 1（参考資料では Line AOE。正体未確定のためフォールバック表示）、ドーナツの 360° 未満の弧、
 //   扇形の 30°・90° 以外の弧と片方だけの反転、直線範囲（11）のサイズ%・角度の効き方、直線頭割り（15）のサイズ%・角度の効き方と
 //   パラメータ A/B（実例は 1 / 1）の意味、背景 ID 2・4〜7 と見た目の対応、アイコン類の
-//   「角度 0° = 上向き」、回転記号（103）の flags による左右反転（反転した実物）、記号の色フィールドの効き方、テキストの中央揃え。
+//   「角度 0° = 上向き」、記号の色フィールドの効き方、テキストの中央揃え、扇形・ドーナツ以外の反転（flags のビット 1・2。
+//   2026-12-06 から全種別で「回転前の形を格納座標を軸に反転」として描くが、実物と比べたのは扇形だけ）。
 
 import { isObjectVisible, type StratBoard, type StratBoardObject } from './decode.ts';
 import { backgroundName, jobIconHref } from './object-types.ts';
@@ -44,7 +45,7 @@ import { drawFieldMarker, fieldMarkerStyles, isFieldMarker } from './render/fiel
 import { drawField, FIELD_TYPES } from './render/field.ts';
 import { drawRangeMarker, RANGE_MARKER_LABELS } from './render/gimmicks/index.ts';
 import { drawStack } from './render/gimmicks/stack.ts';
-import { esc, n, transparencyToOpacity, type DrawContext, type TokenStyle } from './render/helpers.ts';
+import { esc, mirror, n, transparencyToOpacity, type DrawContext, type TokenStyle } from './render/helpers.ts';
 import { drawJobIcon, drawToken, jobTokenStyles } from './render/job-icon.ts';
 import { drawCircleAoe } from './render/ranges/circle.ts';
 import { drawDonutAoe } from './render/ranges/donut.ts';
@@ -141,6 +142,39 @@ const DRAW_BY_CATEGORY: Readonly<Record<Category, DrawFn>> = {
 	text: drawText,
 	fallback: drawFallback,
 };
+
+// ---------------------------------------------------------------------------
+// 反転（flags のビット 1 = 左右反転、ビット 2 = 上下反転）
+//
+// オーナー指示（2026-12-06）で、反転は全種別で評価する。公式エディタは見た目が変わらない軸の反転（水平軸に線対称な
+// オブジェクトの上下反転など）を禁じているようだが（オーナー談）、それは入力の制限なので描画では区別しない。
+
+/**
+ * 反転を描画関数自身が扱うカテゴリ。扇形・ドーナツの欠けた輪は fanTransform()（ピボットを軸に rotate → scale(±1 ±1)。
+ * テストベクタ 3・12 で実測済み）で反転するので、汎用の mirror() をかけない。弧 360°（円・全周のドーナツ）は中心 = 格納座標の
+ * 円なので、反転しても形は変わらない（描画も反転しない）。
+ */
+const SELF_FLIPPING: ReadonlySet<Category> = new Set<Category>(['fan-aoe', 'donut-aoe']);
+
+/**
+ * 描画で角度（o.angle）を使わないカテゴリ。鏡像の軸は回転させない（0°）。円形範囲は中心 = 格納座標の円、フォールバックは
+ * 角度を無視した簡易表示。トークンのうち画像のないもの（フィールドマーカー・アイコン未対応のトークン）も角度を使わない（flipAxisAngle）。
+ * 線（12）は角度を描画に使わないが、端点が角度（始点 → 終点の向き）を表しているので、回転するものとして扱う。
+ */
+const UNROTATED: ReadonlySet<Category> = new Set<Category>(['circle-aoe', 'fallback']);
+
+/** 鏡像の軸の向き: 描画関数が格納座標まわりにかける回転の角度（回転前のローカル座標で反転するため。helpers.ts の mirror()） */
+function flipAxisAngle(o: StratBoardObject, category: Category): number {
+	if (UNROTATED.has(category)) return 0;
+	if (category === 'token' && jobIconHref(o.typeId) === undefined) return 0;
+	return o.angle;
+}
+
+/** カテゴリの描画関数で描き、反転をかける（SELF_FLIPPING のカテゴリは描画関数が反転済み） */
+function drawObject(o: StratBoardObject, category: Category, ctx: DrawContext): string {
+	const body = DRAW_BY_CATEGORY[category](o, ctx);
+	return SELF_FLIPPING.has(category) ? body : mirror(o, flipAxisAngle(o, category), body);
+}
 
 // ---------------------------------------------------------------------------
 // 背景
@@ -480,7 +514,7 @@ export function renderBoardSvg(board: StratBoard, options: RenderOptions = {}): 
 	const ariaLabel = caption.title === '' ? caption.backgroundName : `${caption.title}（${caption.backgroundName}）`;
 
 	// 非表示（flags のビット 0 が 0）のオブジェクトはゲーム内で見えないので描かない。data-index はデコード順の番号のまま。
-	// ロック（ビット 3）は描画に影響しない。反転（ビット 1・2）は種別ごとの描画関数が扱う。
+	// ロック（ビット 3）は描画に影響しない。反転（ビット 1・2）は全種別で drawObject() がかける。
 	const items = board.objects
 		.map((o, index) => ({ o, index, category: categoryOf(o.typeId) }))
 		.filter(({ o }) => isObjectVisible(o));
@@ -490,7 +524,7 @@ export function renderBoardSvg(board: StratBoard, options: RenderOptions = {}): 
 		.map(({ o, index, category }) => {
 			const opacity = transparencyToOpacity(o.color.transparency);
 			const op = opacity < 1 ? ` opacity="${n(opacity)}"` : '';
-			return `<g data-index="${index}" data-type="${o.typeId}" data-category="${category}"${op}>${DRAW_BY_CATEGORY[category](o, { uid: id(`o${index}`) })}</g>`;
+			return `<g data-index="${index}" data-type="${o.typeId}" data-category="${category}"${op}>${drawObject(o, category, { uid: id(`o${index}`) })}</g>`;
 		})
 		.join('');
 

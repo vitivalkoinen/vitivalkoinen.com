@@ -66,8 +66,9 @@ function neonFill(shapes: string, fill: string, edge: string, glow: string, edge
  *   - ○ × △ □・上矢印・回転（87〜90 / 94 / 103）: 白い太線 + 細い金茶色の縁。本体はオブジェクトの色（実例は白）。
  *     外形（縁込み、サイズ 50）: ○ 直径 22.5、× 19.7、△ 幅 22.8 × 高さ 20（頂点が上、外接矩形の中心 = 格納座標）、
  *     □ 20.3、上矢印 16.9 × 20.9（矢じり + 軸 + 軸の下の短い棒）、回転 21.6 × 20.9。
- *   - 回転（103）: 円弧の切れ目が左（8〜9 時）にあり、10 時の位置の矢じりが下を向く**反時計回り（↺）**。flags の 2 ビット目が
- *     立っていれば左右反転（時計回り）とみなす（テストベクタ 2 に flags 1 と 3 が 2 件ずつ。反転した実物は未確認）。
+ *   - 回転（103）: 円弧の切れ目が左（8〜9 時）にあり、10 時の位置の矢じりが下を向く**反時計回り（↺）**。flags の左右反転ビットが
+ *     立てば時計回りになる（反転は全種別共通の mirror() を render.ts がかける。テストベクタ 2 に flags 1 と 3 が 2 件ずつ。
+ *     反転した実物は未確認）。
  *   - 強調記号（135〜138）: 固定色のネオン調の小さなアイコン。内側の模様まで実測した形で描く（glyphHighlight）。
  *     オブジェクトの色は使わない。
  *   - 回転方向（139 / 140）: 細い線の横長の楕円（回転の軌道）の手前下側に 3 連シェブロン（glyphRotateDirection）。
@@ -113,7 +114,7 @@ export function drawSymbol(o: StratBoardObject): string {
 				[`M${n(sx)} ${n(sy)} A${n(r)} ${n(r)} 0 1 0 ${n(ex)} ${n(ey)}`, 5.6],
 				[head, 0],
 			], c, [SYMBOL_EDGE]);
-			return place(o, (o.flags & 2) !== 0 ? `<g transform="scale(-1 1)">${body}</g>` : body);
+			return place(o, body);
 		}
 		default:
 			return gimmick(o, glyphRotateDirection(t === 139));

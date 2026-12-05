@@ -1,7 +1,7 @@
 // 描画ファイルが共通で使う部品: 文字列のエスケープ・数値の整形・色・配置（place / gimmick）・範囲のグラデーションなど。
 // 特定の種別だけが使う部品は、その種別の描画ファイルに置く。
 
-import type { StratBoardColor, StratBoardObject } from '../decode.ts';
+import { OBJECT_FLAGS, type StratBoardColor, type StratBoardObject } from '../decode.ts';
 import { GIMMICK, RANGE, type GradientStop } from './constants.ts';
 
 /** 描画関数に渡す文脈: このオブジェクト専用の id 接頭辞（グラデーションなどの定義に使う） */
@@ -91,6 +91,22 @@ export function place(o: StratBoardObject, body: string): string {
 /** 「サイズ GIMMICK.MEASURED_SIZE のときのボード px」で組んだグリフを、サイズ 100% の座標に直してから place() で配置する */
 export function gimmick(o: StratBoardObject, body: string): string {
 	return place(o, `<g transform="scale(${n(100 / GIMMICK.MEASURED_SIZE)})">${body}</g>`);
+}
+
+/**
+ * 反転（flags のビット 1 = 左右反転、ビット 2 = 上下反転）を、描画済みのオブジェクト（ボード座標の SVG 断片）にかける。
+ * 鏡像の軸は格納座標 (x, y) を通り、角度 axisAngle だけ回した向き（= 描画関数がかける回転の、回転前のローカル座標の縦軸・横軸）。
+ * つまり「回転前の形を格納座標を軸に反転し、それから回転する」のと同じで、扇形の fanTransform() の
+ * rotate(角度) scale(±1 ±1) の順（テストベクタ 12 で確認）に合わせている:
+ *   translate(x y) rotate(θ) scale(fx fy) rotate(−θ) translate(−x −y) ∘ translate(x y) rotate(θ) … = translate(x y) rotate(θ) scale(fx fy) …
+ * 反転ビットが立っていなければ body をそのまま返す（出力は従来とバイト単位で同じ）。
+ */
+export function mirror(o: StratBoardObject, axisAngle: number, body: string): string {
+	const fx = (o.flags & OBJECT_FLAGS.FLIP_X) !== 0 ? -1 : 1;
+	const fy = (o.flags & OBJECT_FLAGS.FLIP_Y) !== 0 ? -1 : 1;
+	if (fx === 1 && fy === 1) return body;
+	const [rot, unrot] = axisAngle === 0 ? ['', ''] : [` rotate(${n(axisAngle)})`, ` rotate(${n(-axisAngle)})`];
+	return `<g transform="translate(${n(o.x)} ${n(o.y)})${rot} scale(${fx} ${fy})${unrot} translate(${n(-o.x)} ${n(-o.y)})">${body}</g>`;
 }
 
 // ---------------------------------------------------------------------------
