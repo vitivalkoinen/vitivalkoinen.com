@@ -1,6 +1,6 @@
 // 放射状ノックバック（種別 109）と直線ノックバック（種別 110）。
 
-import { veePoints } from '../helpers.ts';
+import { n, veePoints } from '../helpers.ts';
 
 /**
  * 放射状ノックバック（109）: 中心から外へ向かう 10 方向（0° = 右から 36° ごと）の 2 連シェブロン（外側が白、内側が黄）を、
@@ -29,14 +29,25 @@ export function glyphRadialKnockback(): string {
 	);
 }
 
+/** 直線ノックバックの基本グリフを並べる間隔（サイズ 50 のボード px。横・縦とも）。テストベクタ 10（A = 3・B = 2）の実測 128.0 / 127.9 */
+const LINEAR_KB_PITCH = 128;
+/** 並べる数の上限（ゲーム側の上限は未確認。不正なコードで巨大な SVG を作らないための描画の保険で、出典なし） */
+const LINEAR_KB_MAX_REPEAT = 16;
+
 /**
- * 直線ノックバック（110）: 上向きの山形シェブロン（クリーム色、橙の発光）を 3 列 × 4 行に並べたもの（角度 0 で上へ吹き飛ばす）。
- * 実測（テストベクタ 5）: 列の中心 x 0 / ±34、行の中心 y ±13.3 / ±40、山形の半幅 12.75・先端から腕の端まで 7.5・厚み 4、
- * 発光込みの外接矩形 109 × 106。パラメータ A / B（実例は 1 / 1）の意味は未確定で、使わない。
+ * 直線ノックバック（110）: 上向きの山形シェブロン（クリーム色、橙の発光）を 3 列 × 4 行に並べた基本グリフ（角度 0 で上へ吹き飛ばす）を、
+ * 横にパラメータ A 個 × 縦にパラメータ B 個、間隔 LINEAR_KB_PITCH で並べる。格納座標は並び全体の中心。
+ * 基本グリフの実測（テストベクタ 5、A = B = 1）: 列の中心 x 0 / ±34、行の中心 y ±13.3 / ±40、山形の半幅 12.75・先端から腕の端まで 7.5・厚み 4、
+ * 発光込みの外接矩形 109 × 106。並べ方の実測はテストベクタ 10（A = 3・B = 2、サイズ 50・角度 0）。
+ * 角度が付いたときに並び全体が中心のまわりに回るかは未確認（実例は角度 0 のみ。他のアイコンと同じく全体を回している）。
  */
-export function glyphLinearKnockback(): string {
-	const cells = [-34, 0, 34]
-		.flatMap((x) => [-40, -13.3, 13.3, 40].map((y) => `<polygon points="${veePoints(12.75, 1.75, -7.5, 4)}" transform="translate(${x} ${y})"/>`))
+export function glyphLinearKnockback(cols: number, rows: number): string {
+	const count = (v: number) => Math.min(LINEAR_KB_MAX_REPEAT, Math.max(1, Math.round(v) || 1));
+	const offsets = (k: number) => Array.from({ length: k }, (_, i) => (i - (k - 1) / 2) * LINEAR_KB_PITCH);
+	const xs = offsets(count(cols)).flatMap((bx) => [-34, 0, 34].map((x) => bx + x));
+	const ys = offsets(count(rows)).flatMap((by) => [-40, -13.3, 13.3, 40].map((y) => by + y));
+	const cells = xs
+		.flatMap((x) => ys.map((y) => `<polygon points="${veePoints(12.75, 1.75, -7.5, 4)}" transform="translate(${n(x)} ${n(y)})"/>`))
 		.join('');
 	return (
 		`<g fill="#ff8c1a" stroke-linejoin="round">` +

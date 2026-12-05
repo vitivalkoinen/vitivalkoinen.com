@@ -38,7 +38,6 @@ const GIMMICK_GLYPHS: Readonly<Record<number, (gradId: string) => string>> = {
 	107: glyphProximityPlayer,
 	108: glyphTankbuster,
 	109: glyphRadialKnockback,
-	110: glyphLinearKnockback,
 	111: glyphTower,
 	112: glyphTargeting,
 	127: (g) => glyphPartyAoe(1, g),
@@ -49,7 +48,8 @@ const GIMMICK_GLYPHS: Readonly<Record<number, (gradId: string) => string>> = {
 
 /**
  * 範囲系アイコン。
- *   - 13 / 15 / 106〜112 / 127〜130: 実物どおりのグリフ（GIMMICK_GLYPHS）。直線頭割り（15）はテストベクタ 9 で実測（line-stack.ts）。
+ *   - 13 / 15 / 106〜109 / 111 / 112 / 127〜130: 実物どおりのグリフ（GIMMICK_GLYPHS）。直線頭割り（15）はテストベクタ 9 で実測（line-stack.ts）。
+ *   - 直線ノックバック（110）: 基本グリフを横にパラメータ A 個 × 縦に B 個並べる（knockback.ts。テストベクタ 10 で実測）。
  *   - 距離減衰（16）: 橙の範囲（半径 = 円形範囲の 1/2）+ 中央の太陽状のアイコン（proximity.ts）。
  *   - 移動円（126）: 縁が桃色に光る範囲（半径 = 円形範囲の 1/4）+ 移動方向の 3 連シェブロン（moving-circle.ts）。
  *   - それ以外（現在は該当なし）: 中心 (x, y)、半径 = MARKER_RADIUS_PER_100 × サイズ% の
@@ -59,6 +59,7 @@ const GIMMICK_GLYPHS: Readonly<Record<number, (gradId: string) => string>> = {
 export function drawRangeMarker(o: StratBoardObject, ctx: DrawContext): string {
 	const glyph = GIMMICK_GLYPHS[o.typeId];
 	if (glyph !== undefined) return gimmick(o, glyph(`${ctx.uid}-g`));
+	if (o.typeId === 110) return gimmick(o, glyphLinearKnockback(o.paramA, o.paramB));
 	if (o.typeId === 16) return drawProximity(o, ctx);
 	if (o.typeId === 126) return drawMovingCircle(o, ctx);
 	const r = MARKER_RADIUS_PER_100 * scale(o);
