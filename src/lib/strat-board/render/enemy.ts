@@ -3,6 +3,9 @@
 import type { StratBoardObject } from '../decode.ts';
 import { n, scale } from './helpers.ts';
 
+/** このファイルの drawEnemy() で描く種別（描画カテゴリ 'enemy'。render.ts の種別 → カテゴリの表に入る） */
+export const ENEMY_TYPES: readonly number[] = [60, 62, 64];
+
 /**
  * 敵の大きさの基準: 頭の外接矩形の半分の高さ（サイズ 100% あたりの px）。
  * 出典不明（Phase 2-b の円の半径の初期値）。実物の実測とは大・小で差があるが、オーナーの方針で維持（docs/specs/01-strategy-board.md「敵の絵柄」）。
@@ -70,7 +73,7 @@ function enemyPoints(pts: ReadonlyArray<readonly [number, number]>, flip = false
  */
 export function drawEnemy(o: StratBoardObject): string {
 	const r = (ENEMY_RADIUS_PER_100[o.typeId] ?? 20) * scale(o);
-	// render.ts の categoryOf が 60 / 62 / 64 だけを敵に振り分けるので、区分は必ず決まる（?? は型のための保険）
+	// render.ts の種別 → カテゴリの表が ENEMY_TYPES（60 / 62 / 64）だけを敵に振り分けるので、区分は必ず決まる（?? は型のための保険）
 	const t = o.typeId in ENEMY_HEADS ? o.typeId : 64;
 	const c = ENEMY_COLORS[t] ?? '#9b59d0';
 	const dark = ENEMY_DARK_COLORS[t] ?? '#2e1b3e';

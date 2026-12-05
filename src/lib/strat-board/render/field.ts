@@ -5,6 +5,9 @@
 import type { StratBoardObject } from '../decode.ts';
 import { n, scale, type DrawContext } from './helpers.ts';
 
+/** このファイルの drawField() で描く種別（描画カテゴリ 'field'。render.ts の種別 → カテゴリの表に入る） */
+export const FIELD_TYPES: readonly number[] = [4, 8, 124, 125];
+
 /*
  * テストベクタ 7（サイズ 100・角度 0 の 4 と 8 を並べたボード）のスクショで実測した（2026-12-05）。寸法はサイズ 100% のボード px。
  *   - 大きさ: 銀の線の中心が円で半径 125.7（円フィット、残差 RMS 0.11 画像 px）、正方形で半辺 125.2（上 126.0・左 125.9・

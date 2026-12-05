@@ -4,6 +4,9 @@
 import type { StratBoardObject } from '../decode.ts';
 import { deg2rad, gimmick, n, place, polar, rgb } from './helpers.ts';
 
+/** このファイルの drawSymbol() で描く種別（描画カテゴリ 'symbol'。render.ts の種別 → カテゴリの表に入る） */
+export const SYMBOL_TYPES: readonly number[] = [87, 88, 89, 90, 94, 103, 135, 136, 137, 138, 139, 140];
+
 /**
  * 記号の部品: [path の d, 線の太さ（0 = 塗りつぶしの図形）, 本体の色（省略時は記号の本体色）]。
  * 座標はサイズ 100%・(0, 0) 中心のローカル座標（place() で配置する）。

@@ -846,7 +846,7 @@ FF14 のブラインド攻略固定で、ゲーム内ストラテジーボード
 
 | ファイル | 中身 |
 | --- | --- |
-| `render.ts` | 司令塔: 描画カテゴリの判定（`categoryOf`）・カテゴリ → 描画関数の対応（`drawObject`）・背景（`drawBackground`、`ARENA_RADIUS` と背景の配色。→ 「背景 5 種の校正」で `CIRCLE_ARENA` / `SQUARE_ARENA`・中身の明るさの折れ線・`fromBgShots()` などに置き換え）・`renderBoardSvg()` 本体。公開 API は従来どおり `index.ts` から再 export |
+| `render.ts` | 司令塔: 描画カテゴリの判定（`categoryOf`）・カテゴリ → 描画関数の対応（`drawObject`）・背景（`drawBackground`、`ARENA_RADIUS` と背景の配色。→ 「背景 5 種の校正」で `CIRCLE_ARENA` / `SQUARE_ARENA`・中身の明るさの折れ線・`fromBgShots()` などに置き換え）・`renderBoardSvg()` 本体。公開 API は従来どおり `index.ts` から再 export。→ 2026-12-06 に 2 段の switch を表に置き換えた: 種別 → カテゴリは `CATEGORY_BY_TYPE`（`ReadonlyMap`。複数種別のカテゴリは担当ファイルが export する一覧 `TOKENS` のキー・`RANGE_MARKER_LABELS` のキー・`TARGET_MARKER_TYPES`・`SYMBOL_TYPES`（symbols.ts）・`ENEMY_TYPES`（enemy.ts）・`FIELD_TYPES`（field.ts）から作り、1 種別だけのカテゴリは render.ts に直接書く）、カテゴリ → 描画関数は `DRAW_BY_CATEGORY`（`Record<Category, DrawFn>` なので登録漏れはコンパイルエラー）。描画結果は変えていない（テストベクタ 1〜13 と種別 0〜255 を並べた合成ボードの SVG がバイト単位で一致） |
 | `render/constants.ts` | 共有定数: `BOARD`（512 × 384 と中心）、`RANGE`（範囲の半径 `RADIUS_PER_100` ← 旧 `AOE_RADIUS_PER_100` / `FAN_RADIUS_PER_100`、基本色 `BASE_COLOR` ← 旧 `AOE_BASE_COLOR`、円形範囲・扇形のグラデーション `GRADIENT_STOPS` ← 旧 `AOE_GRADIENT_STOPS`）、`TOKEN`（`RADIUS_PER_100` ← 旧 `TOKEN_RADIUS_PER_100`）、`GIMMICK`（`MEASURED_SIZE` ← 旧 `GIMMICK_MEASURED_SIZE`） |
 | `render/helpers.ts` | 共通部品: `esc` / `n` / `rgb` / `scale` / `label` / `transparencyToOpacity` / `deg2rad` / `polar` / `arcPath` / `veePoints` / `place` / `gimmick` / `aoeColor` / `aoeGradient` |
 | `render/ranges/` | `circle.ts`（9）、`fan.ts`（10。ピボット補正と `fanTransform`）、`donut.ts`（17）、`line.ts`（1）、`general-marker.ts`（11）。→ テストベクタ 9 の校正で、`general-marker.ts` を `line.ts`（直線範囲 = 種別 11、`drawLineAoe`）に置き換え、種別 1 の仮の描画は削除した（種別 1 はフォールバック） |

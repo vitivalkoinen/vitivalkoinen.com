@@ -1,6 +1,7 @@
 // デコード済みストラテジーボード（StratBoard）を SVG 文字列に描画する。Phase 2-b。
 //
-// このファイルは描画の司令塔: 背景・描画順・種別 → 描画カテゴリ → 描画関数の対応と renderBoardSvg() 本体だけを持つ。
+// このファイルは描画の司令塔: 背景・描画順・種別 → 描画カテゴリ → 描画関数の対応（表 CATEGORY_BY_TYPE / DRAW_BY_CATEGORY）と
+// renderBoardSvg() 本体だけを持つ。
 // 種別ごとの描画は render/ 以下のファイルに、複数の種別で共有する定数は render/constants.ts に置く（ADR-004）。
 //
 // 基本は SVG の図形とテキストラベルで描く。ジョブ・クラス・ロール系だけは、公式ファンキット
@@ -38,9 +39,9 @@ import { isObjectVisible, type StratBoard, type StratBoardObject } from './decod
 import { backgroundName, jobIconHref } from './object-types.ts';
 import { drawFallback, drawLine, drawText } from './render/basic.ts';
 import { BOARD } from './render/constants.ts';
-import { drawEnemy } from './render/enemy.ts';
+import { drawEnemy, ENEMY_TYPES } from './render/enemy.ts';
 import { drawFieldMarker, fieldMarkerStyles, isFieldMarker } from './render/field-marker.ts';
-import { drawField } from './render/field.ts';
+import { drawField, FIELD_TYPES } from './render/field.ts';
 import { drawRangeMarker, RANGE_MARKER_LABELS } from './render/gimmicks/index.ts';
 import { drawStack } from './render/gimmicks/stack.ts';
 import { esc, n, transparencyToOpacity, type DrawContext, type TokenStyle } from './render/helpers.ts';
@@ -49,7 +50,7 @@ import { drawCircleAoe } from './render/ranges/circle.ts';
 import { drawDonutAoe } from './render/ranges/donut.ts';
 import { drawFanAoe } from './render/ranges/fan.ts';
 import { drawLineAoe } from './render/ranges/line.ts';
-import { drawSymbol } from './render/symbols.ts';
+import { drawSymbol, SYMBOL_TYPES } from './render/symbols.ts';
 import { drawTargetMarker, TARGET_MARKER_TYPES } from './render/target-markers.ts';
 
 export { transparencyToOpacity };
@@ -79,80 +80,67 @@ type Category =
 /** トークンの見た目を持つ種別（ジョブ・クラス・ロール、フィールドマーカー） */
 const TOKENS: ReadonlyMap<number, TokenStyle> = new Map([...jobTokenStyles(), ...fieldMarkerStyles()]);
 
-function categoryOf(typeId: number): Category {
-	switch (typeId) {
-		case 9:
-			return 'circle-aoe';
-		case 10:
-			return 'fan-aoe';
-		case 11:
-			// ゲームのエディタの「直線範囲」（オーナー確認 2026-12-05）。参考資料の名前は General Marker。
-			// 参考資料で Line AOE とされる種別 1 は実例がなく正体が未確定なので、フォールバックで描く。
-			return 'line-aoe';
-		case 17:
-			return 'donut-aoe';
-		case 12:
-			return 'line';
-		case 100:
-			return 'text';
-		case 60:
-		case 62:
-		case 64:
-			return 'enemy';
-		case 4:
-		case 8:
-		case 124:
-		case 125:
-			return 'field';
-		case 87: case 88: case 89: case 90: case 94: case 103: case 139: case 140:
-		case 135: case 136: case 137: case 138:
-			return 'symbol';
-		case 14:
-			return 'stack';
-	}
-	if (TARGET_MARKER_TYPES.has(typeId)) return 'glyph';
-	if (typeId in RANGE_MARKER_LABELS) return 'range-marker';
-	if (TOKENS.has(typeId)) return 'token';
-	return 'fallback';
+/** 種別 ID の並び → [ID, カテゴリ] の組（同じカテゴリを指す ID をまとめて表に入れる） */
+function group(ids: Iterable<number>, category: Category): Array<[number, Category]> {
+	return [...ids].map((id): [number, Category] => [id, category]);
 }
 
-function drawObject(o: StratBoardObject, category: Category, ctx: DrawContext): string {
-	switch (category) {
-		case 'circle-aoe':
-			return drawCircleAoe(o, ctx);
-		case 'fan-aoe':
-			return drawFanAoe(o, ctx);
-		case 'line-aoe':
-			return drawLineAoe(o);
-		case 'donut-aoe':
-			return drawDonutAoe(o);
-		case 'range-marker':
-			return drawRangeMarker(o, ctx);
-		case 'stack':
-			return drawStack(o);
-		case 'glyph':
-			return drawTargetMarker(o, ctx);
-		case 'field':
-			return drawField(o, ctx);
-		case 'line':
-			return drawLine(o);
-		case 'symbol':
-			return drawSymbol(o);
-		case 'enemy':
-			return drawEnemy(o);
-		case 'token': {
-			// ジョブ・クラス・ロール系でアイコンの対応があれば画像、なければ従来のトークン
-			const href = jobIconHref(o.typeId);
-			if (href !== undefined) return drawJobIcon(o, href);
-			const style = TOKENS.get(o.typeId)!;
-			return isFieldMarker(o.typeId) ? drawFieldMarker(o, style) : drawToken(o, style);
-		}
-		case 'text':
-			return drawText(o);
-		case 'fallback':
-			return drawFallback(o);
-	}
+/**
+ * 種別 ID → 描画カテゴリ。表にない種別は 'fallback'。
+ * 複数の種別をまとめるカテゴリは、担当モジュールが export する種別の一覧（TOKENS のキー・RANGE_MARKER_LABELS のキー・
+ * TARGET_MARKER_TYPES・SYMBOL_TYPES・ENEMY_TYPES・FIELD_TYPES）から作る。
+ * 優先順位: 後に並べた組が先の組を上書きする（Map は同じキーの後の値を採る）。頭割り（14）は RANGE_MARKER_LABELS にもあるが、
+ * 下の個別指定で 'stack' になる。それ以外の一覧どうしに重なりはない。
+ */
+const CATEGORY_BY_TYPE: ReadonlyMap<number, Category> = new Map<number, Category>([
+	...group(TOKENS.keys(), 'token'),
+	...group(Object.keys(RANGE_MARKER_LABELS).map(Number), 'range-marker'),
+	...group(TARGET_MARKER_TYPES, 'glyph'),
+	...group(SYMBOL_TYPES, 'symbol'),
+	...group(ENEMY_TYPES, 'enemy'),
+	...group(FIELD_TYPES, 'field'),
+	[9, 'circle-aoe'],
+	[10, 'fan-aoe'],
+	// ゲームのエディタの「直線範囲」（オーナー確認 2026-12-05）。参考資料の名前は General Marker。
+	// 参考資料で Line AOE とされる種別 1 は実例がなく正体が未確定なので、表に入れずフォールバックで描く。
+	[11, 'line-aoe'],
+	[17, 'donut-aoe'],
+	[12, 'line'],
+	[14, 'stack'],
+	[100, 'text'],
+]);
+
+function categoryOf(typeId: number): Category {
+	return CATEGORY_BY_TYPE.get(typeId) ?? 'fallback';
 }
+
+/** トークン: ジョブ・クラス・ロール系でアイコンの対応があれば画像、なければ従来のトークン（フィールドマーカーは専用の見た目） */
+function drawTokenObject(o: StratBoardObject): string {
+	const href = jobIconHref(o.typeId);
+	if (href !== undefined) return drawJobIcon(o, href);
+	const style = TOKENS.get(o.typeId)!;
+	return isFieldMarker(o.typeId) ? drawFieldMarker(o, style) : drawToken(o, style);
+}
+
+type DrawFn = (o: StratBoardObject, ctx: DrawContext) => string;
+
+/** 描画カテゴリ → 描画関数。Record<Category, …> なので、カテゴリを足して描画関数を登録し忘れるとコンパイルエラーになる */
+const DRAW_BY_CATEGORY: Readonly<Record<Category, DrawFn>> = {
+	'circle-aoe': drawCircleAoe,
+	'fan-aoe': drawFanAoe,
+	'line-aoe': drawLineAoe,
+	'donut-aoe': drawDonutAoe,
+	'range-marker': drawRangeMarker,
+	stack: drawStack,
+	glyph: drawTargetMarker,
+	field: drawField,
+	line: drawLine,
+	symbol: drawSymbol,
+	enemy: drawEnemy,
+	token: drawTokenObject,
+	text: drawText,
+	fallback: drawFallback,
+};
 
 // ---------------------------------------------------------------------------
 // 背景
@@ -502,7 +490,7 @@ export function renderBoardSvg(board: StratBoard, options: RenderOptions = {}): 
 		.map(({ o, index, category }) => {
 			const opacity = transparencyToOpacity(o.color.transparency);
 			const op = opacity < 1 ? ` opacity="${n(opacity)}"` : '';
-			return `<g data-index="${index}" data-type="${o.typeId}" data-category="${category}"${op}>${drawObject(o, category, { uid: id(`o${index}`) })}</g>`;
+			return `<g data-index="${index}" data-type="${o.typeId}" data-category="${category}"${op}>${DRAW_BY_CATEGORY[category](o, { uid: id(`o${index}`) })}</g>`;
 		})
 		.join('');
 
