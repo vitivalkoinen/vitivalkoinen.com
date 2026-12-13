@@ -36,6 +36,26 @@ steps:
       ・T・H: ターゲットサークルの外
       ・近接DPS（D1・D2）: ターゲットサークルの内
       ・遠隔DPS（D3・D4）: 東西の外側
+  - title: 'メテオ パターン1（北西が風）'
+    code: '[stgy:aeDSsmYASLinWGeE+IednJQh9z8CQM-4sWkUyYG3NKi0ShN+7dwQ-27JP4XyB4YZ5qRO5diP6EYv4WIaqwoTqCaJUVwbEHDjrMXMLC2+V90FlF1xqrhF0IEnbF+TlYD7N+mu8OCIuCvzSRcr7j3OPXePb2TPG4w3c+jRIApBqr19b2rJ9cu1TevlcIXLwO+QUpzKnk4-pufD1lvjzHBwhhlkVhsV3tfdxkjrgFdmKvjJU668NnDkeX-sojdSnpFE3Dr9t5cIqRgmA98jwV9qAaFTLsBAy4tv2rO434D0W00P5-eqGlZlZdgGJvdAtW0jNrdFQT0r9vm7uM81mHE0tiF41CdROQ6b6gMqTSoIjnXh-enakktaBPXYxYgrXs40JQ8Uxzy-AQaD-fMJHdfidDZz-xJmW6k-5En25sOFwbCLZgkM6xkNvwi2Qb9g]'
+    text: |
+      各島に出現する4つの隕石を1人1つ受け止める。図の記号は左上の凡例どおりで、赤＝火・青＝土・紫＝闇・緑＝風。
+      火・土は単色、闇・風は光混じりの混合隕石と見ている。
+
+      配置は両島同じで、北西＝風・北東＝土・南西＝火・南東＝闇。
+      ・西の島: H1（北西）・D1（北東）・D3（南西）・T1（南東）
+      ・東の島: T2（北西）・H2（北東）・D2（南西）・D4（南東）
+
+      ※東の島はH2が単色（土）、D4が混合（闇）で、他の分担と逆になっているため要確認。
+  - title: 'メテオ パターン2（北西が土）'
+    code: '[stgy:aKAvC8RIRH0jkOKAhoLrjs1rOtL3KRPDratPOoMwlAsWt5X5fBbTUPWEdBt43BQprBdP6NMzmmIzZVVTMjGnCtMv+FZ+fXMdZziEC2Wk+faO7WgX48H6o7z-nFjhZzBvxZZzg0VkPNcLy4O1jKs1apug43ZOv-sFi6MliWYClzJyvQOny9kApTU8bE8INO4W65Ld+jCKTjm-HOOJLjo7xYr3xRb8xRAXv13KYJDpiCT68hpWx2UY82sexSVVqqOPOV5claKyZEaGR4Jb5N79TM37tEHUXTy5JGiJV4DUujFwo-AQQ-YWlFF3VnrNUlbKXLVqym0PRR1VrwdVVFlNJksId2t1DfF+E4wNeZe6NjvgUg6HoBeVX5tFdnPhHr36DXpUsUinuu2kpsGkqDPU2fYNRzIGlTbMWumAXZIdZUxNAL7JaJhlJwwdfda2]'
+    text: |
+      パターン1を左右反転した配置。両島とも、北西＝土・北東＝風・南西＝闇・南東＝火。
+      ・西の島: D3（北西）・T1（北東）・H1（南西）・D1（南東）
+      ・東の島: D2（北西）・H2（北東）・T2（南西）・D4（南東）
+
+      T・Hは混合（闇・風）、DPSは単色（火・土）を受ける形。
+      配置のパターンは今のところこの2種類と見ているが、未確定。
 ---
 
 攻略中のため未リンク・`noindex` のページです。
