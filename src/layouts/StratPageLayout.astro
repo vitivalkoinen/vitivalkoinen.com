@@ -32,6 +32,22 @@ const { title, description, status } = Astro.props;
 				padding: 1.5rem 1rem 3rem;
 				line-height: 1.6;
 			}
+			/*
+			 * 広い画面: ステップの図と説明を横並びにする（StepPlayer.astro。ブレークポイントは両方で揃える）。
+			 * ページ幅 = 図の最大幅 + 列の間隔 + 説明の列。画面が狭ければ図の列が縮み、説明の列の幅は保つ。
+			 */
+			@media (min-width: 60rem) {
+				:root {
+					/* 説明の列: 18〜28rem（画面幅の 32%） */
+					--step-text-w: clamp(18rem, 32vw, 28rem);
+					/* 図の最大幅: 4:3 の図が操作欄の下で画面の高さに収まる幅。28〜75rem の範囲 */
+					--step-board-max: clamp(28rem, (100vh - 9rem) * 4 / 3, 75rem);
+					--step-gap: 1.5rem;
+				}
+				body {
+					max-width: calc(var(--step-board-max) + var(--step-gap) + var(--step-text-w));
+				}
+			}
 		</style>
 	</head>
 	<body>

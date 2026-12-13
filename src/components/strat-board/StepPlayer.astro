@@ -24,10 +24,11 @@ const count = steps.length;
  * このルールでそのステップ以外を隠す（JavaScript 無効なら属性が付かず全ステップが見える）。
  * player-client.ts が初期化を終えたら data-initial を外し、以降は hidden 属性で出し分ける。
  */
+// 表示するステップの display には触れない（横並びのグリッドを上書きしないため）。
 const initialCss =
-	`.step-player[data-initial] > .steps > .step{display:none}` +
-	steps.map((_, i) => `.step-player[data-initial="${i + 1}"] > .steps > .step:nth-child(${i + 1})`).join(',') +
-	`{display:block}`;
+	steps
+		.map((_, i) => `.step-player[data-initial="${i + 1}"] > .steps > .step:not(:nth-child(${i + 1}))`)
+		.join(',') + `{display:none}`;
 ---
 
 <div class="step-player" data-step-player data-count={count}>
@@ -161,6 +162,44 @@ const initialCss =
 	}
 	.step-text p {
 		margin: 0.5rem 0;
+	}
+	.step-heading,
+	.step-text {
+		overflow-wrap: anywhere;
+	}
+	/*
+	 * 広い画面: 図を左、見出しと説明を右に並べる。列の幅は StratPageLayout.astro の変数。
+	 * 列の幅は内容に依存させない（クロスフェード中の .is-leaving と次のステップの図が同じ幅になる）。
+	 */
+	@media (min-width: 60rem) {
+		.step {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) var(--step-text-w);
+			grid-template-rows: auto 1fr;
+			column-gap: var(--step-gap);
+			align-items: start;
+		}
+		.step-board {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+			width: auto;
+			margin-left: 0;
+		}
+		.step-board :global(.strat-board) {
+			margin-top: 0;
+		}
+		.step-heading {
+			grid-column: 2;
+			grid-row: 1;
+			margin-top: 0;
+		}
+		.step-text {
+			grid-column: 2;
+			grid-row: 2;
+		}
+		.step-text p:first-child {
+			margin-top: 0;
+		}
 	}
 	.player-controls {
 		position: sticky;

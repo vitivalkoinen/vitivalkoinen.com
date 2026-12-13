@@ -36,6 +36,11 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 </StratPageLayout>
 
 <style>
+	/* 横並びでページ幅が広がっても、ステップの前の文章は読みやすい行の長さにとどめる */
+	.page-header,
+	.intro {
+		max-width: 45rem;
+	}
 	h1 {
 		margin-bottom: 0.25rem;
 		font-size: 1.4rem;
