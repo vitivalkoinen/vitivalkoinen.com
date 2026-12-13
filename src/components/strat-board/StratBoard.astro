@@ -6,6 +6,8 @@
 // 幅は親要素いっぱい。デコードに失敗した場合は空の枠とエラー文を表示し、コピーだけ使える。
 // コードは data-code 属性だけで運び、可視テキストとしては出力しない（描画前に一瞬コードが見えるのを防ぐ）。
 // 描画までは図と同じ 4:3 の空の枠を出しておき、描画後の高さの変動を抑える。
+import { TITLE_CHAR_LIMIT, titleLength } from '../../lib/strat-board/text-limit.ts';
+
 interface Props {
 	/** 共有コード（[stgy:a ... ]） */
 	code: string;
@@ -17,6 +19,10 @@ interface Props {
 
 const { code, name, caption } = Astro.props;
 const trimmed = code.trim();
+// ブログ埋め込みの name はスキーマを通らないので、ここでも超過をビルドエラーにする
+if (name !== undefined && titleLength(name) > TITLE_CHAR_LIMIT) {
+	throw new Error(`StratBoard: name は ${TITLE_CHAR_LIMIT} 文字までです（${titleLength(name)} 文字）: ${name}`);
+}
 ---
 
 <figure class="strat-board" data-strat-board data-code={trimmed} data-name={name}>

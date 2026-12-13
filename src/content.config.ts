@@ -2,6 +2,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { TITLE_CHAR_LIMIT, titleLength } from './lib/strat-board/text-limit.ts';
 
 /** 共有コードの外形（decode.ts の WRAPPER と換字の文字集合に合わせる） */
 const SHARE_CODE = /^\[stgy:a[+\-0-9A-Za-z]+\]$/;
@@ -22,7 +23,15 @@ const strats = defineCollection({
 					z
 						.object({
 							title: z.string().trim().min(1).optional(),
-							boardName: z.string().trim().min(1).optional(),
+							boardName: z
+								.string()
+								.trim()
+								.min(1)
+								// ゲームのタイトル上限。超過は切り捨てずにビルドエラーにする
+								.refine((s) => titleLength(s) <= TITLE_CHAR_LIMIT, {
+									message: `boardName は ${TITLE_CHAR_LIMIT} 文字までです（全角も 1 文字）`,
+								})
+								.optional(),
 							code: z.string().regex(SHARE_CODE),
 							text: z.string().trim().min(1),
 						})

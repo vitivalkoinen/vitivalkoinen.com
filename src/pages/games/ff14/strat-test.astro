@@ -288,6 +288,11 @@
 				<ul id="text-limit-list"></ul>
 			</div>
 
+			<div id="title-limit-warning" class="danger" role="alert" hidden>
+				<p class="danger-heading">⚠ このコードのタイトルは20文字を超えています。</p>
+				<p id="title-limit-detail"></p>
+			</div>
+
 			<div class="board-wrap">
 				<div id="board" class="board" role="button" tabindex="0" aria-describedby="copy-hint">
 					<div class="board-title">
@@ -383,6 +388,8 @@
 				renderBoardSvg,
 				StratBoardDecodeError,
 				TEXT_BYTE_LIMIT,
+				TITLE_CHAR_LIMIT,
+				titleLength,
 				utf8ByteLength,
 				type StratBoard,
 			} from '../../../lib/strat-board/index.ts';
@@ -482,7 +489,15 @@
 				$('board-placeholder').hidden = true;
 			}
 
-			// 30 バイト超のテキストがあれば警告を出す（取り込むとゲームがクラッシュするため。タイトルは制限が未確認なので対象外）
+			// タイトルが上限の文字数を超えていれば警告を出す（切り捨てずに全体を表示する）
+			function showTitleLimitWarning(board: StratBoard): void {
+				const length = titleLength(board.title);
+				$('title-limit-detail').textContent =
+					`「${board.title}」 ${length} 文字（上限 ${TITLE_CHAR_LIMIT}、全角も 1 文字）。取り込んだときの動作は未確認です。`;
+				$('title-limit-warning').hidden = length <= TITLE_CHAR_LIMIT;
+			}
+
+			// 30 バイト超のテキストがあれば警告を出す（取り込むとゲームがクラッシュするため。タイトルは別の制限）
 			function showTextLimitWarning(board: StratBoard): void {
 				const overlong = findOverlongTexts(board);
 				const list = $('text-limit-list');
@@ -516,6 +531,7 @@
 				}
 				status.hidden = true;
 				showTextLimitWarning(board);
+				showTitleLimitWarning(board);
 				try {
 					showBoardFigure(board);
 				} catch (e) {
@@ -523,9 +539,10 @@
 					console.error('strat-board render failed', e);
 				}
 				$('decode-result').hidden = false;
-				// タイトルにも 30 バイト制限があるかは未確認なので、バイト数だけ出して警告はしない
 				$('decode-title').textContent =
-					board.title === '' ? '（なし）' : `${board.title}（${utf8ByteLength(board.title)} バイト）`;
+					board.title === ''
+						? '（なし）'
+						: `${board.title}（${titleLength(board.title)} / ${TITLE_CHAR_LIMIT} 文字、${utf8ByteLength(board.title)} バイト）`;
 				$('decode-background').textContent = `${board.backgroundId}（${backgroundName(board.backgroundId)}）`;
 				const hiddenCount = board.objects.filter((o) => !isObjectVisible(o)).length;
 				$('decode-count').textContent =
