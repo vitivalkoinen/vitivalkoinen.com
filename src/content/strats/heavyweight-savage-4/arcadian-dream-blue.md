@@ -28,7 +28,7 @@ steps:
       ・西の島: T1・H1・D1（近接）・D3（遠隔）
       ・東の島: T2・H2・D2（近接）・D4（遠隔）
   - title: 'アルカディアン・アルケイナム'
-    code: '[stgy:au0Trl-q8-8UR2ltHwLOrjEZcybMuCopn0thYsVPTCVzP22DfihXZ48qne6wjYhGpVOBhnylE89SqQ5IvixQV3SiYTjhX2K-Rs4O8Z7x1IgDCCXNz6bnQ-4pBvbB6L3YIBNxnJQg9c5RzdDtjUNGv9seUPmWgAaopyXC0qqCIwr0mRoyi94kIjGFIwvWMdoA70h3oDh+IbvanSNlSuOEUsMNm+gE1UpMbHPjJDesgs+dhuDXeFsiZkk-2hVo4CuhwSn5qmNfxLlg627tmexNQj-QrgYiqoaU8vEdBVCi2SE-4Hyi4Se1FuwbH-b58Tn7uJu-LpY2LzYo-fQDYwR68093ZI0Hn+O9vUy7U1a+q7XfhPEb474SMj23XPbLdu5SIC5ZH8-KYdZUHs]'
+    code: '[stgy:afqI630RM6M5Vxpy-cuj9Q2HJCS1fXrNYgyzk8wqKXw3qxx+EazmH7M0Y4AcQkznNwjWzYCp2MDs0TLhlaiTwFsakKQzmxB6V87jMHviGho+XXmU3ASYT67NWlSWAuFkhWUiYOToDJLV3R+yQ5UnlD845qZtoPIrNCmXg00Xhc9gZVrCaD7ehQnbhclt115HACodAKIM-lZcHPpyWcIqDwLZWqy3Zd2ijrHComun5ts9isyZ31QUf-fOJhYVAywpWw8Z1yz8dp16ygXOTxfN0DdRQ4k9XCN5MM2RmwMUxl0JdP81Sey-aJkHEs4PMgoPffusLDFwK7AEG92Q32h1+5D6DFO9qbiz0ZCrlBhAEfKg8j8bY39WHCpwtkJ+dTufAeUs3AKDiQr6]'
     text: |
       光属性の攻撃で、受けると光属性耐性低下（約24秒）が付く。
       ボスに最も近い人と最も遠い人が対象と見られるため、各島のDPS2人で受ける案。
