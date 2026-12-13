@@ -6,24 +6,21 @@ mechanic: 後半 アルカディアン・ドリーム（青）
 date: 2026-12-13
 steps:
   - title: '北横・南縦＋円'
-    boardName: '北横・南縦＋円'
-    code: '[stgy:a12KleHD7iusZYFDc-NPPVnwdBUf1dWbxKDviLHQgdHlhYTbtwTQGxjOuQ6rrZOj6OiwaWX0qiSlGyjCycgP0y2Udk4RjnIhbzeULonGN+my3B+cujSHMHyOncZ4GMNxQWt-OCIgtdihxtOxcovvN7mHk+tclulb-qznpFjHKsk47YRPjPTn3OW09O9FwLULjlrU74RMKQi1eK0DWQpHD4kL-ln2dBI+krWEiA42BudAMOiBD8n0iUeHGYxG-4Lm8AxdVDMisGiJ8PYe4t]'
+    code: '[stgy:aNwfeF852MFv9LeTC+LVVt5yBOhbNBP4F6T7xXTSs7fx-4Bwl3ek-fiaCDJhq8db7Po18pXn-KXCvFytICrww0tyrtbKSHPd+bYfv6yA6BRDd637jY5Qyls8nMUxaVlv2Oq61ZOBIyYg4g6tlB05v42FCH-otAsR-jb8F-tFBVuu2LqgNO-BfIfno+MlEGygmkN5LpQDyDXl1tHdctcGKaxayfwxL5Q4mCb7UmdJHCEgJ5Naofl3jZsOIZ9RGnZ8AZjNjvxR4Xn9Sy85vv6GvgaZ74kb-Bs4POQrfRN-Rovd]'
     text: |
       北の分身体が横（東西）、南の分身体が縦（南北）の扇。
       南側には大きい円。
 
       安全地帯は南西（3）・南東（2）寄りの、円の外。
   - title: '北縦・南横＋円'
-    boardName: '北縦・南横＋円'
-    code: '[stgy:a9vqfx0LcmWgndPLikQ772+xfbTt9fSqXFLJmBYzpfYO-dYqkV01-XhIWzeUUnIheImxZS1lvm0OD8hM8ip7l8CTfRwEh+jdQbdQWIdxKyHAqdG7-c6dXZnxJbneuAVQrzEl8jINx8pXDsIXJml9AykxDI2cD3TSNi9mVbcx3heJZ3vMMpKmV8O7HJniAqH5MPUDEZQTlkCzOM1lXnZ2xkhqweJ1YGYrKEEYbV6xuBfReAUtYxJwyv-xSRTi+4OEmUEY4Tz8rvEkVpo2Zub2y]'
+    code: '[stgy:a4Z6uHkv5FaYql1cKgl99QvTOR2I4OZGaXcnLBcN1nr8CGODki1M8Iufd0d2H3oInZAb3e6sA78Z3aTQEKPDD-QTPQIJhyZogI8NYXTmXOr0oXinV8vwTkUe5te5EQeJuxzbseH03lFeah-Jpt-PRb75GKwoXUQ9JXraYCQapIonbxAJYQclYBLy9OnI7tlJBTPphBgmmruI7XN0zp-Obsz+mSDYwh5LoAiKNmZoa-hcJATsvPpZ6H6GuwwBMDkfhuk80bWEWoqBZ4GGGrFC9gpUiQnHni5ePIptTg1moxGVCX]'
     text: |
       北の分身体が縦（南北）、南の分身体が横（東西）の扇。
       南側には大きい円。
 
       安全地帯は北西（4）・北東（1）寄り。
   - title: '島ごとの分け方'
-    boardName: '島ごとの分け方'
-    code: '[stgy:a9Oc8MU7caWgHT9tI59jgfxCvQOJUuYRMk8-3CS3p+DPe866vvIJyBMHQ00+0GJtfWnErhhYc90Gr2QMVpXZ77FiQV96AosB7vwL+PJf0B5TDGtgfsUESnRluZ+zWv+-QuTlMlHxzx9sws+bEDSfSp+5LiTtm8HgozJGK3KVJKP+QzFveJ2RnqTxX2PURoG4eodcBfiSj99wg+GlWbDYIupGTuA6cPJpBzhP-18Q-+hq3d-WPcIgmtYs49WEtWHD2KTtuDDBLarFvkFmWMrdH95L-6p+rL+vv7lp6+6YiWiZ6te0AoMJ4i3RS6UcMHSIc8hQuTWwiJW-m7doiQyfKyO5fMea]'
+    code: '[stgy:asNhB-zfkVUFxls5wLsqFjdukvHuRU9dq0qPtt6SlFUOw1dn+NWmuthRCLya09byA+yRZTl6NFeursuvDVADYM678ZA33V5XV0haQn5oM5k5rRJ3MlIclK6FGFzWfb9LivIaMlip7OJfIE+nZE2fOt3ABwUyHzIQTYkZmsLrICCb2JhrE-GyLDNqyqaVjVu3I5wf50ChaIiMtdJ7dJMKTabEKEL8oku3TqDoRxItgqEPtVpL0+5tTgbHatvELTGTlE2B0Yc1ToAJB+v40GZW+YgYeWyaVtkG6cfARjopdoRoTlAB33vl+JDZN+-qk8MMJzFDs89ZUaqUtqR5LUCQ4AsgOrxDX0VLSuO0S9RshgPRgZdycfMesilX]'
     text: |
       青の世界ではフィールドが東西2つの円形の島に分かれ、各島に属性付きの隕石が4つずつ出現する。
 
@@ -31,8 +28,7 @@ steps:
       ・西の島: T1・H1・D1（近接）・D3（遠隔）
       ・東の島: T2・H2・D2（近接）・D4（遠隔）
   - title: 'アルカディアン・アルケイナム'
-    boardName: 'アルカディアン・アルケイナム'
-    code: '[stgy:afqI630RM6M5Vxpy-cuj9Q2HJCS1fXrNYgyzk8wqKXw3qxx+EazmH7M0Y4AcQkznNwjWzYCp2MDs0TLhlaiTwFsakKQzmxB6V87jMHviGho+XXmU3ASYT67NWlSWAuFkhWUiYOToDJLV3R+yQ5UnlD845qZtoPIrNCmXg00Xhc9gZVrCaD7ehQnbhclt115HACodAKIM-lZcHPpyWcIqDwLZWqy3Zd2ijrHComun5ts9isyZ31QUf-fOJhYVAywpWw8Z1yz8dp16ygXOTxfN0DdRQ4k9XCN5MM2RmwMUxl0JdP81Sey-aJkHEs4PMgoPffusLDFwK7AEG92Q32h1+5D6DFO9qbiz0ZCrlBhAEfKg8j8bY39WHCpwtkJ+dTufAeUs3AKDiQr6]'
+    code: '[stgy:aB71TkUiVYgQfyJSn2AaMItGg3PoB8poKvkrDbSfp386z9xzeGsanBZ7eUvhPZNb5k5tf7rtHFV84R+eZGhS0NNG2eNWoMuGQc45meT98UiGddA0-yL6WB5VnfzMWmszzwtBe-IOqlGFAHAYhkFOqQHceV0uv4qnz8UuCv2esFCh5PT-DfQECScVjFfhuUR3MRo9Xzg39LZ-TUrc9FjQ9KJjrDRpvFBapujkX-YvA0ZDwst3UPUtjRg5JCjGofOG6com46w556+yZD-FeeXzdn1mBSYHexPb+nFIw0my5cO3BYmNN25YVm9BTPIYLrRwcdl7KQZLfnnac+On5IUrQ2gG5pvmtzQhAJ1lXn9Agxx2iSRsgSpR8KdePEapeSfRWAsmKp8heI6Z+UyFogx69GKG24SXmeZ5cX7XAqWFsvv7pt0tnUr8O]'
     text: |
       光属性の攻撃で、受けると光属性耐性低下（約24秒）が付く。
       ボスに最も近い人と最も遠い人が対象と見られるため、各島のDPS2人で受ける案。
@@ -41,19 +37,17 @@ steps:
       ・近接DPS（D1・D2）: ターゲットサークルの内
       ・遠隔DPS（D3・D4）: 東西の外側
   - title: 'メテオ パターン1（北西が風）'
-    boardName: 'メテオ パターン1'
-    code: '[stgy:aE+RZomVvF1Lq5EsBnEWLm-YTkpo-Nd2lqfzgu5ehA1JvYhBxWC-d8xmw2rgP2uD3ctZ3W1wRsui2qnGcCj6coGmzyC7s+KHQNrNFo8ByTJ4a4UMcQY4JnsL74B6auKxhB9bpZonboikvtXQxHeZwrEw786w52CeXBHtnVIPcQUT78QmTXbU6EiaXnrFCZB-zIkALf2dIbSKUaiHk+PCYYafyYlye0SWMfHQO4W9AiHmzRRphLKfErdljHWvLI4seKQT03XnctO9VTpHCyTcVG46FlPVg20i8QZ2e2KaqvJw3dEc5aDaDWDTtiWV0qJHhQW4-6JQTi9xbNpU9+sJ0142UoWtZ-R7RONc6vjnHLrYdELGff0GPwruMuOQrl2Jm-pzMkgdV-GKdSNm+WS1WKDkdMm9qRfd3sL83lZ4C7oFDOfNRMfhiCpk-7TO]'
+    code: '[stgy:a57eo0U2kISp-l5ej85QptM7lfRCX7rLe-UiAbGGxZSRUMpHVlG5nSrHgcrACGtlI0fDwgrnNbaN4sTrPTI0FP2gVBB5xIJ8SBfDnc-uShJ2ZmIYrA99Ld7673cjxqQWIda0xLaSQa3ciPG-LGf8gNVwRSfmccvSM5E-juSQKp6c2IQUGb9fRoBsSAW3yVH74b8em-+sU-vFe85cXVyGT+goN6BBWLyJw2-VpdDW6d9MebJdluvyghPqM2VdKfDh88e4RlIAhPXjQlJ9CzdXPogvtra4B028WAdhdZUQ5Muz2kKw1h+lMNleUN01xJra6SNdyMWO-sK1pTGf7bv4hMyG24zY5fgK1sPsPlj2AroPbQtlrC2SgTOMbgrw3bSkFdQALrMyJ7bqwrVlLAX+6PkeEqPHi2tUJM2eAxweqmB6EEcOEMjRMRV8ikrmaLuJ+QLbD3IdolYeI]'
     text: |
       各島に出現する4つの隕石を1人1つ受け止める。図の記号は左上の凡例どおりで、赤＝火・青＝土・紫＝闇・緑＝風。
       火・土は単色、闇・風は三属性の混合隕石（闇は光＋闇＋雷、風は光＋風＋雷）。
-      雷属性がどう作用するかは、攻略途中のためまだ分かっていない。
+      風・火・土・雷・闇・光の各属性がこの先どう作用するかは、攻略途中のためまだほとんど分かっていない。
 
       配置は両島同じで、北西＝風・北東＝土・南西＝火・南東＝闇。
       ・西の島: H1（北西）・D1（北東）・D3（南西）・T1（南東）
       ・東の島: T2（北西）・D4（北東）・D2（南西）・H2（南東）
   - title: 'メテオ パターン2（北西が土）'
-    boardName: 'メテオ パターン2'
-    code: '[stgy:aKAvC8RIRH0jkOKAhoLrjs1rOtL3KRPDratPOoMwlAsWt5X5fBbTUPWEdBt43BQprBdP6NMzmmIzZVVTMjGnCtMv+FZ+fXMdZziEC2Wk+faO7WgX48H6o7z-nFjhZzBvxZZzg0VkPNcLy4O1jKs1apug43ZOv-sFi6MliWYClzJyvQOny9kApTU8bE8INO4W65Ld+jCKTjm-HOOJLjo7xYr3xRb8xRAXv13KYJDpiCT68hpWx2UY82sexSVVqqOPOV5claKyZEaGR4Jb5N79TM37tEHUXTy5JGiJV4DUujFwo-AQQ-YWlFF3VnrNUlbKXLVqym0PRR1VrwdVVFlNJksId2t1DfF+E4wNeZe6NjvgUg6HoBeVX5tFdnPhHr36DXpUsUinuu2kpsGkqDPU2fYNRzIGlTbMWumAXZIdZUxNAL7JaJhlJwwdfda2]'
+    code: '[stgy:aIyJhvPN5Mex92ILX7jvxAvf23jZI5Ypvy3Y27jKWefTAtmQyP83oNFrh6A61nWd7dNrUm6G0KfdMrlkexEEmQu05H-hjDgs9HIxlAdnCV2yF8KZuGvEMTv5xjh3Zgy6C08gw7le1LnEZxmWdHiqmmtlus-P74fvLPjrru3hFcOSFBjb0RJ22nYcmw6OisxQ+zy7+7N94UURvmtvQD0gp-KLFSRaE0GMEt3mYkYoA3yEXLowmTfBmqK6mlLDyLtA7inEs+5yxzhf+IEkn-wxp98-lPr8kAFKiOHMypyZ5Z4EqWIlGJ3h2lPTps3NWIScyx0I1A6b6XJkh0Jsio5Hsxje46aYFLgtYEbmXu8b3ny-6+qDip+MgT8NmM6Nbngf0CH6XpiP2Hlre9Kn9ketdUrsyIVDgHV88q7xWo8bXeSNbuuRRiN7LXWNOgO3+4fX13CKLNj0YiIacU]'
     text: |
       パターン1を左右反転した配置。両島とも、北西＝土・北東＝風・南西＝闇・南東＝火。
       ・西の島: D3（北西）・T1（北東）・H1（南西）・D1（南東）
