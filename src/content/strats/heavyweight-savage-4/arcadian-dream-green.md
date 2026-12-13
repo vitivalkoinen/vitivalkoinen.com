@@ -66,7 +66,7 @@ steps:
 
 攻略中のため未リンク・`noindex` のページです。
 
-## 前提
+## 概要
 
 - マーカー: A・B・C・D = 北・東・南・西、1 = 北東、2 = 南東、3 = 南西、4 = 北西。
 - 模倣体は 1・2・3・4（斜め）→ A・B・C・D（十字）の順に4体ずつ出現する。
@@ -74,14 +74,14 @@ steps:
 - 自分の模倣体が A・1・B・2 に出た4人は A・B方向の組（円は A 外側で誘導、頭割りは B 付近）。
 - 自分の模倣体が C・3・D・4 に出た4人は C・D方向の組（円は C 外側で誘導、頭割りは D 付近）。
 
-対象の順番は 1・3 → A・C → B・D → 2・4 で固定。パターンで変わるのは、最初が頭割りか円かだけ。
+処理の順番は分身体の出現順（A・C → 1・3 → B・D → 2・4）で決まる。ただし対象になる人は模倣体の位置が基準で、Aの人と1の人、Cの人と3の人は線を交代しているため、対象の順番は 1・3 → A・C → B・D → 2・4 になる。パターンで変わるのは、最初が頭割りか円かだけ。
 
 <table class="order-table">
 <thead>
-<tr><th scope="col">処理</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr>
+<tr><th scope="col">処理</th><th scope="col"><span>1</span><span><span>（分身体</span><span>A・C）</span></span></th><th scope="col"><span>2</span><span><span>（分身体</span><span>1・3）</span></span></th><th scope="col"><span>3</span><span><span>（分身体</span><span>B・D）</span></span></th><th scope="col"><span>4</span><span><span>（分身体</span><span>2・4）</span></span></th></tr>
 </thead>
 <tbody>
-<tr><th scope="row">対象</th><td><span>1の人・</span><span>3の人</span></td><td><span>Aの人・</span><span>Cの人</span></td><td><span>Bの人・</span><span>Dの人</span></td><td><span>2の人・</span><span>4の人</span></td></tr>
+<tr><th scope="row"><span>対象に</span><span>なる人</span><span><span>（模倣体</span><span>の位置）</span></span></th><td><span>1の人・</span><span>3の人</span></td><td><span>Aの人・</span><span>Cの人</span></td><td><span>Bの人・</span><span>Dの人</span></td><td><span>2の人・</span><span>4の人</span></td></tr>
 <tr><th scope="row"><span>パターン</span><span>1</span></th><td class="stack">頭割り</td><td class="circle">円</td><td class="stack">頭割り</td><td class="circle">円</td></tr>
 <tr><th scope="row"><span>パターン</span><span>2</span></th><td class="circle">円</td><td class="stack">頭割り</td><td class="circle">円</td><td class="stack">頭割り</td></tr>
 </tbody>
