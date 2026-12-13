@@ -78,7 +78,7 @@ steps:
 
 <table class="order-table">
 <thead>
-<tr><th scope="col">処理</th><th scope="col"><span>1</span><span><span>（分身体</span><span>A・C）</span></span></th><th scope="col"><span>2</span><span><span>（分身体</span><span>1・3）</span></span></th><th scope="col"><span>3</span><span><span>（分身体</span><span>B・D）</span></span></th><th scope="col"><span>4</span><span><span>（分身体</span><span>2・4）</span></span></th></tr>
+<tr><th scope="col">処理</th><th scope="col"><span>1</span><br><span class="sub"><span>（分身体</span><span>A・C）</span></span></th><th scope="col"><span>2</span><br><span class="sub"><span>（分身体</span><span>1・3）</span></span></th><th scope="col"><span>3</span><br><span class="sub"><span>（分身体</span><span>B・D）</span></span></th><th scope="col"><span>4</span><br><span class="sub"><span>（分身体</span><span>2・4）</span></span></th></tr>
 </thead>
 <tbody>
 <tr><th scope="row"><span>対象に</span><span>なる人</span><span><span>（模倣体</span><span>の位置）</span></span></th><td><span>1の人・</span><span>3の人</span></td><td><span>Aの人・</span><span>Cの人</span></td><td><span>Bの人・</span><span>Dの人</span></td><td><span>2の人・</span><span>4の人</span></td></tr>

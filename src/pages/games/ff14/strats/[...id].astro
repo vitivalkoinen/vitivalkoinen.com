@@ -104,6 +104,18 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 	.intro :global(.order-table span) {
 		display: inline-block;
 	}
+	/*
+	 * 列見出しは「数字 / 括弧書き」の2段で4列を揃える。括弧書きは1行に収まるよう少し小さくし、
+	 * 収まらない狭い画面では4列とも同じ位置（「（分身体」の後）で折り返す。
+	 */
+	.intro :global(.order-table .sub) {
+		font-size: 0.9em;
+	}
+	@media (max-width: 36rem) {
+		.intro :global(.order-table .sub span) {
+			display: block;
+		}
+	}
 	/* 頭割り = 青、円 = 赤。文字色は本文のまま（両テーマで読める薄さの地色） */
 	.intro :global(.order-table .stack) {
 		background: light-dark(#cfe0fa, #1f3a63);
