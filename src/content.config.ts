@@ -22,6 +22,7 @@ const strats = defineCollection({
 					z
 						.object({
 							title: z.string().trim().min(1).optional(),
+							boardName: z.string().trim().min(1).optional(),
 							code: z.string().regex(SHARE_CODE),
 							text: z.string().trim().min(1),
 						})

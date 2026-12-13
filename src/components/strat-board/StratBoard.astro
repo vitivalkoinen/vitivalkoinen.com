@@ -9,15 +9,17 @@
 interface Props {
 	/** 共有コード（[stgy:a ... ]） */
 	code: string;
+	/** 図の見出しに出すボード名。省略時は共有コード内のボード名（コピーするコードは変えない） */
+	name?: string;
 	/** 図の下に出す短い説明（プレーンテキスト） */
 	caption?: string;
 }
 
-const { code, caption } = Astro.props;
+const { code, name, caption } = Astro.props;
 const trimmed = code.trim();
 ---
 
-<figure class="strat-board" data-strat-board data-code={trimmed}>
+<figure class="strat-board" data-strat-board data-code={trimmed} data-name={name}>
 	<div class="sb-card" data-sb-card role="button" tabindex="0" aria-label="図をクリックすると共有コードをコピーします">
 		<div class="sb-title">
 			<span data-sb-title>ストラテジーボード</span>

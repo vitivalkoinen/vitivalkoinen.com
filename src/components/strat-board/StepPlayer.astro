@@ -9,6 +9,7 @@ import { textParagraphs } from './step-text.ts';
 
 interface Step {
 	title?: string;
+	boardName?: string;
 	code: string;
 	text: string;
 }
@@ -66,7 +67,7 @@ const initialCss =
 						{step.title && <span class="step-title">{step.title}</span>}
 					</h2>
 					<div class="step-board">
-						<StratBoard code={step.code} />
+						<StratBoard code={step.code} name={step.boardName} />
 					</div>
 					<div class="step-text">
 						{textParagraphs(step.text).map((lines) => (

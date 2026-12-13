@@ -67,6 +67,7 @@
 | `updated` | 日付（`YYYY-MM-DD`） | – | 最終更新日。 |
 | `steps` | 配列（1 件以上） | ○ | ステップの並び。表示順 = 配列の順。 |
 | `steps[].title` | 文字列 | – | ステップの短い見出し（例: 「散開」）。番号の横に表示する。ボードのタイトルを流用してよい。 |
+| `steps[].boardName` | 文字列 | – | 図の見出しに出すボード名。省略時は共有コード内のボード名。表示だけを差し替え、コピーする共有コードは変えない。 |
 | `steps[].code` | 文字列 | ○ | そのステップのボード全体の共有コード（`[stgy:a` で始まり `]` で終わる 1 行）。 |
 | `steps[].text` | 文字列 | ○ | そのステップの説明文（下記「説明文の書式」）。空にしない。 |
 
@@ -99,6 +100,7 @@ const strats = defineCollection({
 					z
 						.object({
 							title: z.string().trim().min(1).optional(),
+							boardName: z.string().trim().min(1).optional(),
 							code: z.string().regex(SHARE_CODE),
 							text: z.string().trim().min(1),
 						})
@@ -209,6 +211,7 @@ steps:
 | 属性 | 型 | 必須 | 内容 |
 | --- | --- | --- | --- |
 | `code` | 文字列 | ○ | 共有コード（ストラテジーページの `steps[].code` と同じ形式）。 |
+| `name` | 文字列 | – | 図の見出しに出すボード名（`steps[].boardName` と同じ扱い）。 |
 | `caption` | 文字列 | – | 図の下に出す短い説明（プレーンテキスト）。 |
 
 - `StratBoard` はブログ記事を描画するページ側で MDX のコンポーネントとして渡し、記事の中では `import` を書かずに使えるようにする。

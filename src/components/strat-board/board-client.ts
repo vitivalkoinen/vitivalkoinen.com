@@ -69,6 +69,8 @@ async function renderFigure(root: HTMLElement, code: string): Promise<void> {
 	const prefix = `sb${boardCount++}`;
 	try {
 		const board = await decodeShareCode(code);
+		// 表示名の上書き（見出しと SVG の aria-label）。コピーする共有コードは変えない
+		if (root.dataset.name) board.title = root.dataset.name;
 		const caption = boardCaption(board);
 		part(root, 'title').textContent = caption.title === '' ? 'ストラテジーボード' : caption.title;
 		const bg = part(root, 'bg');
