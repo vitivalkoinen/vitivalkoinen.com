@@ -81,6 +81,38 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 	.intro :global(ol) {
 		padding-left: 1.5rem;
 	}
+	/*
+	 * 処理の流れの表（本文に class="order-table" で書く）。列幅を固定し、狭い画面では文字を小さくして
+	 * 横スクロールを出さない。span は折り返しの単位（「1の人・」「3の人」）。
+	 */
+	.intro :global(.order-table) {
+		width: 100%;
+		max-width: 32rem;
+		table-layout: fixed;
+		border-collapse: collapse;
+		font-size: clamp(0.7rem, 3.4vw, 0.9rem);
+		line-height: 1.4;
+		text-align: center;
+	}
+	.intro :global(.order-table :is(th, td)) {
+		padding: 0.3rem 0.1rem;
+		border: 1px solid var(--note-border);
+	}
+	.intro :global(.order-table tr > :first-child) {
+		width: 5.5em;
+	}
+	.intro :global(.order-table span) {
+		display: inline-block;
+	}
+	/* 頭割り = 青、円 = 赤。文字色は本文のまま（両テーマで読める薄さの地色） */
+	.intro :global(.order-table .stack) {
+		background: light-dark(#cfe0fa, #1f3a63);
+		font-weight: bold;
+	}
+	.intro :global(.order-table .circle) {
+		background: light-dark(#fbd0c8, #63291f);
+		font-weight: bold;
+	}
 	.copy-hint {
 		font-size: 0.9rem;
 	}

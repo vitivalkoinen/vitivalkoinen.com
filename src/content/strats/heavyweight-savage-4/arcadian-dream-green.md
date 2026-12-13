@@ -73,3 +73,16 @@ steps:
 - 分身体は A・C → 1・3 → B・D → 2・4 の順に2体ずつ出現し、処理もその順でペアが同時に来る。
 - 自分の模倣体が A・1・B・2 に出た4人は A・B方向の組（円は A 外側で誘導、頭割りは B 付近）。
 - 自分の模倣体が C・3・D・4 に出た4人は C・D方向の組（円は C 外側で誘導、頭割りは D 付近）。
+
+対象の順番は 1・3 → A・C → B・D → 2・4 で固定。パターンで変わるのは、最初が頭割りか円かだけ。
+
+<table class="order-table">
+<thead>
+<tr><th scope="col">処理</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">対象</th><td><span>1の人・</span><span>3の人</span></td><td><span>Aの人・</span><span>Cの人</span></td><td><span>Bの人・</span><span>Dの人</span></td><td><span>2の人・</span><span>4の人</span></td></tr>
+<tr><th scope="row"><span>パターン</span><span>1</span></th><td class="stack">頭割り</td><td class="circle">円</td><td class="stack">頭割り</td><td class="circle">円</td></tr>
+<tr><th scope="row"><span>パターン</span><span>2</span></th><td class="circle">円</td><td class="stack">頭割り</td><td class="circle">円</td><td class="stack">頭割り</td></tr>
+</tbody>
+</table>
