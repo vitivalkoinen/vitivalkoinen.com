@@ -40,7 +40,8 @@ steps:
     code: '[stgy:aeDSsmYASLinWGeE+IednJQh9z8CQM-4sWkUyYG3NKi0ShN+7dwQ-27JP4XyB4YZ5qRO5diP6EYv4WIaqwoTqCaJUVwbEHDjrMXMLC2+V90FlF1xqrhF0IEnbF+TlYD7N+mu8OCIuCvzSRcr7j3OPXePb2TPG4w3c+jRIApBqr19b2rJ9cu1TevlcIXLwO+QUpzKnk4-pufD1lvjzHBwhhlkVhsV3tfdxkjrgFdmKvjJU668NnDkeX-sojdSnpFE3Dr9t5cIqRgmA98jwV9qAaFTLsBAy4tv2rO434D0W00P5-eqGlZlZdgGJvdAtW0jNrdFQT0r9vm7uM81mHE0tiF41CdROQ6b6gMqTSoIjnXh-enakktaBPXYxYgrXs40JQ8Uxzy-AQaD-fMJHdfidDZz-xJmW6k-5En25sOFwbCLZgkM6xkNvwi2Qb9g]'
     text: |
       各島に出現する4つの隕石を1人1つ受け止める。図の記号は左上の凡例どおりで、赤＝火・青＝土・紫＝闇・緑＝風。
-      火・土は単色、闇・風は光混じりの混合隕石と見ている。
+      火・土は単色、闇・風は三属性の混合隕石（闇は光＋闇＋雷、風は光＋風＋雷）。
+      雷属性がどう作用するかは、攻略途中のためまだ分かっていない。
 
       配置は両島同じで、北西＝風・北東＝土・南西＝火・南東＝闇。
       ・西の島: H1（北西）・D1（北東）・D3（南西）・T1（南東）
@@ -54,7 +55,7 @@ steps:
       ・西の島: D3（北西）・T1（北東）・H1（南西）・D1（南東）
       ・東の島: D2（北西）・H2（北東）・T2（南西）・D4（南東）
 
-      T・Hは混合（闇・風）、DPSは単色（火・土）を受ける形。
+      T・Hは混合（闇・風）、DPSは単色（火・土）を受ける形。混合隕石の属性はパターン1の説明を参照。
       配置のパターンは今のところこの2種類と見ているが、未確定。
 ---
 
