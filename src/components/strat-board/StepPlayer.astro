@@ -163,9 +163,26 @@ const initialCss =
 	.step-text p {
 		margin: 0.5rem 0;
 	}
+	.step-text p:first-child {
+		margin-top: 0;
+	}
+	.step-text p:last-child {
+		margin-bottom: 0;
+	}
 	.step-heading,
 	.step-text {
 		overflow-wrap: anywhere;
+	}
+	/*
+	 * 説明カード（色は StratPageLayout.astro の変数。左の太い線が「説明」の目印）。
+	 * 縦並びでは見出しが図の上に離れるので、説明文だけをカードにする。
+	 */
+	.step-text {
+		padding: 0.75rem 1rem;
+		background: var(--note-bg);
+		border: 1px solid var(--note-border);
+		border-left-width: 5px;
+		border-radius: 8px;
 	}
 	/*
 	 * 広い画面: 図を左、見出しと説明を右に並べる。列の幅は StratPageLayout.astro の変数。
@@ -188,17 +205,24 @@ const initialCss =
 		.step-board :global(.strat-board) {
 			margin-top: 0;
 		}
+		/* 右列は見出し + 説明文で 1 枚のカードにする（上半分と下半分をつなげる） */
 		.step-heading {
 			grid-column: 2;
 			grid-row: 1;
-			margin-top: 0;
+			margin: 0;
+			padding: 0.75rem 1rem 0.5rem;
+			background: var(--note-bg);
+			border: 1px solid var(--note-border);
+			border-bottom: 0;
+			border-left-width: 5px;
+			border-radius: 8px 8px 0 0;
 		}
 		.step-text {
 			grid-column: 2;
 			grid-row: 2;
-		}
-		.step-text p:first-child {
-			margin-top: 0;
+			padding-top: 0;
+			border-top: 0;
+			border-radius: 0 0 8px 8px;
 		}
 	}
 	.player-controls {

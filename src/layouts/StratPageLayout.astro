@@ -25,6 +25,19 @@ const { title, description, status } = Astro.props;
 			:root {
 				color-scheme: light dark;
 				font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+				/*
+				 * 説明カード（前提の文章・ステップの説明）の色。図のカードは両テーマとも紺なので、
+				 * 暖色（生成り・琥珀）にして「図」と「説明」を見分けられるようにする。
+				 * 枠線はページ背景とのコントラスト比 3:1 以上（WCAG 1.4.11 の非テキストの目安）。
+				 */
+				--note-bg: #f8edd0;
+				--note-border: #9a6f16;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--note-bg: #2e2818;
+					--note-border: #9c8448;
+				}
 			}
 			body {
 				max-width: 720px;

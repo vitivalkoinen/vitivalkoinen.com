@@ -28,9 +28,13 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 			</span>
 		</p>
 	</header>
-	<div class="intro">
-		<Content />
-	</div>
+	{
+		entry.body?.trim() && (
+			<div class="intro">
+				<Content />
+			</div>
+		)
+	}
 	<p class="copy-hint">図をクリックすると、そのステップの共有コードをコピーできます。</p>
 	<StepPlayer steps={steps} />
 </StratPageLayout>
@@ -52,6 +56,30 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 	}
 	.dates {
 		margin-left: 0.75rem;
+	}
+	/* 前提などの本文。ステップの説明と同じ説明カード（色は StratPageLayout.astro の変数） */
+	.intro {
+		box-sizing: border-box;
+		padding: 0.75rem 1rem;
+		overflow-wrap: anywhere;
+		background: var(--note-bg);
+		border: 1px solid var(--note-border);
+		border-left-width: 5px;
+		border-radius: 8px;
+	}
+	.intro :global(> :first-child) {
+		margin-top: 0;
+	}
+	.intro :global(> :last-child) {
+		margin-bottom: 0;
+	}
+	.intro :global(h2) {
+		margin-bottom: 0.25rem;
+		font-size: 1.15rem;
+	}
+	.intro :global(ul),
+	.intro :global(ol) {
+		padding-left: 1.5rem;
 	}
 	.copy-hint {
 		font-size: 0.9rem;
