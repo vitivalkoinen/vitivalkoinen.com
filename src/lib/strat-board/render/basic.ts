@@ -3,6 +3,7 @@
 import type { StratBoardObject } from '../decode.ts';
 import { objectTypeName } from '../object-types.ts';
 import { esc, label, n, rgb, scale } from './helpers.ts';
+import { hasPuaGlyph, layoutPuaText } from './pua-glyphs.ts';
 
 /** テキストの文字サイズ: サイズ 100% あたりの px */
 const TEXT_SIZE_PER_100 = 14; // 出典不明（Phase 2-b の初期値。テキストの実例は未照合）
@@ -19,11 +20,20 @@ export function drawLine(o: StratBoardObject): string {
 	return `<line x1="${n(o.x)}" y1="${n(o.y)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${rgb(o.color)}" stroke-width="${n(w)}" stroke-linecap="round"/>`;
 }
 
-/** テキスト（種別 100）: (x, y) を中心に文字列を描く。文字サイズ = サイズ% × 0.14 px。色はオブジェクトの色 */
+/**
+ * テキスト（種別 100）: (x, y) を中心に文字列を描く。文字サイズ = サイズ% × 0.14 px。色はオブジェクトの色。
+ * FF14 専用フォントの文字（pua-glyphs.ts）を含む場合だけ、文字と図形に分けて並べる。
+ */
 export function drawText(o: StratBoardObject): string {
 	const fs = TEXT_SIZE_PER_100 * scale(o);
 	const text = o.text ?? '';
-	return `<text x="${n(o.x)}" y="${n(o.y)}" font-size="${n(fs)}" fill="${rgb(o.color)}" text-anchor="middle" dominant-baseline="central" stroke="#000" stroke-width="${n(fs / 5)}" stroke-opacity="0.6" paint-order="stroke" transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})">${esc(text)}</text>`;
+	const style = `font-size="${n(fs)}" fill="${rgb(o.color)}"`;
+	const edge = `stroke="#000" stroke-width="${n(fs / 5)}" stroke-opacity="0.6" paint-order="stroke"`;
+	const rotate = `transform="rotate(${n(o.angle)} ${n(o.x)} ${n(o.y)})"`;
+	if (hasPuaGlyph(text)) {
+		return `<g ${rotate}>${layoutPuaText(text, o.x, o.y, fs, `${style} dominant-baseline="central" ${edge}`)}</g>`;
+	}
+	return `<text x="${n(o.x)}" y="${n(o.y)}" ${style} text-anchor="middle" dominant-baseline="central" ${edge} ${rotate}>${esc(text)}</text>`;
 }
 
 /** 未対応・意味未確定の種別: 小さなひし形マーカー + 種別名ラベル */
