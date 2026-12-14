@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-04",
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // PR ブランチの Workers Builds プレビュー (wrangler preview) に必要。空でよい
+  "previews": {}
 }
