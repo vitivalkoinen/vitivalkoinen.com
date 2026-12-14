@@ -25,8 +25,8 @@ steps:
       青の世界ではフィールドが東西2つの円形の島に分かれ、各島に属性付きの隕石が4つずつ出現する。
 
       4人ずつに分かれ、各島をライトパーティー構成にする案。
-      ・西の島: T1・H1・D1（近接）・D3（遠隔）
-      ・東の島: T2・H2・D2（近接）・D4（遠隔）
+      ・西の島: MT・H1・D1（近接）・D3（遠隔）
+      ・東の島: ST・H2・D2（近接）・D4（遠隔）
   - title: 'アルカディアン・アルケイナム'
     code: '[stgy:aB71TkUiVYgQfyJSn2AaMItGg3PoB8poKvkrDbSfp386z9xzeGsanBZ7eUvhPZNb5k5tf7rtHFV84R+eZGhS0NNG2eNWoMuGQc45meT98UiGddA0-yL6WB5VnfzMWmszzwtBe-IOqlGFAHAYhkFOqQHceV0uv4qnz8UuCv2esFCh5PT-DfQECScVjFfhuUR3MRo9Xzg39LZ-TUrc9FjQ9KJjrDRpvFBapujkX-YvA0ZDwst3UPUtjRg5JCjGofOG6com46w556+yZD-FeeXzdn1mBSYHexPb+nFIw0my5cO3BYmNN25YVm9BTPIYLrRwcdl7KQZLfnnac+On5IUrQ2gG5pvmtzQhAJ1lXn9Agxx2iSRsgSpR8KdePEapeSfRWAsmKp8heI6Z+UyFogx69GKG24SXmeZ5cX7XAqWFsvv7pt0tnUr8O]'
     text: |
@@ -44,14 +44,14 @@ steps:
       風・火・土・雷・闇・光の各属性がこの先どう作用するかは、攻略途中のためまだほとんど分かっていない。
 
       配置は両島同じで、北西＝風・北東＝土・南西＝火・南東＝闇。
-      ・西の島: H1（北西）・D1（北東）・D3（南西）・T1（南東）
-      ・東の島: T2（北西）・D4（北東）・D2（南西）・H2（南東）
+      ・西の島: H1（北西）・D1（北東）・D3（南西）・MT（南東）
+      ・東の島: ST（北西）・D4（北東）・D2（南西）・H2（南東）
   - title: 'メテオ パターン2（北西が土）'
     code: '[stgy:aIyJhvPN5Mex92ILX7jvxAvf23jZI5Ypvy3Y27jKWefTAtmQyP83oNFrh6A61nWd7dNrUm6G0KfdMrlkexEEmQu05H-hjDgs9HIxlAdnCV2yF8KZuGvEMTv5xjh3Zgy6C08gw7le1LnEZxmWdHiqmmtlus-P74fvLPjrru3hFcOSFBjb0RJ22nYcmw6OisxQ+zy7+7N94UURvmtvQD0gp-KLFSRaE0GMEt3mYkYoA3yEXLowmTfBmqK6mlLDyLtA7inEs+5yxzhf+IEkn-wxp98-lPr8kAFKiOHMypyZ5Z4EqWIlGJ3h2lPTps3NWIScyx0I1A6b6XJkh0Jsio5Hsxje46aYFLgtYEbmXu8b3ny-6+qDip+MgT8NmM6Nbngf0CH6XpiP2Hlre9Kn9ketdUrsyIVDgHV88q7xWo8bXeSNbuuRRiN7LXWNOgO3+4fX13CKLNj0YiIacU]'
     text: |
       パターン1を左右反転した配置。両島とも、北西＝土・北東＝風・南西＝闇・南東＝火。
-      ・西の島: D3（北西）・T1（北東）・H1（南西）・D1（南東）
-      ・東の島: D2（北西）・H2（北東）・T2（南西）・D4（南東）
+      ・西の島: D3（北西）・MT（北東）・H1（南西）・D1（南東）
+      ・東の島: D2（北西）・H2（北東）・ST（南西）・D4（南東）
 
       T・Hは混合（闇・風）、DPSは単色（火・土）を受ける形。混合隕石の属性はパターン1の説明を参照。
       配置のパターンは今のところこの2種類と見ているが、未確定。
