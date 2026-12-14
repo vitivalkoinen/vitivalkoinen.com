@@ -74,3 +74,11 @@ fnm のシェル連携（`eval "$(fnm env)"`）を設定していない場合は
 | [CLAUDE.md](CLAUDE.md) | Claude Code 向けの作業ガイドと運用ルール |
 | [docs/adr/](docs/adr/) | 設計上の決定の記録（ADR）。一覧は [docs/adr/README.md](docs/adr/README.md)、書き方は [docs/adr/adr-authoring.md](docs/adr/adr-authoring.md) |
 | [docs/specs/](docs/specs/) | 機能ごとの仕様書。テンプレートは [docs/specs/template.md](docs/specs/template.md) |
+
+## 権利表記
+
+`public/icons/jobs/` 配下のジョブアイコン画像は、公式ファンキット「FFXIVIcons JobIcons」由来の素材です。
+
+© SQUARE ENIX
+
+これらの画像は「ファイナルファンタジーXIV 著作物利用条件」に基づき、非営利の範囲で無改変のまま利用しています。本リポジトリの公開は、これらの画像の再利用・再配布を許諾するものではありません。詳細は [`public/icons/jobs/NOTICE.md`](public/icons/jobs/NOTICE.md) を参照してください。
