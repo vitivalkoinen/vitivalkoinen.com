@@ -13,7 +13,7 @@ steps:
 
       安全地帯は南西（3）・南東（2）寄りの、円の外。
   - title: '北縦・南横＋円'
-    code: '[stgy:a4Z6uHkv5FaYql1cKgl99QvTOR2I4OZGaXcnLBcN1nr8CGODki1M8Iufd0d2H3oInZAb3e6sA78Z3aTQEKPDD-QTPQIJhyZogI8NYXTmXOr0oXinV8vwTkUe5te5EQeJuxzbseH03lFeah-Jpt-PRb75GKwoXUQ9JXraYCQapIonbxAJYQclYBLy9OnI7tlJBTPphBgmmruI7XN0zp-Obsz+mSDYwh5LoAiKNmZoa-hcJATsvPpZ6H6GuwwBMDkfhuk80bWEWoqBZ4GGGrFC9gpUiQnHni5ePIptTg1moxGVCX]'
+    code: '[stgy:aUNICwPIx1blDu4KXduwwyLCWjzSUWq7bAKvimKE4vVk67WcpF4ekSaIO+Oz0MRSvqrGMNoYr5kqMbCyhX9ccgyC9ySBs-qRdSkElACPAWV+RAFvQkLTCp2NxHNxhyNBa38GYN0+Mu1NbsgBfHg9jG5x1XTReza7IcVIExUBAXpusuewnP65a5X+4dHUynajZ4UcuNl+C71rGXyuinUwG09h2vizPsM2y8bz3nUPAwkeZXUKR9G+c4iFIeathHHwzqu6x2ZLjNynJ6FzYKl6DI8AiQbH4yHJQ8gdEKHOhWf6dzIjh]'
     text: |
       北の分身体が縦（南北）、南の分身体が横（東西）の扇。
       南側には大きい円。
