@@ -5,38 +5,33 @@ content: 至天の座アルカディア 零式：ヘビー級4
 mechanic: 後半 アルカディアン・ドリーム（緑）
 date: 2026-12-13
 steps:
-  - title: '模倣体の出現順'
-    code: '[stgy:a0PLOFNdXVQA8rHpf1tkklHu1iz89-zGjAyoRsaSkhzobLtyxD9IbCkQhWSfaKl61cixrtzuiF4Rf4pbknLYupcnH8RFbcwxTmllHrZnWvDgbdA1mJcIiB79SnEGgXCwykwE-7TuQkElkCRWWdRJdF6HyVw5LJfsc23hoQfGU-K+NUhnvdD1vBPZhlIhvaz5CSf3kr4ZAhYggyFqgzcyRWLKO6nEUOnLKTlw53y5dpvG9nmjWEQO6IlcdWH7p-Ll0umRP2zuP-tIqFutWvjBUpXk4i3pvDdnZDWBtNwJ3UIugY1pq6gSI2PMqCbLz4jxy4qLwO2owrASDbV7iI0utH1XR5M+9-RbXATeD8GWLM]'
+  - title: '初動の散開位置'
+    code: '[stgy:a+KiHZ+yOUyr6B+PkX+Dr2ampd8TNw4VbUSqtHJqDDyEe4ODkIIGST+oOLocAiZoJ7QhQCO+phq5gaRkN8Y-Pvf3bpff5Bz7P9n9f5G+6i-ow-zgFxzxEIrb-Bok3k7BbWFwOzzjHdF++ST+XOg+rzmYDY0nH7WElS1tUd+k+GWphRDJgL8pingLDyIkHT3iak6oZYAYF1aCz0pWuiLpEuyP0VAZn1VAa+GwIlutgiKB6b3TdiOpM2XMTqru1H04cfcllmj5Pw7i-xd-4NynWy44p95xfbPEP9+70gw7AyUyT8YxZJ+ETHeb3pG-eg6Ab+FMZydLNb8-07sNzxIttU3N28K5qvjC0PRIgbb7-hjpFAjVgo-5WKYLHUY+ZS9NnhNHRON594jLFZGdwuL1DuAvsqMsF-Pme4olOKLzv1JzpXUi9XitzW6nOLyvR--E0zhAqe46-Gn6OMyz6TykIMfQlrvmEKnUja2ogWHBalDw8Adcb7IFi4fIeJPhh60kTf]'
     text: |
-      自分と全く同じ見た目の模倣体が8体出る。
-      自分の模倣体がどの方向に出たかを覚える。
-
-      模倣体の位置で、出させる攻撃が決まる。
-      ・A・1・C・3 の模倣体: 円
-      ・B・2・D・4 の模倣体: 頭割り
-      各自、自分の模倣体の位置から「出したい攻撃（円／頭割り）」を認知する。
-
-      ボードの出現順は、1・2・3・4（斜め）→ A・B・C・D（十字）。
-  - title: '初期配置（基本散開）'
-    code: '[stgy:ahgqfuxQ2m4i5huNmvhIitZjJEBng-F0NHt18j5w9+NiY6Ld+7zLJk-Zlnhth20daRpa4RZsadJskwqQl6DgbB0wWoqrRVsXruuYEur7-TargxM0A7bMLqR6GZ8R1Q5DzXtoSdkZf+mHGYUYtnnnBNQaMhIoYUJ6LbYjEE44MJjsQLpEVk55M-UaGoFAld7HuXMhsJ008pnvDwgcMaFgtpOM-dSkJonj6yewiUG71+l0uQKbFqMpjkA87lFi+aH8HBIdvKCy859BaeNlvJAjcJ33NToV-zpB5lzzf4Xx5UHmpxNCUjRKQh71gecmm3SEukNHjsXSb3nRgmXrFup-l1fV0l6pTLa4IVJkRfBikA95-m+IWQ4gEUcR0QfkUvq4sHp+RQKBZv-ck37QAySrmBaeQ6rxCrH0krXuQScUDorl3vJr0qszu0WG9dHVXp5rfdQ5OgGnfbJ2Bp8eBZ2vWh3FK7YP+l7g2NBFPLhbvzqsHEgusE5p9TUPNTc9ThkWG8IMkha3LrVkOjQy]'
-    text: |
-      ※ ボード図は旧方式（模倣体の方向へ散会して A・1・B・2 組／C・3・D・4 組に分かれる）のもの。下の配置とは異なる。
-
       特殊な基本散開で、対角側に同一ロールが来る。
       ・西組: MT（南）・H1（西）・D1（北西）・D3（南西）
       ・東組: ST（北）・H2（東）・D2（南東）・D4（北東）
       対角ペア: MT–ST／H1–H2／D1–D2／D3–D4
 
+      自分と全く同じ見た目の模倣体が8体出る。ボードの出現順は 1・2・3・4（斜め）→ A・B・C・D（十字）。
       MTチームの頭割り担当と、STチームの円担当だけが前に進み、ボスのターゲットサークル（タゲサ）内に入る。
+  - title: '各模倣ちゃんで発生させたい攻撃の形'
+    code: '[stgy:aEn7z8RsiA1L7sl32DEcLjc0x8qB8WMbAsvuqCSiqgqmOf2DDr3LkjD+vNYDEzjtGuZHGBPVUkicxBBukEUbUL655j21bmoFgOpDzdK8+zonCnqz0jFUww8wSDvDE2XzQpk5O2rtk8yCLIeHqsZh0LY5J0HiCwUi0tjRwP1fkMBk1PIyi82Hhsac953DaFb15JPNJoqATqIg9K1yIQwPt-hei2SLdJ9iFA7zD5AyW7+IKQwje3e6e8CmkLzwBGbfqgenTxYQ93XJ9F7txEcfV-pRWsdsavzYi11kJRcW]'
+    text: |
+      模倣体の位置で、出させる攻撃が決まる。
+      ・A・1・C・3 の模倣体: 円
+      ・B・2・D・4 の模倣体: 頭割り
+      各自、自分の模倣体の位置から「出したい攻撃（円／頭割り）」を認知する。
 
-      タゲサ内に入った人数で判断する。
-      ・8人: タンク同士とヒーラー同士の2組が交代する
-      ・6人: 対角同士が一緒に前に出た組のうち、優先度（タンク＞ヒーラー＞遠隔＞近接）が最上位の1組だけが交代する
-      ・4人: 交代なし（対角ペアが一緒に前に出ていても交代しない）
-      ・2人: 外に残った対角ペアのうち、優先度が最上位の1組だけが交代する
-      ・0人: タンク同士とヒーラー同士の2組が交代する
-
+      タゲサ内に入った人数で交代の判断をする（表は概要を参照）。
       交代後は両チームとも、円2・頭割り2のライトPT構成になる。
+  - title: '動きの例: 6人ケース'
+    code: '[stgy:axpuXax4FtnfgYNq0KxOfTyVaVm5wp5LFu6crP5gPh-cJRPNtx578hT4THadSN7WmtT2wf9qXpHUl0pxxWm4fTnrQw6HTwsopAw-fCtr6FLzWU+d+AFRkmbCjM9gm8wZfywS8+WFJ0KySEWGFCC+Ww0myKA7KH6ex3kMbk+-T8GoRbyZT7c2E0VP7Jgvcgq8dhXfHgPQLvdoKFtrJ+eSZ9d-vGH7UiK4glwYsKIZ4al0A6Ettl9FCMoLii-ccHsaZwtntS-n4sGxcna6fRWY3SDnzvvmXERgHJdmdpESDtEbYgr60OD7zTtLuzZm3nlaU-Nw1K7SOULLM8hsGqo7Z7a5MTrb4Wsyzu72AbUMKmzDE77rgA7qZ3IkSU6M-NQw9mDdVAByEkp5z-yQlQl1E0sYHSeyCNzpJ2qz+EYeB9e38g+6xndwmWKBvX+0N5SfE1tyrrFwkKGa0IsFU-3fEzR290qiZvO6o-SB8XiSkaHdLx6VmpwPqg]'
+    text: |
+      タゲサ内に入ったのが6人の例。
+      対角同士が一緒に前に出た組のうち、優先度（タンク＞ヒーラー＞遠隔＞近接）が最上位の1組だけが交代する。
+      この例では、ヒーラー同士（H1–H2）が交代する。
+      交代後は両チームとも円2・頭割り2のライトPT構成になる。
   - title: '分身体の出現順と攻撃パターン'
     code: '[stgy:aWNVarKso3oTECOsYxPIUnynipqrWMNrole9ztslrFMD3O16V4IT-CkQsOxq-7Gt46fhwamhrLLkavL8OnUAWLlbdxDyEKa01GVbvLLO51xKkU39rMgrUb3ky01lFY3HgvPPXM4vpDAtRRuA2l4TKEKgI6kp7X9zpEULH5fwCsamT1E5Q68ElZqCU5EED0g32mQQpN05eqWd4TxltXDQtxECTF5-nSkgl-Qrl6cj5F573atDILXl61mAi6pZDG6YtHlfQnrdrUMg9O++tE3fFhNtHacVuZdxJsHTpafFqhX9g0gA0hyS+s-dwuSibgAPPBWKBRdKTtyk3CZPZh9irxCjQXqJvetzDpcnTmtvmh9VczqyTmiAs-KrvPozgg1MOZiUlKXXgL4fydgNg-KfC+DYRaoz4XKgd8xSoHF7DM911HcgtL8z2k2liJCdQlaE3aq+86I1utlCQKiPd6-p+5+d2pU901u44EmqTcNpheJn9wREKrbMsPKVI7p1EBZ+Ze-r6-63+TjLz2-gwFZNuw82OjQXCZJ+N6g3saAoTECsCgHjPudb0spITIXqStE89yUMpENfhKgtKoKfWZ4D56NdhPK3y1RSadu9BOOcKtw-m]'
     text: |
@@ -93,7 +88,18 @@ steps:
 - 分身体は A・C → 1・3 → B・D → 2・4 の順に2体ずつ出現し、処理もその順でペアが同時に来る。
 - 模倣体の位置で出させる攻撃を固定する。A・1・C・3 は円、B・2・D・4 は頭割り。
 - 初期配置は対角側に同一ロールが来る基本散開。西組は MT（南）・H1（西）・D1（北西）・D3（南西）、東組は ST（北）・H2（東）・D2（南東）・D4（北東）。
-- MTチームの頭割り担当と STチームの円担当だけが前に出てタゲサ内に入り、入った人数（8／6／4／2／0人）で交代する組が決まる。交代後は両チームとも円2・頭割り2。
+- MTチームの頭割り担当と STチームの円担当だけが前に出てタゲサ内に入り、入った人数（8／6／4／2／0人）で交代する組が決まる。
+- 交代の判断（タゲサ内に入った人数）:
+
+| タゲサ内に入った人数 | 交代 |
+|---|---|
+| 8人 | タンク同士とヒーラー同士の2組 |
+| 6人 | 一緒に前に出た対角ペアのうち、優先度タンク＞ヒーラー＞遠隔＞近接で最上位の1組 |
+| 4人 | 交代なし（対角ペアが一緒に前に出ていても交代しない） |
+| 2人 | 外に残った対角ペアのうち最上位の1組 |
+| 0人 | タンク同士とヒーラー同士の2組 |
+
+- 交代後は両チームとも円2・頭割り2のライトPT構成になる。
 - 線取りは西組が西半分（C・3・D・4）、東組が東半分（A・1・B・2）。頭割りの2名は、東組は A マーカー、西組は C マーカーから見て一番最初の頭割りマークに集合する。線はしばらく受け渡し可能。
 - 処理場所は検討中。ボード図は旧方式のもので、説明と食い違う箇所には注記を入れている。
 
