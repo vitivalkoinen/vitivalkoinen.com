@@ -1,0 +1,5 @@
+---
+title: '安全地帯の形（2）'
+code: '[stgy:al2heBi5fyz4oUYjt9YRRrYWkDGF4iMqgLbealmFPimI3kYwbXQyUSD5QbzZuMuWY3xyhMaEvT7Efqad2+ZgRxkffk5mUmM3i+8DGYIz595KQCP-INwIifaliDxMsHuIYmsWYEvV42rG1Tt2UHvRpRF8m8kFyjKNivujyPdcQha0FZyStu3MhN-q1NeJzMfQ2plikJ7c3EP0wdxVC959PqxkqRA2+IN+1LSVzT9bYUaD8T7UYmg8Pcse6j7kxqr8wJEq2qR720TBdqsuqS9vCHm1vE+xXvx0ktl4DMjJv+CbwWIa9j5sTjhboRLc48LyCGGqICx7VdYpi]'
+---
+（説明は後日記入）

@@ -1,0 +1,8 @@
+---
+title: '動きの例: 6人ケース'
+code: '[stgy:axpuXax4FtnfgYNq0KxOfTyVaVm5wp5LFu6crP5gPh-cJRPNtx578hT4THadSN7WmtT2wf9qXpHUl0pxxWm4fTnrQw6HTwsopAw-fCtr6FLzWU+d+AFRkmbCjM9gm8wZfywS8+WFJ0KySEWGFCC+Ww0myKA7KH6ex3kMbk+-T8GoRbyZT7c2E0VP7Jgvcgq8dhXfHgPQLvdoKFtrJ+eSZ9d-vGH7UiK4glwYsKIZ4al0A6Ettl9FCMoLii-ccHsaZwtntS-n4sGxcna6fRWY3SDnzvvmXERgHJdmdpESDtEbYgr60OD7zTtLuzZm3nlaU-Nw1K7SOULLM8hsGqo7Z7a5MTrb4Wsyzu72AbUMKmzDE77rgA7qZ3IkSU6M-NQw9mDdVAByEkp5z-yQlQl1E0sYHSeyCNzpJ2qz+EYeB9e38g+6xndwmWKBvX+0N5SfE1tyrrFwkKGa0IsFU-3fEzR290qiZvO6o-SB8XiSkaHdLx6VmpwPqg]'
+---
+タゲサ内に入ったのが6人の例。
+対角同士が一緒に前に出た組のうち、優先度（タンク＞ヒーラー＞遠隔＞近接）が最上位の1組だけが交代する。
+この例では、ヒーラー同士（H1–H2）が交代する。
+交代後は両チームとも円2・頭割り2のライトPT構成になる。
