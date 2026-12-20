@@ -42,19 +42,53 @@ steps:
       攻撃は次の2パターンのどちらか。
       パターン1: 頭割り → 円 → 頭割り → 円
       パターン2: 円 → 頭割り → 円 → 頭割り
-  - title: '線取り'
-    code: '[stgy:aEka4WuIfB1L7slEPTEWLmWk+E7bA0WX5DiN4mrzMB7M1KeVkESD++CRGWtuICFsUepDlj1WlMlX5xkJ5KjyHmiV20HyLqFfwR4xFotFQvd1McAliWJ4i8lIlxHguLFXItH4aVSIySSCFzPDbo1ku7X7l4ITAlJaNyzsbGngxtOJkCMWbRMuNdVW3c0wVnP0X20YW8oCEPVKcyV7mzpmKtuRSzTGNTTLe1hisfpI5xHseT8Cf7qh2Tf0tppwpXhgiIYcIWpDzViRoChXBJQKLf3zPwtUp9n0hbXCzadzsaJ3IYjp0EX+d3ZsoVBswAYC1UL0MkCAK4SKiq9zoTg1pwA8c95SToJxTpCxhKNRL6oYfCb0m7BRHPz8DBObQNXLGi9os5v3HXGYShtv5Orv+QQQkwQQyaEka5YDNs22s1hZHH+KVNKvqfe5SmnMHrkND+ENKWBmMEl3X2aNlyRaSXh8MvB9D3NrDjuu42qUmmLa14gqEsE8naF2YCjGB59hx3gZhZ5-o8y-n6Mk39qOm4z3Ozy1ySrhDymT130sxKahsNtSrbabAJlg2umPKy5DL2+gU0z0sDX5k0dZ0S2MKmVQUMYtTpUGzGzhIMvc]'
+  - title: '線取り例（6人）: 直前準備'
+    code: '[stgy:ad5ApwjqwTC9FrqWe1QLjx4d9ZP9kWwExDCfKrI8GW-pBI6sAgOfO80bo4-h3oUzHEj2cpmCE9DgQuhQYUrU2KI0i7vO4YyLuXd54GtjruC-CoevoMqogDSPFsI19vm2ORUVRl6HxGKqhBTDYYLe5c0Hsk6r8s5-hnxRimJBgA98Tga3hKsoomYqAj-waF9khNQTlT0zZMr8sUJekPSdtr4aDalSscFpZlFftrL0AsqI4pNllQZFP5oQcWBc5chd-e9jpIpSTu85dtSAqknH+AuHq7IBGqKyvcqcWMsPIKgtGfokrj6j5OOMviIooqlrxnvu0pe1WxAeJLkUb8e1q+D0z3fNWnHbcAEVAMFjepOYllK3-hgEq2wLzktj7vd5D+Di0nPGz69RhzpQY23I2EOevu4KzmLD47FX6B+WsnSL-3LDz2rFj0lmfbj1]'
     text: |
-      ※ ボード図は旧方式のもの。新方式とは線の割り当てが異なる。
-
-      西組は西半分の線（C・3・D・4）だけ、東組は東半分の線（A・1・B・2）だけを取る。
-
-      線の割り当て
-      ・頭割りを取りたい2名は、東組は A マーカー、西組は C マーカーから見て一番最初の頭割りマークに集合する。
-      ・タンク／ヒーラー＋DPS のペアなら、DPS が別の場所へ移動する。
-      ・タンク＋ヒーラー、または近接＋遠隔のペアなら、近接ジョブであるタンク／近接が移動する。
-      ・円範囲も同様に割り当てる。
-      ・線はしばらくの間、受け渡しが可能。
+      散開したまま、真上の分身体を見る。
+      真上が欲しい攻撃なら取って待機、違えば前に出る。
+      赤丸は円範囲の分身体、青バツは頭割りの分身体。
+  - title: '線取り例（6人）: 円→頭→円→頭 前へ'
+    code: '[stgy:avoaIxGLbVhegNnOWr5dKpnB-i13exLPg5pSKwiofXKw8gL6mgiCJDA0mO0IUoDTJQYbaVB7pHwjq7y3zL6zfw1QcZ029eigjtt-kY8prPir3p+NqrVmjXC6XDgw404yNcw6R4Gg4kHJPjkWb+Rr3DLBb+fg3g-Cr0cA5mnZNsUFENrS4eSa4Ad14iYl+yYPuSGdYSHjxCiJYm4chF9mm6FobjwJdXz30mNhaKjL9e2lDbA9P+zx9OO+GG35f8MNmhv83qtH+Hte5Wgj9wRZszWBBr+v32k-6ciWD+Fm+QRwjXLjs0sQppuPwVkhP8o0wJyS5w3wgcg1RJn+j1fYZsgduERtT1dZZ6fn8aDoAYZQusQRFVya5f2ih2svicoP7be28SMotrWIDghdbeTmsn1oueL-7bwQ1d1ohj9GtUNjyAIMb0utajOnoMqrEZ0l6rUmCDjrPzd43caxpZBEaIFB8yR77]'
+    text: |
+      H1とD4が前に出る。
+  - title: '線取り例（6人）: 円→頭→円→頭 入替'
+    code: '[stgy:amh2sNsEc8dyI-BnvzPS4HB7faTVyrPxIAHJ4M9h0U4MjIPE5I9NaFemM-wSJhM9LhvVG2mjE9Oh6trXCM49XlDJyV-ecHRAgeC5Qng7HtKZKX+6D0HDfnu8G3sWbfp7rUplFXBtd8KstCVxTS0lEL4xQV9djePLSf0fq8guNvD4W8hxW6BpDw5v3UHX1bKl1FTX7pHevY9qE8nG6TmH9wKx7gW6XSENMIkqoAmGmtH0+JBBez7bH7BruUPuNy+J91YElmoADl23e3xAr4ks08VTQLrVm2+Fd6LBFwJK0UQygkrQKTpeHWHsDTLP5kor-1xOzkN69k-T1kvg5hj6sHvIbwJj0Bm7oOREogBpjQw-b8+lwqCDqnLsONIESv+lf1pbOshg-2yfp4TxqwuHwEtdaUtuHdelYWfRRKuna3+vu1+gWFjKtZxScKt-XGJYg1bzsE5u]'
+    text: |
+      前に出たH1とD4が入れ替わる。
+  - title: '線取り例（6人）: 頭→円→頭→円 前へ'
+    code: '[stgy:ad6oUmAyH5C9FXqdemQLjx4qZZj9FW97B-sBqTRPlssR3k11Y+0GIHBVqfveIypULh9x5FTftrD1PPHzEo9pJESP7fq0vVdpVyd3sF6xowkIJg-lDxASAMTdxWxgCwr6lrNjR9KNn5iU2+V5OTA5Yzktok2wKdQOfFWbh+JppCAyIGR+O0aHeAJyCIP0XuHIH-i--YQpNrvhQhVN2Z7u0CE+BWeZOM-8dhdggtq26NTJsw9ArSvKszsJFfdkSyxOzfRsqux1yivvOprbyOfj7-BKQJuW2SGiAO1+OO4BeVp0R8gx7oxe5+XRBRfGCs96hVwegpN0Awzbt83yiXmJoqw806n3xYk8nOmCZEjt5cXjKCdwEJ2OBTSnv8C+5-8brpu6fBPJLBfGu3Kwzv3HD-zEWIXPyO+uK+w1Ni0Cgehp0y+zbM11QlIscEBYoBYi-1GsiPMuC+7CzRAOn9YfP9ha5nNU8gCnhW1zC]'
+    text: |
+      西の4人全員（MT・H1・D1・D3）と、東のST・D2が前に出る。
+  - title: '線取り例（6人）: 頭→円→頭→円 入替'
+    code: '[stgy:adv4Zed1H5C9FXqWe1QLjs4qIGP9dW94GwW0x870S7+I7PrWqiF+0Boxr6lN6HLL9N-15aRLCcQh9yTnhQF9NoQCm1gyGOwlJtjRgl8zytUW2xEPHcv2JOG1Qb69C065FaKc87uE6l1STagXG1-hgYsdb96HtP4N48IbrXdttMjQg05bd6jLY5KBNBoF-GDjMLCL95tRSj7-kDlk1xXBENT1N7vHeotiEbqF6L7VivXOJka0tIdTpbevUwshbVF40EstnnqbqtZ-zHAckb4B5zNWzt5vyDvY8jhgxddOEpt9Qo-MecL-f8olhn5elZ-jX1l4xO0Tv9BOB-ufc-btQ9jng3OztTm61gGgTQsAKF2YLyiRXiTXmrpEOj9WdL9cwTverJu9JxLsjoPWNko-k5b4cmW1822v5ASCNY6nKQbQTE+T1O2OqGt5eCrSBRv5NMmnb1F3lJxz9f1Rvb]'
+    text: |
+      MT↔D3、H2↔D1、ST↔D2が入れ替わる。
+      H1とD4は線を取ったまま待機。
+  - title: '線取り例（2人）: 直前準備'
+    code: '[stgy:ad9+9ZvqwTC9FrqWe1QLjx4d9ZP9kWwExDCfKrI8GW-pBI6sAgOfO80bo4-h3oUzHEj2cpmCE9DgQuhQYUrU2KI0i7vO4YyLuXd54GtjruC-CoevoMqogDSPFsI19vm2ORUVRl6HxGKqhBTDYYLe5c0Hsk6r8s5-hnxRimJBgA98Tga3hKsoomYqAj-waF9khNQTlT0zZMr8sUJekPSdtr4aDalSscFpZlFftrL0AsqI4pNllQZFP5oQcWBc5chd-e9jpIpSTu85ut3+Lk0fP66Hq7I-8gycZzqcWMsPIKgtGfokrj6j5OOMviIooqlrxnvu0pe1WxAeJLkUb8e1q+D0z3fNWnHbcAEVAMFjepOYllK3-hgEq2wLzktj7vd5D+Di0nPGz69RhzpQY23I2EOevu4KzmLD47FX6B+WsnSL-3LDz2rFj0JW1bj1]'
+    text: |
+      散開したまま、真上の分身体を見る。
+      真上が欲しい攻撃なら取って待機、違えば前に出る。
+      赤丸は円範囲の分身体、青バツは頭割りの分身体。
+  - title: '線取り例（2人）: 円→頭→円→頭 前へ'
+    code: '[stgy:adjlVRIyH5C9FXqdeRjLjx4qZZj9AWtf3ZtyWct12uS23vgSbK+pigOvjOmsQcKreu9xUA8pArM1MQevZEGpjN1hQObkmCA7hiB57fFnRFk4k5KbPUvceG2OxwGXuOFuoRlYxPJQIb9MYRs8PQr22fIqZIbgUr5TRm5-WHUeiOBxvGNAachv8tMoqL0YEOvVvpPdcZdcfzQ49nAqkUNpaw4JtMDseCRAjqbL8e4tYxB2Y3AgQBOfOlZmbeHd4Fvn8whDK+IIktEFEmk9pDaV0DTPMXtmWYkOzioMLto+GmXRotNgBQmeool7SSPi-+jagnIWnLMU0qeoaMdYKbEBwYyq7dgJHaXm-bvlHOBBiaSQoZu0xVj5RHnTiSDaHv0gVOEYtsbzLmKm44Nq7u5zmCMyhgRQ1k1DVZZpmYEcdW655mm4lW+-wNxwRfZ8ny0PLigmpIVBtQda179nBIhzzXAZL98zKk0XT9UBz1Xx8uMvPr35Tw]'
+    text: |
+      西はH1とD1、東はH2とD3が前に出る。
+  - title: '線取り例（2人）: 円→頭→円→頭 入替'
+    code: '[stgy:adLk67b1H5C9FXqWe1QLjx4dZEY4nvNs+tPstE+jW1urySn+KOy+a5LTalF9PakxYkiY3gDbP-D1fDnFqSECt1aYOb9Txlo+nxkktN8qW7z+vDnCIJ7cdFg8jxGc-dXmjyXFifutMLzz0OUSmE15w6IQV+n732xuVP2Go01in-p+1qyx8e4FRMgIvfLL6MypUk+Lnauyp3tmLzDfjIdVFImkok-fLpczCSq6aKlL6KLxUG9loivFI7OOYHb95tcziq55+uwmvVCINLN47g+JUc2VImHWxYzNJjx4Gq1JOvhRoGJ4LqramsLT5w6s9PQdKNwvkDmwcepKT+5XX0zVeU9bHlZF9EUyqAtTbm0-QKwe1baYZ0O-p0+SqtNEIdTR1ixZwQ3aC+z3w0tJUZ6bzdDc6qjkopWkq0ee01dop0+0+zAIxIOqjJnAillDfEaqjWBDUD1E4wodRn9Pz8TU]'
+    text: |
+      前に出た2名同士が入れ替わる。
+      西はH1↔D1、東はH2↔D3。
+  - title: '線取り例（2人）: 頭→円→頭→円 前へ'
+    code: '[stgy:adBC0nIDH5C9FXqdeNQLjx8SZIN4nzNl+D4hzPhC8zv1jj6xF48PWvzxcgakSyp7YxzZ-dxMOhoUqq4rQ39pJEUeMWOjdsp4Zic5FGEYiEMWfU7FXeqfoz7wYCEzsNkCmIIl53C-zqd-U3LaG5RDNtBPEJIblVVaOYhDpXY-JAsCNh-c5nubxM5b+EryAk-LC7XgKhQnjbcTDkWLMPuuZCjOAaPS0bDBUis207Z-bv2hSntlslodLVfIhXaRWQStLoFoqa2hsU957Bdt7LasSt0DSHNwfjEYO1rIxAau-1WN+YvPlTDiazoMGNFQ89UzGpZVr0y09KnidfTsqltvD+VB2eV71bkOiNbJ3YMWcM8eldxbiycp+Cycg8ILwgCEaBSWFfYWbWm6K3pDcm2YYcVHboCBsdIW7F-jSvnlPoAnyLPPN1Rxao3Rm3I1m9KUVtPXtRf0KLu+zGY51eW1d+Yt7PgXBotznLYU]'
+    text: |
+      西はMTとD4、東はSTとD2が前に出る。
+  - title: '線取り例（2人）: 頭→円→頭→円 入替'
+    code: '[stgy:adrBLHmfH5C9FXqWe1QLjx4dZEY4nvNs+tPstE+jW1urySn+KOy+a5LTalF9PakxYkiY3gDbP-D1fDnFqSECt1aYOb9Txlo+nxkktN8qW7z+vDnCIJ7cdFg8jxGc-dXmjyXFifutMLzz0OUSmE15w6IQV+n732xuVP2Go01in-p+1qyx8e4FRMgIvfLL6MypUk+Lnauyp3tmLzDfjIdVFImkok-fLpczCSq6aKlL6KLYUl9loivFI7OOYHb95tcziq55z7JXX9txqF5593na0+1Uvk04qLN8pzxbMe1JOvhRoGJ4LqramsLT5w6s9PQdKNwvkDmwcepKT+5XX0zVeU9bHlZF9EUyqAtTbm0-QKwe1baYZ0O-p0+SqtNEIdTR1ixZwQ3aC+z3w0tJUZ6bzdDc6qjkopWkq0ee01dop0+0+zAIxIOqjJnAillDfEaqjWBDUD1E4wodRn9qv8TU]'
+    text: |
+      前に出た2名同士が入れ替わる。
+      西はMT↔D4、東はST↔D2。
   - title: '処理: 頭割り'
     code: '[stgy:aq2voj3QjRj6soZluMjnzhgL12cQqNhQBaa6quEtdQ9qMwijiwU088ZSjYrY2hcrhcxMd1vnt9p2-MlWjwoVAgYNCPsUgQdQHwIoBlKOwaK1CsFnlQ0Jg0gy0Nyv+y-uwuSiVg3866y-H8DkwpfLZ+7zY+tAn7rC3EPplTVcDN7UerX+m7Kypl5USizqowHpE0baoVtcdnk2FyaEwMFJFfK9oHlrr5zQEpUe5QsIwGUDRqRsAQCXJxQyiTe7sDgV17Nn4TgkSbiIAbOK9pBSQfLHoHlzW3UZ7QjG8tVNOnWmqulYgwluG0BLspqw3DBVVtqGooAcYNpz6d3zBhIxze3KL+qIGxin6OseA2LflyD9FOPPqWXSJP3qHm]'
     text: |
@@ -100,8 +134,10 @@ steps:
 | 0人 | タンク同士とヒーラー同士の2組 |
 
 - 交代後は両チームとも円2・頭割り2のライトPT構成になる。
-- 線取りは西組が西半分（C・3・D・4）、東組が東半分（A・1・B・2）。頭割りの2名は、東組は A マーカー、西組は C マーカーから見て一番最初の頭割りマークに集合する。線はしばらく受け渡し可能。
-- 処理場所は検討中。ボード図は旧方式のもので、説明と食い違う箇所には注記を入れている。
+- 線取り（新方式。実戦では未確認）: 散開したまま真上の分身体を見る。欲しい攻撃なら線を取ってタゲサ外で待機し、違うなら前に出る。
+- 前に出た人同士で入れ替わる。各ライトPT内で前に出るのは0名・2名・4名のみ。2名ならその2名で交代し、4名ならタンクと遠隔、ヒーラーと近接が交代する。
+- 線取り例のボードでは、赤丸が円範囲の分身体、青バツが頭割りの分身体を表す。
+- 処理場所は検討中。処理のボード図は旧方式のもので、説明と食い違う箇所には注記を入れている。
 
 処理の順番は分身体の出現順（A・C → 1・3 → B・D → 2・4）で決まる。対象ペアは線の位置の対角ペアで、西組と東組に分かれる。パターンで変わるのは、最初が頭割りか円かだけ。
 
