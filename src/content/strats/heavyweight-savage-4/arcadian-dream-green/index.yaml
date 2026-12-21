@@ -4,19 +4,16 @@ content: 至天の座アルカディア 零式：ヘビー級4
 mechanic: 後半 アルカディアン・ドリーム（緑）
 date: 2026-12-13
 steps:
-  - initial-spread
   - attack-shape
+  - initial-spread
   - example-6-players
+  - example-6-players-h-swap
+  - example-6-players-east-west-lpt
   - clone-order
-  - lines-6-prep
-  - lines-6-circle-first-forward
-  - lines-6-circle-first-swap
-  - lines-6-stack-first-forward
-  - lines-6-stack-first-swap
-  - lines-2-prep
-  - lines-2-circle-first-forward
-  - lines-2-circle-first-swap
-  - lines-2-stack-first-forward
-  - lines-2-stack-first-swap
+  - line-prep
+  - line-circle-first-forward-example-1
+  - line-circle-first-swap-example-1
+  - line-stack-first-forward-example-2
+  - line-stack-first-swap-example-2
   - resolve-stack
   - resolve-circle

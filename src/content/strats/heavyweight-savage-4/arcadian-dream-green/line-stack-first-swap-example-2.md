@@ -1,6 +1,12 @@
 ---
-title: '線取り例（6人）: 頭→円→頭→円 入替'
+title: '線取り例2: 頭→円→頭→円 入替'
 code: '[stgy:adv4Zed1H5C9FXqWe1QLjs4qIGP9dW94GwW0x870S7+I7PrWqiF+0Boxr6lN6HLL9N-15aRLCcQh9yTnhQF9NoQCm1gyGOwlJtjRgl8zytUW2xEPHcv2JOG1Qb69C065FaKc87uE6l1STagXG1-hgYsdb96HtP4N48IbrXdttMjQg05bd6jLY5KBNBoF-GDjMLCL95tRSj7-kDlk1xXBENT1N7vHeotiEbqF6L7VivXOJka0tIdTpbevUwshbVF40EstnnqbqtZ-zHAckb4B5zNWzt5vyDvY8jhgxddOEpt9Qo-MecL-f8olhn5elZ-jX1l4xO0Tv9BOB-ufc-btQ9jng3OztTm61gGgTQsAKF2YLyiRXiTXmrpEOj9WdL9cwTverJu9JxLsjoPWNko-k5b4cmW1822v5ASCNY6nKQbQTE+T1O2OqGt5eCrSBRv5NMmnb1F3lJxz9f1Rvb]'
 ---
-MT↔D3、H2↔D1、ST↔D2が入れ替わる。
+西LPTは
+MT↔D3、H2↔D1が入れ替わる。
+
+東LPTは
+ST↔D2が入れ替わる。
+
 H1とD4は線を取ったまま待機。
+全員、自分が何番目に発動するなんの攻撃を取得したのかはしっかり覚えておく。
