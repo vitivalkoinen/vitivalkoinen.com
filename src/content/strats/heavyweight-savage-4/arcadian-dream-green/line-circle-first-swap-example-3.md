@@ -1,6 +1,0 @@
----
-title: '線取り例3: 円→頭→円→頭 入替'
-code: '[stgy:adLk67b1H5C9FXqWe1QLjx4dZEY4nvNs+tPstE+jW1urySn+KOy+a5LTalF9PakxYkiY3gDbP-D1fDnFqSECt1aYOb9Txlo+nxkktN8qW7z+vDnCIJ7cdFg8jxGc-dXmjyXFifutMLzz0OUSmE15w6IQV+n732xuVP2Go01in-p+1qyx8e4FRMgIvfLL6MypUk+Lnauyp3tmLzDfjIdVFImkok-fLpczCSq6aKlL6KLxUG9loivFI7OOYHb95tcziq55+uwmvVCINLN47g+JUc2VImHWxYzNJjx4Gq1JOvhRoGJ4LqramsLT5w6s9PQdKNwvkDmwcepKT+5XX0zVeU9bHlZF9EUyqAtTbm0-QKwe1baYZ0O-p0+SqtNEIdTR1ixZwQ3aC+z3w0tJUZ6bzdDc6qjkopWkq0ee01dop0+0+zAIxIOqjJnAillDfEaqjWBDUD1E4wodRn9Pz8TU]'
----
-前に出た2名同士が入れ替わる。
-西はH1↔D1、東はH2↔D3。
