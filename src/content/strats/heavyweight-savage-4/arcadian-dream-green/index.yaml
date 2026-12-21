@@ -15,9 +15,5 @@ steps:
   - line-circle-first-swap-example-1
   - line-stack-first-forward-example-2
   - line-stack-first-swap-example-2
-  - line-circle-first-forward-example-3
-  - line-circle-first-swap-example-3
-  - line-stack-first-forward-example-4
-  - line-stack-first-swap-example-4
   - resolve-stack
   - resolve-circle
