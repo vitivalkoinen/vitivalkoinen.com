@@ -1,12 +1,16 @@
 ---
 title: '処理: 円'
-code: '[stgy:aNoRptYV4iFv9LeTC+SwPQeyPYYSvIEgVfsEGqVR01CyAXK9IfGrs2loU66QWNXVx+ocX+acwu7iUyZC0CwcOwed2TSAkE36cLxW6wJhLHlqnebjLSYermjH+DO7v5tIVwLERHiOyj0agUe5D2tZ+ZO-cwD-SvjEzGa3VAfVVUMNLUiV-SY3J3+GAC6YIK7JDfl+1GDjKo2rXu3C3CgfjUsD1SgXdXVu2AMuiuVOG0eFii7+aPjHT8ejgHUD1tUg2J3c7+lsSCBP96m1v2GcbabZfzVeG0fBfbivzJGTFBX0SVE3KL+W8NKPjqpN98YCLVikKMoXNS9XUJSoNTIc]'
+code: '[stgy:aQiA+EZlPmPJ5BV3MuH2v7K8f4-qQb7woe3XrALYabLmYBBpTtXSI+qd0Jx1GnbHosNKwkE9k2Id5rHm2W+m8YeN1KsJ3JpjwoS7R8AWHfQXwxakPx2l-3uIxxzeT1D5NMrUTZDejbaf8FyMo2XxsJ8+dYaoAy9tib9k5DZ-7HUnparEkRq-y3DFnP-yPHkFyIGc61hIMN58aQAgRXmUf1xMj2lvqNVACKxNqhbpxtrK06NDnNFAKJAe1xB4xqAZOpgzNTad6rszp+v1jl8kAU8JjqYvMsvF1etCImX-ENT7eVy-ru9f+m8znf5ms2H67QTt1nTijIk0GepGxVkTtbSNYNKA72yJ+rKSEu6vxb8rfRAW9EukiIg4lROO7MRNEeNSQcYsJpkH3kpFXKQnwd]'
 ---
-処理場所は検討中。
-※ ボード図は旧方式のもの（A／C 外側での誘導を固定としており、新方式と噛み合うか未確定）。
 
-円の処理順は攻撃パターンで決まる。
-・パターン1（頭割りが先）: 処理2・処理4
-・パターン2（円が先）: 処理1・処理3
+何番目の何の攻撃の線を取っていたかを覚えておいて、
+円範囲であれば以下のように処理する。
 
-対象は線の位置の対角ペア（西組・東組）。円の対象者以外は円から離れる。
+西LPTの円範囲処理 ⇒ Cマーカーの外 フィールド外周
+東LPTの円範囲処理 ⇒ Aマーカーの外 フィールド外周
+
+対象は線の位置の対角ペア（西LPT・東LPT）。
+円の対象者以外は以下のように処理する。
+
+西LPTの円処理以外 ⇒ Dマーカーより西側
+東LPTの円処理以外 ⇒ Bマーカーより東側
