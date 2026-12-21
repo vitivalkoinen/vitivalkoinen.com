@@ -1,9 +1,17 @@
 ---
 title: '島ごとの分け方'
-code: '[stgy:asNhB-zfkVUFxls5wLsqFjdukvHuRU9dq0qPtt6SlFUOw1dn+NWmuthRCLya09byA+yRZTl6NFeursuvDVADYM678ZA33V5XV0haQn5oM5k5rRJ3MlIclK6FGFzWfb9LivIaMlip7OJfIE+nZE2fOt3ABwUyHzIQTYkZmsLrICCb2JhrE-GyLDNqyqaVjVu3I5wf50ChaIiMtdJ7dJMKTabEKEL8oku3TqDoRxItgqEPtVpL0+5tTgbHatvELTGTlE2B0Yc1ToAJB+v40GZW+YgYeWyaVtkG6cfARjopdoRoTlAB33vl+JDZN+-qk8MMJzFDs89ZUaqUtqR5LUCQ4AsgOrxDX0VLSuO0S9RshgPRgZdycfMesilX]'
+code: '[stgy:aM31tfOqncLSaNMutfXES+VEP4p0Zxg11UVqAZoP+RDQc07QEBPRqIC81QHmS96JTLwrlFNqRe37uaJ0EyutQlzqYnFxnT6BxAeHhucurP2qiTtqmRdwXJZcP+VMwGtSveYdeLJGAgi3TKTeTptJ7qJEADHCXx1Vm1K58JARjYRVsCtINrP197CKnWFRSkTjOx6oWreQwhmzmQdaEKK2JPTUdgZApvvCQ+jTb+8pIwG0oKEOotd69xIRfAeOQPh9kn4L+++DTdoZeRT6jZRUQByDEEVzDy-pQkC+H8abiAqSe2TybeDyjf02wqXhvvvtHi6G4WrGMiPBc9gTQpLqYp5A1as8Bvtv6q5MWIRM0CbL+qvDyUg-iR]'
 ---
 青の世界ではフィールドが東西2つの円形の島に分かれ、各島に属性付きの隕石が4つずつ出現する。
 
-4人ずつに分かれ、各島をライトパーティー構成にする案。
-・西の島: MT・H1・D1（近接）・D3（遠隔）
-・東の島: ST・H2・D2（近接）・D4（遠隔）
+・西の島: 西LPT
+・東の島: 東LPT
+
+受け止めるべき隕石はまだ確定していないが、
+後続の「アルカディアン・アルケイナム」を処理するために
+暫定で以下の隕石の真下に入っておく
+
+タンク ⇒ 北側のボス側の隕石
+ヒーラー ⇒ 北側のボスから遠い隕石
+メレー ⇒ 南側のボス側の隕石
+レンジ ⇒ 南側のボスから遠い隕石
