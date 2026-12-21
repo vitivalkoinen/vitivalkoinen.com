@@ -1,0 +1,18 @@
+---
+title: 'THにアルケイナム: 入れ替え例'
+code: '[stgy:as6BAgdqUbUFce5EP8ddk9BwO7PluB4KyJpgbBw-G1uByal42Ag0p-zRIW4R3nJ+m-PQjQbX1-4Nafrgf7IP5GaMu+cnpzsFIH2BfRTZTfwztgfmA6G7Rm6GBU9G3luBvtafzKVMEsvNR9c+9hMVt5oCk-aFGLGb2INz237nNx7No9SbiiJINOsp-MNJSlUm-+j4ZqhDEZydVK9N2AP-H0VPUUjMFFnlk30sRPoRU59QsExlf85FUwxkiQTuyLxB2tahLPhiwqR73x5HgyjzfCAoc59ISI0tt3ekbLlhwBo5WwLWyeiAFI7g6JUgXcJLcm0E5nKOL-feojjEuA18taWbK9l6umPP69X3sJWTV+rcR2ebg0QAH5UeSTlUfGxTpAjNIbtv8ZYf2YrAVAXIOwAtWhmxEXjJifCZRbZER82MVTvZPDDxS1r40wkuLrMnEBTNHd2j9nt83cRgnEiSAyIvPWZ1Ldy2gv-ZtHUSr0mB35CwZhx-ahinVGmX2vay4BZkE6rjrH33Q1DK9s02Az2TscQiXOA+hnurmROfBLs9gFjxOq6XZ5oN7hIkZekmi2kcXVJpAwOvDJ6gwfBCOADpF6ExF4bc]'
+---
+アルケイナムがタンク・ヒーラーに来た場合の具体例。
+
+タンク・ヒーラーには光属性耐性低下が付いているため、光属性を含む隕石（光+闇+雷・光+風+雷）を受け止められない。
+そこで、光属性を含む隕石の下にいるタンク・ヒーラーはDPSと入れ替える。
+
+入れ替えの相手は必ず次のペア。
+
+・タンク ↔ メレー
+・ヒーラー ↔ レンジ
+
+この例では、
+
+・西の島: ヒーラーが光+風+雷の隕石の下にいるため、火の隕石の下にいるレンジと入れ替える
+・東の島: タンクが光+風+雷の隕石の下にいるため、火の隕石の下にいるメレーと入れ替える

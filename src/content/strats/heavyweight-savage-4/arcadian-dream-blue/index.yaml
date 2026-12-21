@@ -11,5 +11,5 @@ steps:
   - arcadian-arcanum-tank-healer
   - arcadian-arcanum-dps
   - meteor-types
-  - meteor-pattern-1
-  - meteor-pattern-2
+  - example-tank-healer-swap
+  - example-tank-healer-catch
