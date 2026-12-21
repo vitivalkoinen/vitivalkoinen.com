@@ -1,4 +1,6 @@
-// StepPlayer のクライアント側処理: 1 ステップずつ表示し、前へ / 次へ・← / → キー・#step-<番号> で切り替える。
+// StepPlayer のクライアント側処理: 1 ステップずつ表示し、前へ / 次へ・← / → キー・#step-<番号>・#<ステップ名> で切り替える。
+// ページ内のステップへのリンク（説明文・概要に書いた #step-<番号> / #<ステップ名>）は、再読み込みせずにそのステップへ切り替える
+// （docs/specs/02-strat-pages.md「ステップへのリンク」）。
 // JavaScript が無効なときは全ステップが上から順に並んだまま（docs/specs/02-strat-pages.md の機能要件 1）。
 // 切り替え時は図（ボードのカード）だけをクロスフェードする（docs/specs/02-strat-pages.md「ステップ間の遷移」）。
 
@@ -7,11 +9,26 @@ const STEP_HASH = /^#step-(\d+)$/;
 /** 図のクロスフェードの長さ（ミリ秒） */
 const FADE_MS = 200;
 
-function stepFromHash(count: number): number | null {
-	const m = STEP_HASH.exec(location.hash);
-	if (!m) return null;
-	const n = Number(m[1]);
-	return n >= 1 && n <= count ? n : null;
+/**
+ * ハッシュ（#step-<番号> / #<ステップ名>）が指すステップの番号。どのステップも指さなければ null。
+ * StepPlayer.astro の inline スクリプトの開始ステップの判定と同じ規則。
+ */
+function stepFromHash(hash: string, names: readonly string[]): number | null {
+	let decoded = hash;
+	try {
+		decoded = decodeURIComponent(hash);
+	} catch {
+		// 不正な %xx はそのままの文字列で判定する
+	}
+	const m = STEP_HASH.exec(decoded);
+	const n = m ? Number(m[1]) : names.indexOf(decoded.slice(1)) + 1;
+	return n >= 1 && n <= names.length ? n : null;
+}
+
+/** 同じページ内を指すリンクなら、そのハッシュ（#...）を返す */
+function samePageHash(a: HTMLAnchorElement): string | null {
+	if (!a.hash || a.target || a.hasAttribute('download')) return null;
+	return a.origin === location.origin && a.pathname === location.pathname && a.search === location.search ? a.hash : null;
 }
 
 /** フォーム部品の入力中は矢印キーを奪わない */
@@ -30,6 +47,8 @@ export function initStepPlayer(root: HTMLElement): void {
 	const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
 	const count = steps.length;
 	if (count === 0) return;
+	const names = (root.dataset.stepNames ?? '').split(' ');
+	if (names.length !== count) throw new Error('StepPlayer: step names do not match steps');
 	const list = root.querySelector<HTMLElement>('[data-steps]');
 	const prev = root.querySelector<HTMLButtonElement>('[data-player-prev]');
 	const next = root.querySelector<HTMLButtonElement>('[data-player-next]');
@@ -112,7 +131,9 @@ export function initStepPlayer(root: HTMLElement): void {
 
 	root.classList.add('is-player');
 	controls.hidden = false;
-	show(stepFromHash(count) ?? 1, false, false);
+	show(stepFromHash(location.hash, names) ?? 1, false, false);
+	// #<ステップ名> で開いたときは、URL を番号の形（#step-<番号>）にそろえる
+	if (stepFromHash(location.hash, names) !== null) history.replaceState(null, '', `#step-${current}`);
 	// StepPlayer.astro の inline スクリプトが付けた初期表示用の属性。以降は hidden 属性で出し分ける
 	delete root.dataset.initial;
 
@@ -133,8 +154,25 @@ export function initStepPlayer(root: HTMLElement): void {
 		}
 	});
 	window.addEventListener('hashchange', () => {
-		const n = stepFromHash(count);
-		if (n !== null) show(n, false, true);
+		const n = stepFromHash(location.hash, names);
+		if (n !== null) show(n, true, true);
+	});
+	/*
+	 * ステップへのリンクのクリック: ページを移動・再読み込みせず、その場でステップを切り替える。
+	 * 新しいタブで開く操作（修飾キー・中クリック）はブラウザに任せる。
+	 * プレイヤーの外（概要など）のリンクなら、切り替えたステップが見えるよう操作欄の位置までスクロールする。
+	 */
+	document.addEventListener('click', (e) => {
+		if (e.defaultPrevented || e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+		if (!(e.target instanceof Element)) return;
+		const a = e.target.closest('a');
+		if (!(a instanceof HTMLAnchorElement)) return;
+		const hash = samePageHash(a);
+		const n = hash === null ? null : stepFromHash(hash, names);
+		if (n === null) return;
+		e.preventDefault();
+		show(n, true, true);
+		if (!root.contains(a)) root.scrollIntoView({ block: 'start' });
 	});
 }
 

@@ -15,6 +15,16 @@ export async function getStaticPaths() {
 const { page } = Astro.props as { page: StratPage };
 const { title, description, content, mechanic, status, date, updated } = page.data;
 const Summary = page.summary && (await render(page.summary)).Content;
+// 各ステップの説明文（Markdown）を描画する。改行 1 つの扱いは src/lib/remark-step-text-breaks.mjs
+const steps = await Promise.all(
+	page.steps.map(async ({ name, title, boardName, code, entry }) => ({
+		name,
+		title,
+		boardName,
+		code,
+		Content: (await render(entry)).Content,
+	})),
+);
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
@@ -38,7 +48,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 		)
 	}
 	<p class="copy-hint">図をクリックすると、そのステップの共有コードをコピーできます。</p>
-	<StepPlayer steps={page.steps} />
+	<StepPlayer steps={steps} />
 </StratPageLayout>
 
 <style>
