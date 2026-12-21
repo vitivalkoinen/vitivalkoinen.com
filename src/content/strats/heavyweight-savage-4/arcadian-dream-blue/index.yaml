@@ -7,6 +7,9 @@ steps:
   - north-horizontal-south-vertical
   - north-vertical-south-horizontal
   - island-split
-  - arcadian-arcanum
-  - meteor-pattern-1
-  - meteor-pattern-2
+  - island-positions
+  - arcadian-arcanum-tank-healer
+  - arcadian-arcanum-dps
+  - meteor-types
+  - example-tank-healer-swap
+  - example-tank-healer-catch
