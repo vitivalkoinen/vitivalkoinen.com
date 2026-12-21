@@ -1,17 +1,21 @@
 ---
 // ストラテジーページのステップ再生（ADR-005、docs/specs/02-strat-pages.md）。
-// 各ステップ = 見出し + 図（StratBoard。クリックでそのステップの共有コードをコピー）+ 説明文（プレーンテキスト）。
-// JavaScript が有効なら 1 ステップずつ表示し、前へ / 次へ・← / → キー・#step-<番号> で切り替える。
+// 各ステップ = 見出し + 図（StratBoard。クリックでそのステップの共有コードをコピー）+ 説明文（Markdown）。
+// JavaScript が有効なら 1 ステップずつ表示し、前へ / 次へ・← / → キー・#step-<番号>・#<ステップ名> で切り替える。
+// ページ内のステップへのリンク（#step-<番号> / #<ステップ名>）は、再読み込みせずにそのステップへ切り替える。
 // 無効なら全ステップを上から順に表示する。
 // 有効なときは最初の描画から現在のステップだけが見えるよう、inline スクリプト + CSS で先に出し分ける。
+import type { render } from 'astro:content';
 import StratBoard from './StratBoard.astro';
-import { textParagraphs } from './step-text.ts';
 
 interface Step {
+	/** ステップ名。見出しの id になり、#<ステップ名> のリンク先になる */
+	name: string;
 	title?: string;
 	boardName?: string;
 	code: string;
-	text: string;
+	/** 説明文（Markdown を描画したもの） */
+	Content: Awaited<ReturnType<typeof render>>['Content'];
 }
 interface Props {
 	steps: Step[];
@@ -32,7 +36,7 @@ const initialCss =
 		.join(',') + `{display:none}`;
 ---
 
-<div class="step-player" data-step-player data-count={count}>
+<div class="step-player" data-step-player data-count={count} data-step-names={steps.map((s) => s.name).join(' ')}>
 	<style is:inline set:html={initialCss}></style>
 	<div class="player-controls" data-player-controls hidden>
 		<button type="button" class="player-button" data-player-prev aria-label="前のステップ">← 前へ</button>
@@ -45,8 +49,13 @@ const initialCss =
 		(function (s) {
 			var root = s.parentElement;
 			var count = Number(root.getAttribute('data-count'));
-			var m = /^#step-(\d+)$/.exec(location.hash);
-			var n = m ? Number(m[1]) : 1;
+			var names = root.getAttribute('data-step-names').split(' ');
+			var hash = location.hash;
+			try {
+				hash = decodeURIComponent(hash);
+			} catch (e) {}
+			var m = /^#step-(\d+)$/.exec(hash);
+			var n = m ? Number(m[1]) : names.indexOf(hash.slice(1)) + 1;
 			if (!(n >= 1 && n <= count)) n = 1;
 			root.setAttribute('data-initial', String(n));
 			root.classList.add('is-player');
@@ -59,7 +68,7 @@ const initialCss =
 		{
 			steps.map((step, i) => (
 				<li class="step" id={`step-${i + 1}`} data-step>
-					<h2 class="step-heading">
+					<h2 class="step-heading" id={step.name}>
 						<a href={`#step-${i + 1}`} class="step-number">
 							ステップ {i + 1}
 							<span class="step-of"> / {count}</span>
@@ -70,16 +79,7 @@ const initialCss =
 						<StratBoard code={step.code} name={step.boardName} />
 					</div>
 					<div class="step-text">
-						{textParagraphs(step.text).map((lines) => (
-							<p>
-								{lines.map((line, j) => (
-									<>
-										{j > 0 && <br />}
-										{line}
-									</>
-								))}
-							</p>
-						))}
+						<step.Content />
 					</div>
 				</li>
 			))
@@ -161,14 +161,31 @@ const initialCss =
 		width: var(--board-w);
 		margin-left: calc((100% - var(--board-w)) / 2);
 	}
-	.step-text p {
+	/* 説明文は Markdown を描画した HTML なので、中の要素には :global で当てる */
+	.step-text :global(:is(p, ul, ol, table)) {
 		margin: 0.5rem 0;
 	}
-	.step-text p:first-child {
+	.step-text :global(> :first-child) {
 		margin-top: 0;
 	}
-	.step-text p:last-child {
+	.step-text :global(> :last-child) {
 		margin-bottom: 0;
+	}
+	.step-text :global(:is(ul, ol)) {
+		padding-left: 1.5rem;
+	}
+	/* 表: 説明の列は狭いので、収まらない表は表の中だけ横にスクロールする */
+	.step-text :global(table) {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+	.step-text :global(:is(th, td)) {
+		padding: 0.25rem 0.5rem;
+		border: 1px solid var(--note-border);
+		overflow-wrap: normal;
 	}
 	.step-heading,
 	.step-text {

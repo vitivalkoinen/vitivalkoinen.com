@@ -51,7 +51,7 @@ const stratSteps = defineCollection({
 		pattern: ['**/*.md', '!**/summary.md'],
 		generateId: ({ entry }) => entry.replace(/\.md$/, ''),
 	}),
-	// 説明文は本文（プレーンテキスト）。本文が空でないことは lib/strat-pages.ts で検査する
+	// 説明文は本文（Markdown。docs/specs/02-strat-pages.md「説明文の書式」）。本文が空でないこと・ステップへのリンクは lib/strat-pages.ts で検査する
 	schema: z
 		.object({
 			title: z.string().trim().min(1).optional(),
