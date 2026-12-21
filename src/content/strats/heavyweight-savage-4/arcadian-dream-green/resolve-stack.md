@@ -1,12 +1,9 @@
 ---
 title: '処理: 頭割り'
-code: '[stgy:aq2voj3QjRj6soZluMjnzhgL12cQqNhQBaa6quEtdQ9qMwijiwU088ZSjYrY2hcrhcxMd1vnt9p2-MlWjwoVAgYNCPsUgQdQHwIoBlKOwaK1CsFnlQ0Jg0gy0Nyv+y-uwuSiVg3866y-H8DkwpfLZ+7zY+tAn7rC3EPplTVcDN7UerX+m7Kypl5USizqowHpE0baoVtcdnk2FyaEwMFJFfK9oHlrr5zQEpUe5QsIwGUDRqRsAQCXJxQyiTe7sDgV17Nn4TgkSbiIAbOK9pBSQfLHoHlzW3UZ7QjG8tVNOnWmqulYgwluG0BLspqw3DBVVtqGooAcYNpz6d3zBhIxze3KL+qIGxin6OseA2LflyD9FOPPqWXSJP3qHm]'
+code: '[stgy:auu0Vq4Dnz8UR2ltHw1jmWlZou71UFaDeiENmKbVhPmKRRwrBGuPiPg3oH4u0TjdzB4S-6+cLJ-VasanFQdOj9mZcmby1PacqOJJ9J-jzvEehR7OlXeGS4C5XPjQdbe-13AXXoKt4ZNGiDDK2Khp1t7ggD14zxjOSRJB9p1gtBwlybsvWIFSN0qafhEkypQTuaqPA6Yd-d0aN5ygZfhx2Z0KiUNU4ONDcVFBUS18wBwGvNlSWHq+b69V3A2W6QM3x6HlatBB8zFQHJScUaUR3BPiNjyckwaJsWiRKZJlg8Yr6puuSTpRjmWZS50HkdgqJgdX68YBUk]'
 ---
-処理場所は検討中。
-※ ボード図は旧方式のもの（組分けと固定の集合場所を前提にしており、新方式と噛み合うか未確定）。
+何番目の何の攻撃の線を取っていたかを覚えておいて、
+頭割りであれば以下のように処理する。
 
-頭割りの処理順は攻撃パターンで決まる。
-・パターン1（頭割りが先）: 処理1・処理3
-・パターン2（円が先）: 処理2・処理4
-
-対象は線の位置の対角ペア（西組・東組）。
+西LPT ⇒ ボスの西側 近接が殴れる位置
+東LPT ⇒ ボスの東側 近接が殴れる位置
