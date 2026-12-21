@@ -1,5 +1,0 @@
----
-title: '線取り例（6人）: 円→頭→円→頭 前へ'
-code: '[stgy:avoaIxGLbVhegNnOWr5dKpnB-i13exLPg5pSKwiofXKw8gL6mgiCJDA0mO0IUoDTJQYbaVB7pHwjq7y3zL6zfw1QcZ029eigjtt-kY8prPir3p+NqrVmjXC6XDgw404yNcw6R4Gg4kHJPjkWb+Rr3DLBb+fg3g-Cr0cA5mnZNsUFENrS4eSa4Ad14iYl+yYPuSGdYSHjxCiJYm4chF9mm6FobjwJdXz30mNhaKjL9e2lDbA9P+zx9OO+GG35f8MNmhv83qtH+Hte5Wgj9wRZszWBBr+v32k-6ciWD+Fm+QRwjXLjs0sQppuPwVkhP8o0wJyS5w3wgcg1RJn+j1fYZsgduERtT1dZZ6fn8aDoAYZQusQRFVya5f2ih2svicoP7be28SMotrWIDghdbeTmsn1oueL-7bwQ1d1ohj9GtUNjyAIMb0utajOnoMqrEZ0l6rUmCDjrPzd43caxpZBEaIFB8yR77]'
----
-H1とD4が前に出る。

@@ -1,5 +1,5 @@
 ---
-title: '線取り例（2人）: 頭→円→頭→円 前へ'
+title: '線取り例4: 頭→円→頭→円 前へ'
 code: '[stgy:adBC0nIDH5C9FXqdeNQLjx8SZIN4nzNl+D4hzPhC8zv1jj6xF48PWvzxcgakSyp7YxzZ-dxMOhoUqq4rQ39pJEUeMWOjdsp4Zic5FGEYiEMWfU7FXeqfoz7wYCEzsNkCmIIl53C-zqd-U3LaG5RDNtBPEJIblVVaOYhDpXY-JAsCNh-c5nubxM5b+EryAk-LC7XgKhQnjbcTDkWLMPuuZCjOAaPS0bDBUis207Z-bv2hSntlslodLVfIhXaRWQStLoFoqa2hsU957Bdt7LasSt0DSHNwfjEYO1rIxAau-1WN+YvPlTDiazoMGNFQ89UzGpZVr0y09KnidfTsqltvD+VB2eV71bkOiNbJ3YMWcM8eldxbiycp+Cycg8ILwgCEaBSWFfYWbWm6K3pDcm2YYcVHboCBsdIW7F-jSvnlPoAnyLPPN1Rxao3Rm3I1m9KUVtPXtRf0KLu+zGY51eW1d+Yt7PgXBotznLYU]'
 ---
 西はMTとD4、東はSTとD2が前に出る。

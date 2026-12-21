@@ -1,8 +1,13 @@
 ---
-title: '動きの例: 6人ケース'
-code: '[stgy:axpuXax4FtnfgYNq0KxOfTyVaVm5wp5LFu6crP5gPh-cJRPNtx578hT4THadSN7WmtT2wf9qXpHUl0pxxWm4fTnrQw6HTwsopAw-fCtr6FLzWU+d+AFRkmbCjM9gm8wZfywS8+WFJ0KySEWGFCC+Ww0myKA7KH6ex3kMbk+-T8GoRbyZT7c2E0VP7Jgvcgq8dhXfHgPQLvdoKFtrJ+eSZ9d-vGH7UiK4glwYsKIZ4al0A6Ettl9FCMoLii-ccHsaZwtntS-n4sGxcna6fRWY3SDnzvvmXERgHJdmdpESDtEbYgr60OD7zTtLuzZm3nlaU-Nw1K7SOULLM8hsGqo7Z7a5MTrb4Wsyzu72AbUMKmzDE77rgA7qZ3IkSU6M-NQw9mDdVAByEkp5z-yQlQl1E0sYHSeyCNzpJ2qz+EYeB9e38g+6xndwmWKBvX+0N5SfE1tyrrFwkKGa0IsFU-3fEzR290qiZvO6o-SB8XiSkaHdLx6VmpwPqg]'
+title: '模倣ちゃん出現後の動きの例: 6人ケース'
+code: '[stgy:aVWi4t2r0Bm+7Jrx3lJUIGczmvyZVaG96MxKAXvsuavBsJJkwjKIf0DCMPGsiNhogxEyFTi8N-9PA42ZeSeLDonuHGhVVnF7xKDQdBE7U0UrRaYAjy7s6q103sY2vEzIEMVizF-u032FNuEzXYB6Tbh+eblYSca6quEtBXLgQCK0KiVqwdKc+ET2WyR2dbQvPsPFjRrDmeoDtrjzKk1IavgsHt9EoZBPVcA2pXWVXOw4lWdVdg2Fyj--oy6pfRqjT3lnb6rQjAk2njdbRzhwz3-sKaaUBp1Un8ZHom97uec3i1QgWgbFcm-bPbzpWjquHbkII8fc9B3F4s3+tUMTblMpT8nhGLdp6mR8mzOh0fHgQ7BbG35mwPZvWOPURfbt9DRnAXFAj3dK-tX8CKWP9mONkT5DTcftL5Nhwd-Lz2oxKqcoRh7Q70SkPA9MHCCh5qgbik-bhGZ2rCjxmzKnAjeYm]'
 ---
-タゲサ内に入ったのが6人の例。
-対角同士が一緒に前に出た組のうち、優先度（タンク＞ヒーラー＞遠隔＞近接）が最上位の1組だけが交代する。
-この例では、ヒーラー同士（H1–H2）が交代する。
-交代後は両チームとも円2・頭割り2のライトPT構成になる。
+※1: A,1,B,2,C,3,D,4マーカー上に配置されているプレイヤーアイコンは模倣ちゃんを表す
+※2: 各模倣ちゃんの裏に配置している、頭割りと円範囲のアイコンはその模倣ちゃんで「出したい攻撃」である
+
+MT組かST組かでルールが異なる。
+
+MT組: 「出したい攻撃」が ”頭割り” の人だけタゲサ内に入る
+ST組: 「出したい攻撃」が ”円範囲” の人だけタゲサ内に入る
+
+今回のボードではタゲサ内に入ったのが6人(MT組から3人、ST組から3人)の例。
