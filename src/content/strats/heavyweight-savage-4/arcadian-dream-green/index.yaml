@@ -1,0 +1,22 @@
+title: ヘビー級零式4層後半 アルカディアン・ドリーム（緑）
+description: ヘビー級零式4層後半「アルカディアン・ドリーム（緑）」の処理手順（攻略中）。
+content: 至天の座アルカディア 零式：ヘビー級4
+mechanic: 後半 アルカディアン・ドリーム（緑）
+date: 2026-12-13
+steps:
+  - initial-spread
+  - attack-shape
+  - example-6-players
+  - clone-order
+  - lines-6-prep
+  - lines-6-circle-first-forward
+  - lines-6-circle-first-swap
+  - lines-6-stack-first-forward
+  - lines-6-stack-first-swap
+  - lines-2-prep
+  - lines-2-circle-first-forward
+  - lines-2-circle-first-swap
+  - lines-2-stack-first-forward
+  - lines-2-stack-first-swap
+  - resolve-stack
+  - resolve-circle

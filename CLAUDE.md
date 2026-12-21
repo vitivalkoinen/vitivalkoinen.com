@@ -42,13 +42,14 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 ├── tsconfig.json      # TypeScript 設定（strict）
 ├── public/            # そのまま配信する静的ファイル（favicon など）
 └── src/
-    ├── content.config.ts      # コンテンツコレクションのスキーマ（strats。docs/specs/02-strat-pages.md）
-    ├── content/strats/        # ストラテジーページ（1 ファイル = 1 ページ、frontmatter にステップを並べる）
+    ├── content.config.ts      # コンテンツコレクションのスキーマ（strats / stratSummaries / stratSteps。docs/specs/02-strat-pages.md）
+    ├── content/strats/        # ストラテジーページ（1 ディレクトリ = 1 ページ: index.yaml・summary.md・1 ステップ 1 ファイル）
     ├── components/
     │   └── strat-board/       # ボードの共通部品 StratBoard.astro とステップ再生 StepPlayer.astro（ADR-005）
     ├── layouts/
     │   └── StratPageLayout.astro  # ストラテジーページの枠（status に応じて noindex）
     ├── lib/
+    │   ├── strat-pages.ts     # ストラテジーページのディレクトリ内のファイルを突き合わせて 1 ページにまとめる
     │   └── strat-board/       # ストラテジーボード共有コードのデコーダ（ADR-003）と SVG 描画
     │       ├── render.ts      # 描画の司令塔（背景・描画順・種別 → 描画関数の対応・renderBoardSvg）
     │       └── render/        # 種別ごとの描画（ranges/・gimmicks/ ほか）、共有定数 constants.ts、共通部品 helpers.ts（ADR-004）
@@ -65,7 +66,7 @@ vitivalkoinen.com は個人サイトです。次の内容を公開します。
 
 1. **ADR 運用**: ADR の作成・更新は [docs/adr/adr-authoring.md](docs/adr/adr-authoring.md) に従う。
 2. **AGPL コードを複写しない**: コミュニティ製ストラテジーボードビューア（AGPL-3.0）のコードをこのリポジトリへ複写しない。共有コードのデコーダは自前実装する（[ADR-003](docs/adr/003-strategy-board-decoder-in-house.md)）。参考にしてよいのは形式仕様・データ配置・種別 ID 対応表などの事実情報だけで、コミュニティ実装のコードは転用・翻訳しない。
-3. **攻略中ページの非公開扱い**: 攻略中のストラテジーページはサイト内の一覧に載せず、`noindex` とする（ブラインド攻略のため）。踏破後に記録として公開へ回す。ストラテジーページでは frontmatter の `status`（既定 `in-progress`）で切り替える。ストラテジーページとブログへのボード埋め込みの形式は [docs/specs/02-strat-pages.md](docs/specs/02-strat-pages.md) に従う（[ADR-005](docs/adr/005-board-explanation-format.md)）。
+3. **攻略中ページの非公開扱い**: 攻略中のストラテジーページはサイト内の一覧に載せず、`noindex` とする（ブラインド攻略のため）。踏破後に記録として公開へ回す。ストラテジーページでは `index.yaml` の `status`（既定 `in-progress`）で切り替える。ストラテジーページとブログへのボード埋め込みの形式は [docs/specs/02-strat-pages.md](docs/specs/02-strat-pages.md) に従う（[ADR-005](docs/adr/005-board-explanation-format.md)）。
 4. **デプロイは push で自動実行**: ドメイン（vitivalkoinen.com）は取得済みで、`wrangler.jsonc` を作成し、Cloudflare Workers Builds で GitHub リポジトリを接続済み（2026-12-04）。`main` への push で自動デプロイされ、カスタムドメイン vitivalkoinen.com が割り当て済み。
 5. **コンテンツは日本語**: ブログ記事などのコンテンツ本文は日本語で書く。
 6. **ストラテジーボードの描画コードの置き場所**: 種別の描画は `src/lib/strat-board/render/` の該当ファイルに書く（対応表は [docs/specs/01-strategy-board.md](docs/specs/01-strategy-board.md)「描画コードの構成」）。定数は「変えたら他の種別も一緒に変わるべきか」で判定し、Yes なら `render/constants.ts`、No なら種別のファイルに置く。校正で決まった値には出典を横に書き、不明なら「出典不明」と書く（[ADR-004](docs/adr/004-strat-board-render-module-split.md)）。

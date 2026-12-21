@@ -1,18 +1,20 @@
 ---
-// ストラテジーページ: コレクション strats の全エントリを /games/ff14/strats/<ID>/ に静的生成する（docs/specs/02-strat-pages.md）。
-// status によらず全エントリを生成する（攻略中でも URL を知っているメンバーは開ける）。攻略中は noindex（レイアウト側）。
-import { getCollection, render } from 'astro:content';
+// ストラテジーページ: src/content/strats/ 以下の 1 ディレクトリ（index.yaml + summary.md + ステップファイル）を
+// /games/ff14/strats/<ID>/ に静的生成する（docs/specs/02-strat-pages.md）。
+// status によらず全ページを生成する（攻略中でも URL を知っているメンバーは開ける）。攻略中は noindex（レイアウト側）。
+import { render } from 'astro:content';
 import StepPlayer from '../../../../components/strat-board/StepPlayer.astro';
 import StratPageLayout from '../../../../layouts/StratPageLayout.astro';
+import { loadStratPages, type StratPage } from '../../../../lib/strat-pages.ts';
 
 export async function getStaticPaths() {
-	const entries = await getCollection('strats');
-	return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+	const pages = await loadStratPages();
+	return pages.map((page) => ({ params: { id: page.id }, props: { page } }));
 }
 
-const { entry } = Astro.props;
-const { title, description, content, mechanic, status, date, updated, steps } = entry.data;
-const { Content } = await render(entry);
+const { page } = Astro.props as { page: StratPage };
+const { title, description, content, mechanic, status, date, updated } = page.data;
+const Summary = page.summary && (await render(page.summary)).Content;
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
@@ -29,14 +31,14 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 		</p>
 	</header>
 	{
-		entry.body?.trim() && (
+		Summary && (
 			<div class="intro">
-				<Content />
+				<Summary />
 			</div>
 		)
 	}
 	<p class="copy-hint">図をクリックすると、そのステップの共有コードをコピーできます。</p>
-	<StepPlayer steps={steps} />
+	<StepPlayer steps={page.steps} />
 </StratPageLayout>
 
 <style>

@@ -1,0 +1,8 @@
+---
+title: '線取り例（2人）: 直前準備'
+code: '[stgy:ad9+9ZvqwTC9FrqWe1QLjx4d9ZP9kWwExDCfKrI8GW-pBI6sAgOfO80bo4-h3oUzHEj2cpmCE9DgQuhQYUrU2KI0i7vO4YyLuXd54GtjruC-CoevoMqogDSPFsI19vm2ORUVRl6HxGKqhBTDYYLe5c0Hsk6r8s5-hnxRimJBgA98Tga3hKsoomYqAj-waF9khNQTlT0zZMr8sUJekPSdtr4aDalSscFpZlFftrL0AsqI4pNllQZFP5oQcWBc5chd-e9jpIpSTu85ut3+Lk0fP66Hq7I-8gycZzqcWMsPIKgtGfokrj6j5OOMviIooqlrxnvu0pe1WxAeJLkUb8e1q+D0z3fNWnHbcAEVAMFjepOYllK3-hgEq2wLzktj7vd5D+Di0nPGz69RhzpQY23I2EOevu4KzmLD47FX6B+WsnSL-3LDz2rFj0JW1bj1]'
+---
+これは遠隔交代後の配置なので、D3は東LPT、D4は西LPTになり、初動の組分けとは異なる。
+散開したまま、真上の分身体を見る。
+真上が欲しい攻撃なら取って待機、違えば前に出る。
+赤丸は円範囲の分身体、青バツは頭割りの分身体。

@@ -1,0 +1,10 @@
+---
+title: 'アルカディアン・アルケイナム'
+code: '[stgy:aB71TkUiVYgQfyJSn2AaMItGg3PoB8poKvkrDbSfp386z9xzeGsanBZ7eUvhPZNb5k5tf7rtHFV84R+eZGhS0NNG2eNWoMuGQc45meT98UiGddA0-yL6WB5VnfzMWmszzwtBe-IOqlGFAHAYhkFOqQHceV0uv4qnz8UuCv2esFCh5PT-DfQECScVjFfhuUR3MRo9Xzg39LZ-TUrc9FjQ9KJjrDRpvFBapujkX-YvA0ZDwst3UPUtjRg5JCjGofOG6com46w556+yZD-FeeXzdn1mBSYHexPb+nFIw0my5cO3BYmNN25YVm9BTPIYLrRwcdl7KQZLfnnac+On5IUrQ2gG5pvmtzQhAJ1lXn9Agxx2iSRsgSpR8KdePEapeSfRWAsmKp8heI6Z+UyFogx69GKG24SXmeZ5cX7XAqWFsvv7pt0tnUr8O]'
+---
+光属性の攻撃で、受けると光属性耐性低下（約24秒）が付く。
+ボスに最も近い人と最も遠い人が対象と見られるため、各島のDPS2人で受ける案。
+
+・T・H: ターゲットサークルの外
+・近接DPS（D1・D2）: ターゲットサークルの内
+・遠隔DPS（D3・D4）: 東西の外側
